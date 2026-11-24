@@ -1,0 +1,50 @@
+:root {
+  font-family: 'Poppins', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+/* Ocultar barras de desplazamiento para mantener limpios los carruseles */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Animación táctil de pulsación para tarjetas */
+.card-press {
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+}
+.card-press:active {
+  transform: scale(0.96);
+}
+
+/* Sombras estilo Neo-Brutalismo */
+.shadow-brutal {
+  box-shadow: 3px 3px 0px #000000;
+}
+.shadow-brutal-sm {
+  box-shadow: 2px 2px 0px #000000;
+}
+
+/* Animaciones de entrada suave */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.18s ease-out forwards;
+}
+
+/* Pantallas de gestión en escritorio (Figma web 1288 x 916): patrón de óvalos en mosaico
+   a escala fija, para que no se agrande con el ancho de la pantalla. En celular no aplica. */
+@media (min-width: 1024px) {
+  .fondo-retro-lg { background: #C6471E url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='170' viewBox='0 0 200 170'><rect width='200' height='170' fill='%23C6471E'/><g transform='rotate(-8 50 42)'><ellipse cx='50' cy='42' rx='46' ry='34' fill='%23B03A14'/><ellipse cx='50' cy='42' rx='24' ry='14' fill='%23D85828'/></g><g transform='rotate(-8 150 127)'><ellipse cx='150' cy='127' rx='46' ry='34' fill='%23B03A14'/><ellipse cx='150' cy='127' rx='24' ry='14' fill='%23D85828'/></g><g transform='rotate(-8 150 -43)'><ellipse cx='150' cy='-43' rx='46' ry='34' fill='%23B03A14'/><ellipse cx='150' cy='-43' rx='24' ry='14' fill='%23D85828'/></g><g transform='rotate(-8 50 212)'><ellipse cx='50' cy='212' rx='46' ry='34' fill='%23B03A14'/><ellipse cx='50' cy='212' rx='24' ry='14' fill='%23D85828'/></g><g transform='rotate(-8 -50 127)'><ellipse cx='-50' cy='127' rx='46' ry='34' fill='%23B03A14'/><ellipse cx='-50' cy='127' rx='24' ry='14' fill='%23D85828'/></g><g transform='rotate(-8 250 42)'><ellipse cx='250' cy='42' rx='46' ry='34' fill='%23B03A14'/><ellipse cx='250' cy='42' rx='24' ry='14' fill='%23D85828'/></g></svg>") repeat; }
+}
