@@ -176,7 +176,7 @@ export const UI = {
         <span class="w-[72px] h-[72px] lg:w-[120px] lg:h-[120px] flex items-center justify-center flex-shrink-0">
           <img src="${image}" alt="" class="w-full h-full object-contain pointer-events-none" />
         </span>
-        <span class="font-bagel text-black text-[22px] lg:text-[34px] mt-3 lg:mt-5 leading-tight text-center">${title}</span>
+        <span class="font-bagel text-black ${compact ? 'text-[17px] lg:text-[28px]' : 'text-[22px] lg:text-[34px]'} mt-3 lg:mt-5 leading-tight text-center">${title}</span>
       </${etiqueta}>
     `;
   },

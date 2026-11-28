@@ -1,5 +1,5 @@
 import { UI } from '../components/uiComponents.js';
-import { Store, esc } from '../store.js';
+import { Store, esc, salidaDelPersonal } from '../store.js';
 
 // Pantalla de comandas de cocina
 export function renderKitchen() {
@@ -28,5 +28,5 @@ export function renderKitchen() {
     </div>
   `;
 
-  return UI.AdminLayout({ title: 'Cocina', backAction: 'back-to-profiles', backLabel: 'Volver a perfiles', content, contentClass: 'items-stretch justify-start pt-7 pb-16' });
+  return UI.AdminLayout({ title: 'Cocina', ...salidaDelPersonal(), content, contentClass: 'items-stretch justify-start pt-7 pb-16' });
 }

@@ -248,6 +248,16 @@ const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 const STOCK_CRITICO = 5;
 
+// Dirección del servidor del Menú Digital
+const API_URL = 'http://localhost:3000/api/v1';
+
+// Pantalla inicial y pantallas permitidas de cada rol del personal
+const ROLES = {
+  Administrador: { inicio: 'admin_profiles', pantallas: ['admin_profiles', 'admin_dashboard', 'admin_inventory', 'admin_reports', 'admin_roles', 'sales', 'kitchen'] },
+  Ventas: { inicio: 'sales', pantallas: ['sales'] },
+  Cocina: { inicio: 'kitchen', pantallas: ['kitchen'] }
+};
+
 // Catálogo inicial de productos
 const INITIAL_PRODUCTS = [
   { id: '1', name: 'Arepa con carne', title: 'Arepa con carne', category: 'Arepas', subcategory: 'Rellenas', price: 5000, priceStr: precioCOP(5000), image: './assets/productos/arepa-carne.jpg', stock: 3, tipo: 'arepa', popular: true,
@@ -298,7 +308,8 @@ const Store = {
   customerName: '',
   isDelivery: true,
   searchQuery: '',
-  adminPassword: '1234567',
+  // Usuario del personal con la sesión abierta: nombre y rol
+  sesion: null,
 
   // Lista dinámica de categorías
   categories: ['Arepas', 'Bebidas', 'Fritos'],
@@ -451,6 +462,36 @@ const Store = {
     this.currentScreen = screen;
     this.notify();
     window.scrollTo({ top: 0, behavior: 'instant' });
+  },
+
+  // Guardar la sesión que devuelve el servidor al iniciar sesión
+  iniciarSesion(usuario, token) {
+    this.sesion = usuario;
+    try {
+      sessionStorage.setItem('comiglori_sesion', JSON.stringify({ usuario, token }));
+    } catch {
+      // Sin almacenamiento la sesión dura hasta recargar la página
+    }
+  },
+
+  // Borrar la sesión al salir
+  cerrarSesion() {
+    this.sesion = null;
+    try {
+      sessionStorage.removeItem('comiglori_sesion');
+    } catch {
+      // Nada que borrar
+    }
+  },
+
+  // Recuperar la sesión guardada al recargar la página
+  cargarSesion() {
+    try {
+      const guardada = JSON.parse(sessionStorage.getItem('comiglori_sesion'));
+      if (guardada) this.sesion = guardada.usuario;
+    } catch {
+      this.sesion = null;
+    }
   },
 
   // Abrir o cerrar modal
@@ -672,6 +713,40 @@ const Store = {
   }
 };
 
+// Botón de regreso de ventas y cocina: el administrador vuelve a perfiles y los demás cierran sesión
+function salidaDelPersonal() {
+  return Store.sesion && Store.sesion.rol === 'Administrador'
+    ? { backAction: 'back-to-profiles', backLabel: 'Volver a perfiles' }
+    : { backAction: 'logout', backLabel: 'Cerrar sesión' };
+}
+
+
+// ===== api.js =====
+
+/**
+ * Envía el correo y la contraseña al servidor para iniciar sesión.
+ * @param {string} email Correo del usuario
+ * @param {string} password Contraseña escrita por el usuario
+ * @returns {Promise<{token: string, usuario: {id: number, nombre: string, rol: string}}>}
+ */
+async function iniciarSesion(email, password) {
+  let respuesta;
+  try {
+    respuesta = await fetch(`${API_URL}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+  } catch {
+    throw new Error('No se pudo conectar con el servidor. Revisa que esté encendido.');
+  }
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw new Error(datos.mensaje || 'No se pudo iniciar sesión');
+  }
+  return datos;
+}
+
 
 // ===== components/uiComponents.js =====
 
@@ -851,7 +926,7 @@ const UI = {
         <span class="w-[72px] h-[72px] lg:w-[120px] lg:h-[120px] flex items-center justify-center flex-shrink-0">
           <img src="${image}" alt="" class="w-full h-full object-contain pointer-events-none" />
         </span>
-        <span class="font-bagel text-black text-[22px] lg:text-[34px] mt-3 lg:mt-5 leading-tight text-center">${title}</span>
+        <span class="font-bagel text-black ${compact ? 'text-[17px] lg:text-[28px]' : 'text-[22px] lg:text-[34px]'} mt-3 lg:mt-5 leading-tight text-center">${title}</span>
       </${etiqueta}>
     `;
   },
@@ -1681,29 +1756,31 @@ function renderCart() {
 
 // ===== screens/adminAuth.js =====
 
-// Pantalla de autenticación del personal
+// Pantalla de inicio de sesión del personal
 function renderAdminAuth() {
+  const campo = 'w-full h-[48px] lg:h-[60px] bg-white rounded-full border-[2.5px] border-black px-4 shadow-sm font-poppins text-center text-[15px] lg:text-[18px] text-black placeholder:text-[#888888] focus:outline-none';
+
   const content = `
     <form id="admin-auth-form" class="flex flex-col items-center select-none" onsubmit="return false">
 
-      <div class="w-[300px] sm:w-[320px] lg:w-[520px] bg-[#F3DDD5] rounded-[38px] lg:rounded-[56px] border-[3.5px] lg:border-[5px] border-black p-6 sm:p-7 lg:p-12 shadow-brutal flex flex-col items-center">
-        <img src="./assets/ic_perfil1.png" alt="" class="w-[96px] h-[96px] lg:w-[130px] lg:h-[130px] object-contain pointer-events-none drop-shadow-sm mb-6" />
+      <div class="w-[300px] sm:w-[320px] lg:w-[520px] bg-[#F3DDD5] rounded-[38px] lg:rounded-[56px] border-[3.5px] lg:border-[5px] border-black p-6 sm:p-7 lg:p-12 shadow-brutal flex flex-col items-center gap-3">
+        <img src="./assets/ic_perfil1.png" alt="" class="w-[96px] h-[96px] lg:w-[130px] lg:h-[130px] object-contain pointer-events-none drop-shadow-sm mb-3" />
+
+        <label for="admin-auth-email" class="sr-only">Correo</label>
+        <input id="admin-auth-email" type="email" placeholder="correo" autocomplete="username" class="${campo}" />
 
         <label for="admin-auth-password" class="sr-only">Contraseña</label>
-        <input id="admin-auth-password" type="password" placeholder="contraseña" autocomplete="current-password"
-          class="w-full h-[48px] lg:h-[60px] bg-white rounded-full border-[2.5px] border-black px-4 shadow-sm font-poppins text-center text-[15px] lg:text-[18px] text-black placeholder:text-[#888888] focus:outline-none" />
+        <input id="admin-auth-password" type="password" placeholder="contraseña" autocomplete="current-password" class="${campo}" />
       </div>
 
       ${UI.Button({ label: 'Ingresar', attrs: 'id="btn-admin-auth-submit"', extraClasses: 'w-[180px] lg:w-[260px] mt-5' })}
 
-      <p id="admin-auth-error" class="hidden font-poppins text-xs text-white bg-black/70 px-3 py-1 rounded-full font-bold mt-3 text-center">
-        Contraseña incorrecta
-      </p>
+      <p id="admin-auth-error" role="alert" class="hidden max-w-[300px] font-poppins text-xs text-white bg-black/70 px-3 py-1 rounded-full font-bold mt-3 text-center"></p>
     </form>
   `;
 
   return UI.AdminLayout({
-    title: 'Ingresa contraseña',
+    title: 'Ingreso del personal',
     backAction: 'back-to-home',
     backLabel: 'Volver al inicio',
     content,
@@ -1731,8 +1808,8 @@ function renderAdminProfiles() {
 
   return UI.AdminLayout({
     title: 'Selecciona tu perfil',
-    backAction: 'back-to-home',
-    backLabel: 'Volver al inicio',
+    backAction: 'logout',
+    backLabel: 'Cerrar sesión',
     content,
     contentClass: 'items-center justify-center px-4 py-8'
   });
@@ -1858,7 +1935,7 @@ function renderSales() {
     </div>
   `;
 
-  return UI.AdminLayout({ title: 'Ventas', backAction: 'back-to-profiles', backLabel: 'Volver a perfiles', content });
+  return UI.AdminLayout({ title: 'Ventas', ...salidaDelPersonal(), content });
 }
 
 
@@ -1892,7 +1969,7 @@ function renderKitchen() {
     </div>
   `;
 
-  return UI.AdminLayout({ title: 'Cocina', backAction: 'back-to-profiles', backLabel: 'Volver a perfiles', content, contentClass: 'items-stretch justify-start pt-7 pb-16' });
+  return UI.AdminLayout({ title: 'Cocina', ...salidaDelPersonal(), content, contentClass: 'items-stretch justify-start pt-7 pb-16' });
 }
 
 
@@ -1956,16 +2033,15 @@ function renderAdminReports() {
 // Pantalla de administración de roles
 function renderAdminRoles() {
   const roles = [
-    { title: 'Ventas', image: './assets/ic_perfil_ventas.png', bloquear: true },
-    { title: 'Cocina', image: './assets/ic_perfil_cocina.png', bloquear: true },
-    { title: 'Admin', image: './assets/ic_perfil1.png', bloquear: false }
+    { title: 'Ventas', image: './assets/ic_perfil_ventas.png' },
+    { title: 'Cocina', image: './assets/ic_perfil_cocina.png' },
+    { title: 'Administrador', image: './assets/ic_perfil1.png' }
   ];
 
   const tarjetaRol = (rol) => `
     <div class="flex flex-col items-center gap-2 lg:gap-3 w-[150px] lg:w-[250px]">
       ${UI.ProfileCard({ title: rol.title, image: rol.image, compact: true })}
-      ${UI.Button({ label: 'Cambiar contraseña', variant: rol.bloquear ? 'orange' : 'burgundy', size: 'sm', attrs: `data-toast="Cambiar contraseña de ${rol.title}"`, extraClasses: 'w-full' })}
-      ${rol.bloquear ? UI.Button({ label: 'Bloquear área', variant: 'burgundy', size: 'sm', attrs: `data-toast="Área de ${rol.title} bloqueada"`, extraClasses: 'w-full' }) : ''}
+      ${UI.Button({ label: 'Ver usuarios', variant: 'orange', size: 'sm', attrs: `data-toast="Usuarios con rol ${rol.title}"`, extraClasses: 'w-full' })}
     </div>
   `;
 
@@ -1983,6 +2059,7 @@ function renderAdminRoles() {
 
 
 // ===== app.js =====
+
 
 // Importación de pantallas
 
@@ -2003,6 +2080,15 @@ function renderAdminRoles() {
 function renderApp() {
   const app = document.getElementById('app');
   if (!app) return;
+
+  // Las pantallas del personal piden sesión y solo se abren si el rol las tiene permitidas
+  const esDelPersonal = Object.values(ROLES).some(r => r.pantallas.includes(Store.currentScreen));
+  if (esDelPersonal) {
+    const permitidas = Store.sesion ? ROLES[Store.sesion.rol].pantallas : [];
+    if (!permitidas.includes(Store.currentScreen)) {
+      Store.currentScreen = Store.sesion ? ROLES[Store.sesion.rol].inicio : 'admin_auth';
+    }
+  }
 
   // Renderizar la pantalla según el estado actual
   let screenHtml = '';
@@ -2131,6 +2217,10 @@ function setupEvents() {
     if (actionBtn) {
       const act = actionBtn.getAttribute('data-action');
       if (act === 'back-to-home') Store.setScreen('home');
+      if (act === 'logout') {
+        Store.cerrarSesion();
+        Store.setScreen('home');
+      }
       if (act === 'back-to-profiles') Store.setScreen('admin_profiles');
       if (act === 'back-to-dashboard') Store.setScreen('admin_dashboard');
       return;
@@ -2138,7 +2228,7 @@ function setupEvents() {
 
     // Botón de acceso administrador en el inicio
     if (e.target.closest('#btn-go-admin')) {
-      Store.setScreen('admin_auth');
+      Store.setScreen(Store.sesion ? ROLES[Store.sesion.rol].inicio : 'admin_auth');
       return;
     }
 
@@ -2218,17 +2308,23 @@ function setupEvents() {
       return;
     }
 
-    // Autenticación de Administrador
+    // Inicio de sesión del personal contra el servidor
     if (e.target.closest('#btn-admin-auth-submit')) {
-      const pwdInput = document.getElementById('admin-auth-password');
+      const email = document.getElementById('admin-auth-email').value.trim();
+      const password = document.getElementById('admin-auth-password').value;
       const errorMsg = document.getElementById('admin-auth-error');
-      const pwd = pwdInput ? pwdInput.value.trim() : '';
-      if (pwd === Store.adminPassword) {
-        if (errorMsg) errorMsg.classList.add('hidden');
-        Store.setScreen('admin_profiles');
-      } else if (errorMsg) {
-        errorMsg.classList.remove('hidden');
-      }
+      const boton = e.target.closest('#btn-admin-auth-submit');
+      boton.disabled = true;
+      iniciarSesion(email, password)
+        .then(({ usuario, token }) => {
+          Store.iniciarSesion(usuario, token);
+          Store.setScreen(ROLES[usuario.rol].inicio);
+        })
+        .catch(error => {
+          boton.disabled = false;
+          errorMsg.textContent = error.message;
+          errorMsg.classList.remove('hidden');
+        });
       return;
     }
 
@@ -2567,7 +2663,7 @@ function setupEvents() {
     }
     // Enviar con tecla Enter en contraseñas o direcciones
     if (e.key === 'Enter') {
-      if (e.target.id === 'admin-auth-password') {
+      if (e.target.id === 'admin-auth-password' || e.target.id === 'admin-auth-email') {
         const submitBtn = document.getElementById('btn-admin-auth-submit');
         if (submitBtn) submitBtn.click();
       }
@@ -2580,7 +2676,7 @@ function setupEvents() {
 
   // Limpiar mensaje de error de contraseña al escribir
   app.addEventListener('input', (e) => {
-    if (e.target.id === 'admin-auth-password') {
+    if (e.target.id === 'admin-auth-password' || e.target.id === 'admin-auth-email') {
       const errorMsg = document.getElementById('admin-auth-error');
       if (errorMsg) errorMsg.classList.add('hidden');
     }
@@ -2609,6 +2705,7 @@ Store.subscribe(() => {
 });
 
 function initApp() {
+  Store.cargarSesion();
   renderApp();
   setupEvents();
 }

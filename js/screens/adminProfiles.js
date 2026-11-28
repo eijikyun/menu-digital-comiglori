@@ -16,8 +16,8 @@ export function renderAdminProfiles() {
 
   return UI.AdminLayout({
     title: 'Selecciona tu perfil',
-    backAction: 'back-to-home',
-    backLabel: 'Volver al inicio',
+    backAction: 'logout',
+    backLabel: 'Cerrar sesión',
     content,
     contentClass: 'items-center justify-center px-4 py-8'
   });

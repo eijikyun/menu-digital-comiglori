@@ -1,5 +1,5 @@
 import { UI } from '../components/uiComponents.js';
-import { Store } from '../store.js';
+import { Store, salidaDelPersonal } from '../store.js';
 
 // Pantalla de ventas y caja
 export function renderSales() {
@@ -17,5 +17,5 @@ export function renderSales() {
     </div>
   `;
 
-  return UI.AdminLayout({ title: 'Ventas', backAction: 'back-to-profiles', backLabel: 'Volver a perfiles', content });
+  return UI.AdminLayout({ title: 'Ventas', ...salidaDelPersonal(), content });
 }

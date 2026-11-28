@@ -8,6 +8,16 @@ export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 
 export const STOCK_CRITICO = 5;
 
+// Dirección del servidor del Menú Digital
+export const API_URL = 'http://localhost:3000/api/v1';
+
+// Pantalla inicial y pantallas permitidas de cada rol del personal
+export const ROLES = {
+  Administrador: { inicio: 'admin_profiles', pantallas: ['admin_profiles', 'admin_dashboard', 'admin_inventory', 'admin_reports', 'admin_roles', 'sales', 'kitchen'] },
+  Ventas: { inicio: 'sales', pantallas: ['sales'] },
+  Cocina: { inicio: 'kitchen', pantallas: ['kitchen'] }
+};
+
 // Catálogo inicial de productos
 export const INITIAL_PRODUCTS = [
   { id: '1', name: 'Arepa con carne', title: 'Arepa con carne', category: 'Arepas', subcategory: 'Rellenas', price: 5000, priceStr: precioCOP(5000), image: './assets/productos/arepa-carne.jpg', stock: 3, tipo: 'arepa', popular: true,
@@ -58,7 +68,8 @@ export const Store = {
   customerName: '',
   isDelivery: true,
   searchQuery: '',
-  adminPassword: '1234567',
+  // Usuario del personal con la sesión abierta: nombre y rol
+  sesion: null,
 
   // Lista dinámica de categorías
   categories: ['Arepas', 'Bebidas', 'Fritos'],
@@ -211,6 +222,36 @@ export const Store = {
     this.currentScreen = screen;
     this.notify();
     window.scrollTo({ top: 0, behavior: 'instant' });
+  },
+
+  // Guardar la sesión que devuelve el servidor al iniciar sesión
+  iniciarSesion(usuario, token) {
+    this.sesion = usuario;
+    try {
+      sessionStorage.setItem('comiglori_sesion', JSON.stringify({ usuario, token }));
+    } catch {
+      // Sin almacenamiento la sesión dura hasta recargar la página
+    }
+  },
+
+  // Borrar la sesión al salir
+  cerrarSesion() {
+    this.sesion = null;
+    try {
+      sessionStorage.removeItem('comiglori_sesion');
+    } catch {
+      // Nada que borrar
+    }
+  },
+
+  // Recuperar la sesión guardada al recargar la página
+  cargarSesion() {
+    try {
+      const guardada = JSON.parse(sessionStorage.getItem('comiglori_sesion'));
+      if (guardada) this.sesion = guardada.usuario;
+    } catch {
+      this.sesion = null;
+    }
   },
 
   // Abrir o cerrar modal
@@ -431,3 +472,10 @@ export const Store = {
     if (p) { p.stock = Math.max(0, (p.stock || 0) + delta); this.notify(); }
   }
 };
+
+// Botón de regreso de ventas y cocina: el administrador vuelve a perfiles y los demás cierran sesión
+export function salidaDelPersonal() {
+  return Store.sesion && Store.sesion.rol === 'Administrador'
+    ? { backAction: 'back-to-profiles', backLabel: 'Volver a perfiles' }
+    : { backAction: 'logout', backLabel: 'Cerrar sesión' };
+}

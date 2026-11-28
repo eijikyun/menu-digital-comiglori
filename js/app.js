@@ -1,4 +1,5 @@
-import { Store } from './store.js';
+import { Store, ROLES } from './store.js';
+import { iniciarSesion } from './api.js';
 
 // Importación de pantallas
 import { renderHome } from './screens/home.js';
@@ -21,6 +22,15 @@ import { renderModals } from './components/modals.js';
 function renderApp() {
   const app = document.getElementById('app');
   if (!app) return;
+
+  // Las pantallas del personal piden sesión y solo se abren si el rol las tiene permitidas
+  const esDelPersonal = Object.values(ROLES).some(r => r.pantallas.includes(Store.currentScreen));
+  if (esDelPersonal) {
+    const permitidas = Store.sesion ? ROLES[Store.sesion.rol].pantallas : [];
+    if (!permitidas.includes(Store.currentScreen)) {
+      Store.currentScreen = Store.sesion ? ROLES[Store.sesion.rol].inicio : 'admin_auth';
+    }
+  }
 
   // Renderizar la pantalla según el estado actual
   let screenHtml = '';
@@ -149,6 +159,10 @@ function setupEvents() {
     if (actionBtn) {
       const act = actionBtn.getAttribute('data-action');
       if (act === 'back-to-home') Store.setScreen('home');
+      if (act === 'logout') {
+        Store.cerrarSesion();
+        Store.setScreen('home');
+      }
       if (act === 'back-to-profiles') Store.setScreen('admin_profiles');
       if (act === 'back-to-dashboard') Store.setScreen('admin_dashboard');
       return;
@@ -156,7 +170,7 @@ function setupEvents() {
 
     // Botón de acceso administrador en el inicio
     if (e.target.closest('#btn-go-admin')) {
-      Store.setScreen('admin_auth');
+      Store.setScreen(Store.sesion ? ROLES[Store.sesion.rol].inicio : 'admin_auth');
       return;
     }
 
@@ -236,17 +250,23 @@ function setupEvents() {
       return;
     }
 
-    // Autenticación de Administrador
+    // Inicio de sesión del personal contra el servidor
     if (e.target.closest('#btn-admin-auth-submit')) {
-      const pwdInput = document.getElementById('admin-auth-password');
+      const email = document.getElementById('admin-auth-email').value.trim();
+      const password = document.getElementById('admin-auth-password').value;
       const errorMsg = document.getElementById('admin-auth-error');
-      const pwd = pwdInput ? pwdInput.value.trim() : '';
-      if (pwd === Store.adminPassword) {
-        if (errorMsg) errorMsg.classList.add('hidden');
-        Store.setScreen('admin_profiles');
-      } else if (errorMsg) {
-        errorMsg.classList.remove('hidden');
-      }
+      const boton = e.target.closest('#btn-admin-auth-submit');
+      boton.disabled = true;
+      iniciarSesion(email, password)
+        .then(({ usuario, token }) => {
+          Store.iniciarSesion(usuario, token);
+          Store.setScreen(ROLES[usuario.rol].inicio);
+        })
+        .catch(error => {
+          boton.disabled = false;
+          errorMsg.textContent = error.message;
+          errorMsg.classList.remove('hidden');
+        });
       return;
     }
 
@@ -585,7 +605,7 @@ function setupEvents() {
     }
     // Enviar con tecla Enter en contraseñas o direcciones
     if (e.key === 'Enter') {
-      if (e.target.id === 'admin-auth-password') {
+      if (e.target.id === 'admin-auth-password' || e.target.id === 'admin-auth-email') {
         const submitBtn = document.getElementById('btn-admin-auth-submit');
         if (submitBtn) submitBtn.click();
       }
@@ -598,7 +618,7 @@ function setupEvents() {
 
   // Limpiar mensaje de error de contraseña al escribir
   app.addEventListener('input', (e) => {
-    if (e.target.id === 'admin-auth-password') {
+    if (e.target.id === 'admin-auth-password' || e.target.id === 'admin-auth-email') {
       const errorMsg = document.getElementById('admin-auth-error');
       if (errorMsg) errorMsg.classList.add('hidden');
     }
@@ -627,6 +647,7 @@ Store.subscribe(() => {
 });
 
 function initApp() {
+  Store.cargarSesion();
   renderApp();
   setupEvents();
 }

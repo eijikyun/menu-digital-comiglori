@@ -6,13 +6,18 @@ Proyecto formativo del Tecnólogo en Análisis y Desarrollo de Software del SENA
 
 ## Tecnologías
 
-- HTML5
-- CSS3 con Tailwind CSS
-- JavaScript con módulos ES
+- Front-end: HTML5, CSS3 con Tailwind CSS y JavaScript con módulos ES
+- Servidor: Node.js con Express
+- Base de datos: MySQL 8
+- Seguridad: contraseñas con bcrypt y sesiones con JWT
 
-## Cómo abrirlo
+## Cómo ejecutarlo
 
-Abrir el archivo `index.html` en el navegador.
+1. Crear la base de datos: ver `database/README.md`.
+2. Encender el servidor: en la carpeta `backend`, ejecutar `npm install` y luego `npm start`. Queda en http://localhost:3000.
+3. Abrir `index.html` en el navegador.
+
+El menú del cliente funciona sin servidor. El ingreso del personal necesita el servidor encendido; los usuarios de prueba están en `database/usuarios_prueba.md`.
 
 ## Autor
 
