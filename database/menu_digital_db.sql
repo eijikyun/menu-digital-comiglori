@@ -148,12 +148,12 @@ INSERT INTO roles (nombre_rol, descripcion) VALUES
 ('Ventas', 'Acepta o rechaza los pedidos y registra el pago'),
 ('Cocina', 'Prepara los pedidos aceptados y los marca como listos');
 
--- Contraseñas de prueba en database/usuarios_prueba.md
+-- Las contraseñas de prueba se entregan aparte, aquí solo va su hash
 INSERT INTO usuarios (nombres, apellidos, email, password_hash, telefono, id_rol) VALUES
-('Gloria', 'Ramírez', 'admin@comiglori.com', '$2b$10$bIShiB757hEktVUE4ditPep5Zz9tnPrR..cqIjMfhOQ1ZNvjmCJhq', '3104567890', 1),
-('Diana', 'Morales', 'ventas@comiglori.com', '$2b$10$FQ42Z2Z/07sWC7xV2eDmruUFXKTDaJGQb.oeOnGF67nqqMiN016oi', '3157891234', 2),
-('Juan', 'Cárdenas', 'cocina@comiglori.com', '$2b$10$B57NCsN3Sq5k0.Hudhc9dOlz7VKgrnx3TRHNVAcx52v9Te.H94UMS', '3201234567', 3),
-('Andrés', 'López', 'ventas2@comiglori.com', '$2b$10$Yusmr9kdI/aR3azJGjF3IepGrrBKsDUzTwcXa9hmAjFrN.4KSzvXu', '3129876543', 2);
+('Gloria', 'Ramírez', 'admin@comiglori.com', '$2b$10$MQQay5B4NDGOp.BFVVova.lEcVCKm9LPamgV7Bbmsbj8l9f.SIvJa', '3104567890', 1),
+('Diana', 'Morales', 'ventas@comiglori.com', '$2b$10$CQ5NjvgbipeFT0BA8ug1OOBVy1TIvqC5S7w0gfESaCVAHX2EoYpsi', '3157891234', 2),
+('Juan', 'Cárdenas', 'cocina@comiglori.com', '$2b$10$rKPgg1DwE0MUtkSiEknJ.e4HyGUotXnoyXsmWEN3g/vsG6g8jSYs2', '3201234567', 3),
+('Andrés', 'López', 'ventas2@comiglori.com', '$2b$10$cSNL4A/6YFzayimJ938b6OzB5d7OYOzcc3fj5MiHOzgCW5iB7rZs.', '3129876543', 2);
 
 INSERT INTO categorias (nombre_categoria, descripcion, imagen) VALUES
 ('Arepas', 'Arepas rellenas y sin relleno', './assets/productos/cat-arepas.jpg'),

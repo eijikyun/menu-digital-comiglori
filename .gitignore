@@ -2,3 +2,4 @@ build.py
 .vscode/
 node_modules/
 .env
+database/usuarios_prueba.md
