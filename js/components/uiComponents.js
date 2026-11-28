@@ -4,302 +4,302 @@ import { esc } from '../store.js';
 
 // Componentes reutilizables de la interfaz de Comiglori
 export const UI = {
-  // Encabezado con botón de regreso: naranja para el cliente, negro para el personal
-  Header({ title, backAction, backLabel = 'Volver', variant = 'admin' }) {
-    if (variant === 'client') {
-      return `
-        <header class="w-full bg-[#EE5622] px-4 pt-4 pb-4 flex items-center shadow-md z-20">
-          <button type="button" data-action="${backAction}" aria-label="${backLabel}" title="Volver"
-            class="w-[36px] h-[36px] rounded-full bg-black flex items-center justify-center text-white active:scale-90 transition-transform cursor-pointer shadow-sm mr-3">
-            ${Icons.arrowLeft('w-5 h-5', 3)}
-          </button>
-          <h1 class="font-bagel text-white text-[28px] tracking-wide leading-none pt-0.5 capitalize">${title}</h1>
-        </header>
-      `;
-    }
-    return `
-      <header class="w-full bg-black px-4 py-4 flex items-center z-20 lg:w-auto lg:mx-3 lg:mt-3 lg:rounded-full lg:px-6 lg:py-3 lg:shadow-xl">
-        <button type="button" data-action="${backAction}" aria-label="${backLabel}" title="Volver"
-          class="w-[36px] h-[36px] lg:w-[64px] lg:h-[64px] lg:mr-6 lg:[&>svg]:w-11 lg:[&>svg]:h-11 rounded-full flex items-center justify-center text-white hover:bg-white/10 transition-colors mr-2 cursor-pointer active:scale-90">
-          ${Icons.arrowLeft('w-6 h-6', 2.5)}
-        </button>
-        <h1 class="font-bagel text-white text-[24px] tracking-wide leading-none lg:text-[44px]">${title}</h1>
-      </header>
-    `;
-  },
+    // Encabezado con botón de regreso: naranja para el cliente, negro para el personal
+    Header({ title, backAction, backLabel = 'Volver', variant = 'admin' }) {
+        if (variant === 'client') {
+            return `
+                <header class="w-full bg-[#EE5622] px-4 pt-4 pb-4 flex items-center shadow-md z-20">
+                    <button type="button" data-action="${backAction}" aria-label="${backLabel}" title="Volver"
+                        class="w-[36px] h-[36px] rounded-full bg-black flex items-center justify-center text-white active:scale-90 transition-transform cursor-pointer shadow-sm mr-3">
+                        ${Icons.arrowLeft('w-5 h-5', 3)}
+                    </button>
+                    <h1 class="font-bagel text-white text-[28px] tracking-wide leading-none pt-0.5 capitalize">${title}</h1>
+                </header>
+            `;
+        }
+        return `
+            <header class="w-full bg-black px-4 py-4 flex items-center z-20 lg:w-auto lg:mx-3 lg:mt-3 lg:rounded-full lg:px-6 lg:py-3 lg:shadow-xl">
+                <button type="button" data-action="${backAction}" aria-label="${backLabel}" title="Volver"
+                    class="w-[36px] h-[36px] lg:w-[64px] lg:h-[64px] lg:mr-6 lg:[&>svg]:w-11 lg:[&>svg]:h-11 rounded-full flex items-center justify-center text-white hover:bg-white/10 transition-colors mr-2 cursor-pointer active:scale-90">
+                    ${Icons.arrowLeft('w-6 h-6', 2.5)}
+                </button>
+                <h1 class="font-bagel text-white text-[24px] tracking-wide leading-none lg:text-[44px]">${title}</h1>
+            </header>
+        `;
+    },
 
-  // Marco de las pantallas del personal: encabezado negro y fondo de patrón
-  AdminLayout({ title, backAction, backLabel, content, outerClass = 'flex-1 overflow-y-auto', contentClass = 'items-stretch justify-start pt-8 pb-16' }) {
-    return `
-      <div class="w-full min-h-screen flex flex-col bg-black fondo-retro-lg select-none">
-        ${title ? UI.Header({ title, backAction, backLabel }) : ''}
-        ${retroPatternBg(content, outerClass, contentClass)}
-      </div>
-    `;
-  },
+    // Marco de las pantallas del personal: encabezado negro y fondo de patrón
+    AdminLayout({ title, backAction, backLabel, content, outerClass = 'flex-1 overflow-y-auto', contentClass = 'items-stretch justify-start pt-8 pb-16' }) {
+        return `
+            <div class="w-full min-h-screen flex flex-col bg-black fondo-retro-lg select-none">
+                ${title ? UI.Header({ title, backAction, backLabel }) : ''}
+                ${retroPatternBg(content, outerClass, contentClass)}
+            </div>
+        `;
+    },
 
-  // Título de sección en cápsula negra
-  SectionTitle({ text, subtitle = '' }) {
-    return `
-      <div class="w-fit bg-black rounded-full border-[2px] border-black px-6 py-2 lg:px-8 lg:py-3 shadow-lg">
-        <h2 class="font-bagel text-white text-[20px] lg:text-[28px] tracking-wide leading-none">${text}</h2>
-        ${subtitle ? `<p class="font-poppins text-[#EE5622] text-[13px] lg:text-[15px] font-medium leading-tight mt-1">${subtitle}</p>` : ''}
-      </div>
-    `;
-  },
+    // Título de sección en cápsula negra
+    SectionTitle({ text, subtitle = '' }) {
+        return `
+            <div class="w-fit bg-black rounded-full border-[2px] border-black px-6 py-2 lg:px-8 lg:py-3 shadow-lg">
+                <h2 class="font-bagel text-white text-[20px] lg:text-[28px] tracking-wide leading-none">${text}</h2>
+                ${subtitle ? `<p class="font-poppins text-[#EE5622] text-[13px] lg:text-[15px] font-medium leading-tight mt-1">${subtitle}</p>` : ''}
+            </div>
+        `;
+    },
 
-  // Botón principal en forma de píldora
-  Button({ label, variant = 'orange', size = 'lg', attrs = '', disabled = false, extraClasses = '' }) {
-    const colores = {
-      orange: 'bg-[#EE5622] hover:bg-[#d94716]',
-      burgundy: 'bg-[#581E19] hover:bg-[#451612]',
-      dark: 'bg-[#3B1513] hover:bg-[#2d100e]'
-    };
-    const tamanos = {
-      lg: 'h-[54px] lg:h-[78px] rounded-full border-[2.5px] font-bagel text-[20px] lg:text-[30px] tracking-wide shadow-xl',
-      md: 'h-[36px] lg:h-[42px] rounded-[12px] border-[2px] font-bagel text-[14px] tracking-wide shadow-[0_3px_6px_rgba(0,0,0,0.35)]',
-      sm: 'h-[38px] lg:h-[52px] rounded-full border-[2px] font-poppins font-bold text-[11.5px] lg:text-[16px] tracking-tight shadow-md'
-    };
-    return `
-      <button type="button" ${attrs} ${disabled ? 'disabled' : ''}
-        class="${colores[variant]} ${tamanos[size]} text-white border-black flex items-center justify-center leading-none transition-transform active:scale-95 cursor-pointer ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${extraClasses}">
-        ${label}
-      </button>
-    `;
-  },
-
-  // Campo de búsqueda del menú
-  SearchBar({ id, value = '', placeholder = 'Buscar' }) {
-    return `
-      <label for="${id}" class="flex-1 h-[54px] bg-[#EFECE8] rounded-full border border-[#E2DDD7] px-4 flex items-center shadow-sm">
-        <span class="mr-3 flex-shrink-0">${Icons.searchOrange('w-7 h-7')}</span>
-        <input id="${id}" type="text" placeholder="${placeholder}" value="${esc(value)}" aria-label="Buscar productos"
-          class="w-full bg-transparent font-bagel text-[20px] text-black placeholder-[#D6CCC2] focus:outline-none tracking-wide pt-0.5" />
-      </label>
-    `;
-  },
-
-  // Botón de categoría con su imagen
-  CategoryItem({ name, image = '', active = false, dimInactive = false }) {
-    const borde = active
-      ? 'shadow-brutal-sm scale-105'
-      : `${dimInactive ? 'opacity-85 group-hover:opacity-100' : ''} group-hover:shadow-brutal-sm group-hover:scale-105`;
-    const icono = image
-      ? `<img src="${image}" alt="" class="w-full h-full object-cover rounded-[17px]">`
-      : Icons.getCategoryIcon(name, 'w-[32px] h-[32px]');
-    return `
-      <button type="button" data-select-category="${esc(name)}"
-        class="flex flex-col items-center justify-center cursor-pointer select-none group flex-shrink-0 w-[74px]">
-        <span class="w-[58px] h-[58px] bg-[#EE5622] rounded-[20px] border-[2.5px] border-black ${borde} flex items-center justify-center overflow-hidden transition-all duration-150 active:scale-95">
-          ${icono}
-        </span>
-        <span class="font-poppins text-[15px] ${active ? 'font-bold' : 'font-medium'} text-black mt-2 text-center capitalize truncate max-w-[78px] tracking-tight">
-          ${esc(name)}
-        </span>
-      </button>
-    `;
-  },
-
-  // Tarjeta de producto del menú
-  ProductCard({ product }) {
-    return `
-      <button type="button" data-product-id="${product.id}"
-        class="product-card w-full text-left bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-2.5 flex flex-col justify-between shadow-brutal-sm cursor-pointer select-none card-press hover:bg-[#FFE7DF] transition-all">
-        <span class="block w-full h-[105px] sm:h-[120px] bg-white rounded-[16px] overflow-hidden flex-shrink-0 border border-black/10">
-          <img src="${product.image}" alt="${esc(product.title)}" class="w-full h-full object-cover" loading="lazy" />
-        </span>
-        <span class="block px-1 pt-2.5 pb-1">
-          <span class="block font-poppins font-bold text-black text-[14.5px] leading-tight truncate">${esc(product.title)}</span>
-          <span class="block font-poppins text-[#EE5622] text-[13.5px] font-bold mt-1 leading-none">${product.priceStr}</span>
-        </span>
-      </button>
-    `;
-  },
-
-  // Etiqueta de adicional
-  Tag({ text }) {
-    return `
-      <span class="inline-flex items-center justify-center h-[22px] bg-[#D8491D] text-white text-[11.5px] font-poppins font-bold px-3 rounded-full flex-shrink-0">${esc(text)}</span>
-    `;
-  },
-
-  // Selector de cantidad de un ítem del carrito
-  QuantitySelector({ itemId, qty }) {
-    const circulo = 'w-[26px] h-[26px] bg-[#E85D36] text-white rounded-full flex items-center justify-center font-bold text-[15px] hover:brightness-105 active:scale-90 transition-all cursor-pointer';
-    return `
-      <div class="inline-flex items-center gap-1.5 h-[40px] bg-[#EFECE8] border border-black/25 rounded-full px-2 py-1 select-none">
-        <button type="button" data-cart-remove="${itemId}"
-          class="h-[30px] bg-[#581E19] text-white text-[12px] font-poppins font-medium px-3.5 rounded-full hover:brightness-110 active:scale-95 transition-all cursor-pointer">
-          Devolver todo
-        </button>
-        <button type="button" data-cart-qty-dec="${itemId}" class="${circulo}" aria-label="Disminuir cantidad">-</button>
-        <span class="h-[28px] bg-[#E85D36] text-white text-[12px] font-poppins font-medium px-3 rounded-full flex items-center justify-center">Cantidad: ${qty}</span>
-        <button type="button" data-cart-qty-inc="${itemId}" class="${circulo}" aria-label="Aumentar cantidad">+</button>
-      </div>
-    `;
-  },
-
-  // Tarjeta de un producto dentro del carrito
-  CartItemCard({ item }) {
-    return `
-      <article data-cart-item-id="${item.id}"
-        class="w-full bg-[#FCFBF9] rounded-[24px] border-[2px] border-black p-3.5 shadow-brutal-sm flex flex-col gap-2.5 select-none">
-        <div class="flex items-center gap-3.5">
-          <div class="w-[74px] h-[74px] rounded-[20px] overflow-hidden bg-white border border-black/10 flex-shrink-0 shadow-inner">
-            <img src="${item.image}" alt="${esc(item.title)}" class="w-full h-full object-cover" />
-          </div>
-          <div class="flex flex-col flex-1">
-            <h3 class="font-poppins font-bold text-black text-[16px] leading-tight truncate">${esc(item.title)}</h3>
-            <span class="font-poppins text-[#EE5622] text-[13px] font-bold mt-1 leading-none">${item.priceStr}</span>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 px-0.5">
-          ${item.tag ? UI.Tag({ text: item.tag }) : ''}
-          <span class="font-poppins text-[13px] text-[#8E8E8E] leading-none truncate">${esc(item.details || 'Sin detalles del usuario')}</span>
-        </div>
-        <div class="flex justify-end pt-0.5">
-          ${UI.QuantitySelector({ itemId: item.id, qty: item.qty })}
-        </div>
-      </article>
-    `;
-  },
-
-  // Tarjeta de perfil con avatar
-  ProfileCard({ title, image, attrs = '', compact = false }) {
-    const etiqueta = attrs ? 'button' : 'div';
-    const medidas = compact
-      ? 'w-[150px] lg:w-[250px] h-[170px] lg:h-[270px] rounded-[32px] lg:rounded-[48px]'
-      : 'w-[201px] h-[182px] lg:w-[330px] lg:h-[300px] rounded-[41px] lg:rounded-[56px] cursor-pointer card-press hover:bg-[#FFE7DF] hover:scale-105';
-    return `
-      <${etiqueta} ${attrs ? `type="button" ${attrs}` : ''}
-        class="${medidas} bg-[#F3DDD5] border-[2.5px] lg:border-[5px] border-black flex flex-col items-center justify-center shadow-xl transition-all select-none">
-        <span class="w-[72px] h-[72px] lg:w-[120px] lg:h-[120px] flex items-center justify-center flex-shrink-0">
-          <img src="${image}" alt="" class="w-full h-full object-contain pointer-events-none" />
-        </span>
-        <span class="font-bagel text-black ${compact ? 'text-[17px] lg:text-[28px]' : 'text-[22px] lg:text-[34px]'} mt-3 lg:mt-5 leading-tight text-center">${title}</span>
-      </${etiqueta}>
-    `;
-  },
-
-  // Tarjeta de pedido para aceptar o rechazar en ventas
-  SalesOrderCard({ order }) {
-    const dato = 'font-poppins text-[15px] lg:text-[17px] text-black leading-normal';
-    return `
-      <article data-sales-order-id="${order.id}"
-        class="w-[290px] min-h-[380px] lg:w-[360px] lg:min-h-[440px] bg-[#EFE9E7] rounded-[28px] border-[2.5px] border-black p-4 shadow-[0_8px_20px_rgba(0,0,0,0.35)] flex flex-col select-none flex-shrink-0 snap-start">
-        <div class="flex items-center space-x-3.5">
-          <div class="w-[110px] h-[75px] lg:w-[140px] lg:h-[96px] rounded-[14px] overflow-hidden bg-white border border-black/10 flex-shrink-0 shadow-inner">
-            <img src="${order.image}" alt="${esc(order.title)}" class="w-full h-full object-cover" />
-          </div>
-          <div class="flex-1 flex flex-col space-y-2">
-            ${UI.Button({ label: 'Aceptar', size: 'md', attrs: `data-sales-accept="${order.id}"`, extraClasses: 'w-full' })}
-            ${UI.Button({ label: 'Rechazar', variant: 'dark', size: 'md', attrs: `data-sales-reject="${order.id}"`, extraClasses: 'w-full' })}
-          </div>
-        </div>
-        <div class="flex flex-col mt-3.5 space-y-0.5">
-          <h3 class="font-poppins font-bold text-black text-[18px] lg:text-[22px] leading-snug">${esc(order.title)}</h3>
-          <span class="${dato} pt-0.5">Cliente: ${esc(order.client)}</span>
-          <span class="${dato}">${order.time}</span>
-          <span class="${dato}">${order.addon}</span>
-          <span class="${dato}">${order.delivery}</span>
-        </div>
-      </article>
-    `;
-  },
-
-  // Tarjeta de comanda en cocina
-  KitchenCard({ order, current = false }) {
-    return `
-      <article data-kitchen-order-id="${order.id}"
-        class="w-[240px] h-[220px] lg:w-[300px] lg:h-[275px] bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black overflow-hidden shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col flex-shrink-0 select-none snap-start transition-all ${current ? 'ring-2 ring-black/30' : 'opacity-95'}">
-        <div class="w-full h-[135px] lg:h-[175px] bg-white overflow-hidden flex-shrink-0">
-          <img src="${order.image}" alt="${esc(order.title)}" class="w-full h-full object-cover" />
-        </div>
-        <div class="px-3.5 pt-2 pb-2.5 flex flex-col justify-center flex-1">
-          <h3 class="font-bagel text-black text-[18px] lg:text-[22px] truncate leading-tight">${esc(order.title)}</h3>
-          <span class="font-poppins text-[#777777] text-[14px] lg:text-[17px] leading-tight mt-0.5 font-medium">${order.time}</span>
-        </div>
-      </article>
-    `;
-  },
-
-  // Tarjeta de producto en el inventario, con control de existencias
-  InventoryCard({ product, deleteMode = false, stockCritico }) {
-    const critico = (product.stock ?? 0) <= stockCritico;
-    const mas = 'w-[22px] h-[22px] rounded-full bg-[#EE5622] border border-white text-white text-[13px] font-bold leading-none flex items-center justify-center active:scale-90';
-    return `
-      <article data-inventory-prod-id="${product.id}"
-        class="w-full max-w-[200px] lg:max-w-[240px] bg-[#EFE9E7] rounded-[18px] border-[2.5px] border-black overflow-hidden shadow-md relative flex flex-col select-none">
-        <div class="w-full h-[100px] lg:h-[130px] bg-white border-b border-black/10 overflow-hidden flex-shrink-0">
-          <img src="${product.image}" alt="${esc(product.title)}" class="w-full h-full object-cover" />
-        </div>
-        <div class="p-2.5 flex flex-col justify-between flex-1 relative">
-          <h3 class="text-[14px] lg:text-[16px] font-bold font-poppins text-black truncate leading-snug">${esc(product.title)}</h3>
-          <p class="text-[12.5px] lg:text-[14px] font-bold font-poppins text-[#EE5622] mt-0.5 leading-none">${product.priceStr}</p>
-          <div class="mt-2 self-start inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-white px-1 py-0.5 ${critico ? 'bg-[#DC2626]' : 'bg-black'}" title="${critico ? 'Stock crítico' : 'Existencias'}">
-            <button type="button" data-stock-id="${product.id}" data-stock-delta="-1" class="${mas}" aria-label="Restar una unidad">−</button>
-            <span class="font-poppins font-semibold text-white text-[11.5px] whitespace-nowrap">Stock: ${product.stock ?? 0}</span>
-            <button type="button" data-stock-id="${product.id}" data-stock-delta="1" class="${mas}" aria-label="Sumar una unidad">+</button>
-          </div>
-          ${deleteMode ? `
-            <button type="button" data-delete-product-id="${product.id}" title="Eliminar producto"
-              class="absolute bottom-2 right-2 w-[30px] h-[26px] bg-[#581E19] hover:bg-[#431612] text-white rounded-[8px] border-[1.5px] border-black flex items-center justify-center cursor-pointer transition-transform active:scale-90 shadow-sm z-10">
-              <span class="text-[18px] font-bold font-poppins leading-none mb-0.5">-</span>
+    // Botón principal en forma de píldora
+    Button({ label, variant = 'orange', size = 'lg', attrs = '', disabled = false, extraClasses = '' }) {
+        const colores = {
+            orange: 'bg-[#EE5622] hover:bg-[#d94716]',
+            burgundy: 'bg-[#581E19] hover:bg-[#451612]',
+            dark: 'bg-[#3B1513] hover:bg-[#2d100e]'
+        };
+        const tamanos = {
+            lg: 'h-[54px] lg:h-[78px] rounded-full border-[2.5px] font-bagel text-[20px] lg:text-[30px] tracking-wide shadow-xl',
+            md: 'h-[36px] lg:h-[42px] rounded-[12px] border-[2px] font-bagel text-[14px] tracking-wide shadow-[0_3px_6px_rgba(0,0,0,0.35)]',
+            sm: 'h-[38px] lg:h-[52px] rounded-full border-[2px] font-poppins font-bold text-[11.5px] lg:text-[16px] tracking-tight shadow-md'
+        };
+        return `
+            <button type="button" ${attrs} ${disabled ? 'disabled' : ''}
+                class="${colores[variant]} ${tamanos[size]} text-white border-black flex items-center justify-center leading-none transition-transform active:scale-95 cursor-pointer ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${extraClasses}">
+                ${label}
             </button>
-          ` : ''}
-        </div>
-      </article>
-    `;
-  },
+        `;
+    },
 
-  // Tarjeta de cifra para los reportes
-  StatCard({ label, value, detail, valueFont = 'bagel' }) {
-    const fuente = valueFont === 'bagel'
-      ? 'font-bagel text-[18px] sm:text-[20px] lg:text-[32px]'
-      : 'font-poppins font-bold text-[13px] sm:text-[14px] lg:text-[17px]';
-    return `
-      <div class="min-h-[135px] lg:min-h-[190px] bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-4 lg:p-6 shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col justify-start select-none">
-        <span class="font-bagel text-black text-[14px] lg:text-[18px] leading-tight">${label}</span>
-        <span class="${fuente} text-black mt-1 leading-tight">${value}</span>
-        <span class="font-poppins text-black text-[12px] sm:text-[13px] lg:text-[16px] mt-1 font-normal leading-tight">${detail}</span>
-      </div>
-    `;
-  },
+    // Campo de búsqueda del menú
+    SearchBar({ id, value = '', placeholder = 'Buscar' }) {
+        return `
+            <label for="${id}" class="flex-1 h-[54px] bg-[#EFECE8] rounded-full border border-[#E2DDD7] px-4 flex items-center shadow-sm">
+                <span class="mr-3 flex-shrink-0">${Icons.searchOrange('w-7 h-7')}</span>
+                <input id="${id}" type="text" placeholder="${placeholder}" value="${esc(value)}" aria-label="Buscar productos"
+                    class="w-full bg-transparent font-bagel text-[20px] text-black placeholder-[#D6CCC2] focus:outline-none tracking-wide pt-0.5" />
+            </label>
+        `;
+    },
 
-  // Menú desplegable para elegir una opción
-  Dropdown({ id, options, selected, open = false, optionAttr }) {
-    return `
-      <div class="relative">
-        <button type="button" id="${id}" aria-expanded="${open}"
-          class="w-[220px] h-[44px] bg-white rounded-full border-[2px] border-black px-2 flex items-center justify-between shadow-md cursor-pointer select-none transition-transform active:scale-95">
-          <span class="flex-1 h-[32px] bg-[#581E19] hover:bg-[#451612] rounded-full flex items-center justify-center px-4 transition-colors font-poppins font-bold text-white text-[13px] leading-none">${selected}</span>
-          <span class="text-black ml-2 mr-1 transition-transform ${open ? 'rotate-180' : ''}">${Icons.chevronDown('w-5 h-5')}</span>
-        </button>
-        ${open ? `
-          <div class="absolute top-[48px] left-0 w-[220px] bg-white rounded-[18px] border-[2px] border-black shadow-xl py-1 z-30 overflow-hidden">
-            ${options.map(opt => `
-              <button type="button" ${optionAttr}="${opt}"
-                class="w-full px-4 py-2 text-left font-poppins text-[13px] font-bold transition-colors cursor-pointer flex items-center justify-between ${selected === opt ? 'bg-[#581E19] text-white' : 'text-black hover:bg-black/5'}">
-                <span>${opt}</span>
-                ${selected === opt ? Icons.check('w-3.5 h-3.5') : ''}
-              </button>
-            `).join('')}
-          </div>
-        ` : ''}
-      </div>
-    `;
-  },
+    // Botón de categoría con su imagen
+    CategoryItem({ name, image = '', active = false, dimInactive = false }) {
+        const borde = active
+            ? 'shadow-brutal-sm scale-105'
+            : `${dimInactive ? 'opacity-85 group-hover:opacity-100' : ''} group-hover:shadow-brutal-sm group-hover:scale-105`;
+        const icono = image
+            ? `<img src="${image}" alt="" class="w-full h-full object-cover rounded-[17px]">`
+            : Icons.getCategoryIcon(name, 'w-[32px] h-[32px]');
+        return `
+            <button type="button" data-select-category="${esc(name)}"
+                class="flex flex-col items-center justify-center cursor-pointer select-none group flex-shrink-0 w-[74px]">
+                <span class="w-[58px] h-[58px] bg-[#EE5622] rounded-[20px] border-[2.5px] border-black ${borde} flex items-center justify-center overflow-hidden transition-all duration-150 active:scale-95">
+                    ${icono}
+                </span>
+                <span class="font-poppins text-[15px] ${active ? 'font-bold' : 'font-medium'} text-black mt-2 text-center capitalize truncate max-w-[78px] tracking-tight">
+                    ${esc(name)}
+                </span>
+            </button>
+        `;
+    },
 
-  // Casilla de verificación personalizada
-  Checkbox({ checked = false, label = '', extraAttributes = '' }) {
-    return `
-      <div ${extraAttributes} role="checkbox" aria-checked="${checked}" tabindex="0" data-checked="${checked}"
-        class="custom-checkbox-wrapper inline-flex items-center gap-2.5 cursor-pointer select-none group">
-        <div class="check-icon-container transition-transform duration-150 group-active:scale-90 flex-shrink-0">
-          ${checked ? Icons.checkboxChecked('w-[26px] h-[26px]') : Icons.checkboxUnchecked('w-[26px] h-[26px]')}
-        </div>
-        ${label ? `<span class="font-poppins text-[15px] font-medium text-black leading-snug">${label}</span>` : ''}
-      </div>
-    `;
-  }
+    // Tarjeta de producto del menú
+    ProductCard({ product }) {
+        return `
+            <button type="button" data-product-id="${product.id}"
+                class="product-card w-full text-left bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-2.5 flex flex-col justify-between shadow-brutal-sm cursor-pointer select-none card-press hover:bg-[#FFE7DF] transition-all">
+                <span class="block w-full h-[105px] sm:h-[120px] bg-white rounded-[16px] overflow-hidden flex-shrink-0 border border-black/10">
+                    <img src="${product.image}" alt="${esc(product.title)}" class="w-full h-full object-cover" loading="lazy" />
+                </span>
+                <span class="block px-1 pt-2.5 pb-1">
+                    <span class="block font-poppins font-bold text-black text-[14.5px] leading-tight truncate">${esc(product.title)}</span>
+                    <span class="block font-poppins text-[#EE5622] text-[13.5px] font-bold mt-1 leading-none">${product.priceStr}</span>
+                </span>
+            </button>
+        `;
+    },
+
+    // Etiqueta de adicional
+    Tag({ text }) {
+        return `
+            <span class="inline-flex items-center justify-center h-[22px] bg-[#D8491D] text-white text-[11.5px] font-poppins font-bold px-3 rounded-full flex-shrink-0">${esc(text)}</span>
+        `;
+    },
+
+    // Selector de cantidad de un ítem del carrito
+    QuantitySelector({ itemId, qty }) {
+        const circulo = 'w-[26px] h-[26px] bg-[#E85D36] text-white rounded-full flex items-center justify-center font-bold text-[15px] hover:brightness-105 active:scale-90 transition-all cursor-pointer';
+        return `
+            <div class="inline-flex items-center gap-1.5 h-[40px] bg-[#EFECE8] border border-black/25 rounded-full px-2 py-1 select-none">
+                <button type="button" data-cart-remove="${itemId}"
+                    class="h-[30px] bg-[#581E19] text-white text-[12px] font-poppins font-medium px-3.5 rounded-full hover:brightness-110 active:scale-95 transition-all cursor-pointer">
+                    Devolver todo
+                </button>
+                <button type="button" data-cart-qty-dec="${itemId}" class="${circulo}" aria-label="Disminuir cantidad">-</button>
+                <span class="h-[28px] bg-[#E85D36] text-white text-[12px] font-poppins font-medium px-3 rounded-full flex items-center justify-center">Cantidad: ${qty}</span>
+                <button type="button" data-cart-qty-inc="${itemId}" class="${circulo}" aria-label="Aumentar cantidad">+</button>
+            </div>
+        `;
+    },
+
+    // Tarjeta de un producto dentro del carrito
+    CartItemCard({ item }) {
+        return `
+            <article data-cart-item-id="${item.id}"
+                class="w-full bg-[#FCFBF9] rounded-[24px] border-[2px] border-black p-3.5 shadow-brutal-sm flex flex-col gap-2.5 select-none">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-[74px] h-[74px] rounded-[20px] overflow-hidden bg-white border border-black/10 flex-shrink-0 shadow-inner">
+                        <img src="${item.image}" alt="${esc(item.title)}" class="w-full h-full object-cover" />
+                    </div>
+                    <div class="flex flex-col flex-1">
+                        <h3 class="font-poppins font-bold text-black text-[16px] leading-tight truncate">${esc(item.title)}</h3>
+                        <span class="font-poppins text-[#EE5622] text-[13px] font-bold mt-1 leading-none">${item.priceStr}</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 px-0.5">
+                    ${item.tag ? UI.Tag({ text: item.tag }) : ''}
+                    <span class="font-poppins text-[13px] text-[#8E8E8E] leading-none truncate">${esc(item.details || 'Sin detalles del usuario')}</span>
+                </div>
+                <div class="flex justify-end pt-0.5">
+                    ${UI.QuantitySelector({ itemId: item.id, qty: item.qty })}
+                </div>
+            </article>
+        `;
+    },
+
+    // Tarjeta de perfil con avatar
+    ProfileCard({ title, image, attrs = '', compact = false }) {
+        const etiqueta = attrs ? 'button' : 'div';
+        const medidas = compact
+            ? 'w-[150px] lg:w-[250px] h-[170px] lg:h-[270px] rounded-[32px] lg:rounded-[48px]'
+            : 'w-[201px] h-[182px] lg:w-[330px] lg:h-[300px] rounded-[41px] lg:rounded-[56px] cursor-pointer card-press hover:bg-[#FFE7DF] hover:scale-105';
+        return `
+            <${etiqueta} ${attrs ? `type="button" ${attrs}` : ''}
+                class="${medidas} bg-[#F3DDD5] border-[2.5px] lg:border-[5px] border-black flex flex-col items-center justify-center shadow-xl transition-all select-none">
+                <span class="w-[72px] h-[72px] lg:w-[120px] lg:h-[120px] flex items-center justify-center flex-shrink-0">
+                    <img src="${image}" alt="" class="w-full h-full object-contain pointer-events-none" />
+                </span>
+                <span class="font-bagel text-black ${compact ? 'text-[17px] lg:text-[28px]' : 'text-[22px] lg:text-[34px]'} mt-3 lg:mt-5 leading-tight text-center">${title}</span>
+            </${etiqueta}>
+        `;
+    },
+
+    // Tarjeta de pedido para aceptar o rechazar en ventas
+    SalesOrderCard({ order }) {
+        const dato = 'font-poppins text-[15px] lg:text-[17px] text-black leading-normal';
+        return `
+            <article data-sales-order-id="${order.id}"
+                class="w-[290px] min-h-[380px] lg:w-[360px] lg:min-h-[440px] bg-[#EFE9E7] rounded-[28px] border-[2.5px] border-black p-4 shadow-[0_8px_20px_rgba(0,0,0,0.35)] flex flex-col select-none flex-shrink-0 snap-start">
+                <div class="flex items-center space-x-3.5">
+                    <div class="w-[110px] h-[75px] lg:w-[140px] lg:h-[96px] rounded-[14px] overflow-hidden bg-white border border-black/10 flex-shrink-0 shadow-inner">
+                        <img src="${order.image}" alt="${esc(order.title)}" class="w-full h-full object-cover" />
+                    </div>
+                    <div class="flex-1 flex flex-col space-y-2">
+                        ${UI.Button({ label: 'Aceptar', size: 'md', attrs: `data-sales-accept="${order.id}"`, extraClasses: 'w-full' })}
+                        ${UI.Button({ label: 'Rechazar', variant: 'dark', size: 'md', attrs: `data-sales-reject="${order.id}"`, extraClasses: 'w-full' })}
+                    </div>
+                </div>
+                <div class="flex flex-col mt-3.5 space-y-0.5">
+                    <h3 class="font-poppins font-bold text-black text-[18px] lg:text-[22px] leading-snug">${esc(order.title)}</h3>
+                    <span class="${dato} pt-0.5">Cliente: ${esc(order.client)}</span>
+                    <span class="${dato}">${order.time}</span>
+                    <span class="${dato}">${order.addon}</span>
+                    <span class="${dato}">${order.delivery}</span>
+                </div>
+            </article>
+        `;
+    },
+
+    // Tarjeta de comanda en cocina
+    KitchenCard({ order, current = false }) {
+        return `
+            <article data-kitchen-order-id="${order.id}"
+                class="w-[240px] h-[220px] lg:w-[300px] lg:h-[275px] bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black overflow-hidden shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col flex-shrink-0 select-none snap-start transition-all ${current ? 'ring-2 ring-black/30' : 'opacity-95'}">
+                <div class="w-full h-[135px] lg:h-[175px] bg-white overflow-hidden flex-shrink-0">
+                    <img src="${order.image}" alt="${esc(order.title)}" class="w-full h-full object-cover" />
+                </div>
+                <div class="px-3.5 pt-2 pb-2.5 flex flex-col justify-center flex-1">
+                    <h3 class="font-bagel text-black text-[18px] lg:text-[22px] truncate leading-tight">${esc(order.title)}</h3>
+                    <span class="font-poppins text-[#777777] text-[14px] lg:text-[17px] leading-tight mt-0.5 font-medium">${order.time}</span>
+                </div>
+            </article>
+        `;
+    },
+
+    // Tarjeta de producto en el inventario, con control de existencias
+    InventoryCard({ product, deleteMode = false, stockCritico }) {
+        const critico = (product.stock ?? 0) <= stockCritico;
+        const mas = 'w-[22px] h-[22px] rounded-full bg-[#EE5622] border border-white text-white text-[13px] font-bold leading-none flex items-center justify-center active:scale-90';
+        return `
+            <article data-inventory-prod-id="${product.id}"
+                class="w-full max-w-[200px] lg:max-w-[240px] bg-[#EFE9E7] rounded-[18px] border-[2.5px] border-black overflow-hidden shadow-md relative flex flex-col select-none">
+                <div class="w-full h-[100px] lg:h-[130px] bg-white border-b border-black/10 overflow-hidden flex-shrink-0">
+                    <img src="${product.image}" alt="${esc(product.title)}" class="w-full h-full object-cover" />
+                </div>
+                <div class="p-2.5 flex flex-col justify-between flex-1 relative">
+                    <h3 class="text-[14px] lg:text-[16px] font-bold font-poppins text-black truncate leading-snug">${esc(product.title)}</h3>
+                    <p class="text-[12.5px] lg:text-[14px] font-bold font-poppins text-[#EE5622] mt-0.5 leading-none">${product.priceStr}</p>
+                    <div class="mt-2 self-start inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-white px-1 py-0.5 ${critico ? 'bg-[#DC2626]' : 'bg-black'}" title="${critico ? 'Stock crítico' : 'Existencias'}">
+                        <button type="button" data-stock-id="${product.id}" data-stock-delta="-1" class="${mas}" aria-label="Restar una unidad">−</button>
+                        <span class="font-poppins font-semibold text-white text-[11.5px] whitespace-nowrap">Stock: ${product.stock ?? 0}</span>
+                        <button type="button" data-stock-id="${product.id}" data-stock-delta="1" class="${mas}" aria-label="Sumar una unidad">+</button>
+                    </div>
+                    ${deleteMode ? `
+                        <button type="button" data-delete-product-id="${product.id}" title="Eliminar producto"
+                            class="absolute bottom-2 right-2 w-[30px] h-[26px] bg-[#581E19] hover:bg-[#431612] text-white rounded-[8px] border-[1.5px] border-black flex items-center justify-center cursor-pointer transition-transform active:scale-90 shadow-sm z-10">
+                            <span class="text-[18px] font-bold font-poppins leading-none mb-0.5">-</span>
+                        </button>
+                    ` : ''}
+                </div>
+            </article>
+        `;
+    },
+
+    // Tarjeta de cifra para los reportes
+    StatCard({ label, value, detail, valueFont = 'bagel' }) {
+        const fuente = valueFont === 'bagel'
+            ? 'font-bagel text-[18px] sm:text-[20px] lg:text-[32px]'
+            : 'font-poppins font-bold text-[13px] sm:text-[14px] lg:text-[17px]';
+        return `
+            <div class="min-h-[135px] lg:min-h-[190px] bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-4 lg:p-6 shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col justify-start select-none">
+                <span class="font-bagel text-black text-[14px] lg:text-[18px] leading-tight">${label}</span>
+                <span class="${fuente} text-black mt-1 leading-tight">${value}</span>
+                <span class="font-poppins text-black text-[12px] sm:text-[13px] lg:text-[16px] mt-1 font-normal leading-tight">${detail}</span>
+            </div>
+        `;
+    },
+
+    // Menú desplegable para elegir una opción
+    Dropdown({ id, options, selected, open = false, optionAttr }) {
+        return `
+            <div class="relative">
+                <button type="button" id="${id}" aria-expanded="${open}"
+                    class="w-[220px] h-[44px] bg-white rounded-full border-[2px] border-black px-2 flex items-center justify-between shadow-md cursor-pointer select-none transition-transform active:scale-95">
+                    <span class="flex-1 h-[32px] bg-[#581E19] hover:bg-[#451612] rounded-full flex items-center justify-center px-4 transition-colors font-poppins font-bold text-white text-[13px] leading-none">${selected}</span>
+                    <span class="text-black ml-2 mr-1 transition-transform ${open ? 'rotate-180' : ''}">${Icons.chevronDown('w-5 h-5')}</span>
+                </button>
+                ${open ? `
+                    <div class="absolute top-[48px] left-0 w-[220px] bg-white rounded-[18px] border-[2px] border-black shadow-xl py-1 z-30 overflow-hidden">
+                        ${options.map(opt => `
+                            <button type="button" ${optionAttr}="${opt}"
+                                class="w-full px-4 py-2 text-left font-poppins text-[13px] font-bold transition-colors cursor-pointer flex items-center justify-between ${selected === opt ? 'bg-[#581E19] text-white' : 'text-black hover:bg-black/5'}">
+                                <span>${opt}</span>
+                                ${selected === opt ? Icons.check('w-3.5 h-3.5') : ''}
+                            </button>
+                        `).join('')}
+                    </div>
+                ` : ''}
+            </div>
+        `;
+    },
+
+    // Casilla de verificación personalizada
+    Checkbox({ checked = false, label = '', extraAttributes = '' }) {
+        return `
+            <div ${extraAttributes} role="checkbox" aria-checked="${checked}" tabindex="0" data-checked="${checked}"
+                class="custom-checkbox-wrapper inline-flex items-center gap-2.5 cursor-pointer select-none group">
+                <div class="check-icon-container transition-transform duration-150 group-active:scale-90 flex-shrink-0">
+                    ${checked ? Icons.checkboxChecked('w-[26px] h-[26px]') : Icons.checkboxUnchecked('w-[26px] h-[26px]')}
+                </div>
+                ${label ? `<span class="font-poppins text-[15px] font-medium text-black leading-snug">${label}</span>` : ''}
+            </div>
+        `;
+    }
 };

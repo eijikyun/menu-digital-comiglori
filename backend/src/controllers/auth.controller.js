@@ -10,30 +10,30 @@ const usuarios = new UsuarioRepository();
  * @param {import('express').Response} res Respuesta con el token o el error
  */
 export async function login(req, res) {
-  const { email, password } = req.body || {};
-  if (!email || !password) {
-    return res.status(400).json({ mensaje: 'Escribe el correo y la contraseña' });
-  }
-
-  try {
-    const usuario = await usuarios.buscarPorEmail(email.trim().toLowerCase());
-
-    // El mismo mensaje para correo o contraseña incorrectos, sin dar pistas
-    const valida = usuario && await bcrypt.compare(password, usuario.password_hash);
-    if (!valida) {
-      return res.status(401).json({ mensaje: 'Correo o contraseña incorrectos' });
-    }
-    if (!usuario.activo) {
-      return res.status(403).json({ mensaje: 'El usuario está bloqueado' });
+    const { email, password } = req.body || {};
+    if (!email || !password) {
+        return res.status(400).json({ mensaje: 'Escribe el correo y la contraseña' });
     }
 
-    const datos = { id: usuario.id_usuario, nombre: usuario.nombres, rol: usuario.nombre_rol };
-    const token = jwt.sign(datos, process.env.JWT_SECRET, { expiresIn: '8h' });
-    res.json({ token, usuario: datos });
-  } catch (error) {
-    console.error('Error en el login:', error.message);
-    res.status(500).json({ mensaje: 'No se pudo iniciar sesión, intenta de nuevo' });
-  }
+    try {
+        const usuario = await usuarios.buscarPorEmail(email.trim().toLowerCase());
+
+        // El mismo mensaje para correo o contraseña incorrectos, sin dar pistas
+        const valida = usuario && await bcrypt.compare(password, usuario.password_hash);
+        if (!valida) {
+            return res.status(401).json({ mensaje: 'Correo o contraseña incorrectos' });
+        }
+        if (!usuario.activo) {
+            return res.status(403).json({ mensaje: 'El usuario está bloqueado' });
+        }
+
+        const datos = { id: usuario.id_usuario, nombre: usuario.nombres, rol: usuario.nombre_rol };
+        const token = jwt.sign(datos, process.env.JWT_SECRET, { expiresIn: '8h' });
+        res.json({ token, usuario: datos });
+    } catch (error) {
+        console.error('Error en el login:', error.message);
+        res.status(500).json({ mensaje: 'No se pudo iniciar sesión, intenta de nuevo' });
+    }
 }
 
 /**
@@ -42,5 +42,5 @@ export async function login(req, res) {
  * @param {import('express').Response} res Respuesta con el usuario
  */
 export function perfil(req, res) {
-  res.json({ usuario: req.usuario });
+    res.json({ usuario: req.usuario });
 }

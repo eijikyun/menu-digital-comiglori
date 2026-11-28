@@ -2,63 +2,63 @@
 <html lang="es">
 
 <head>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/png" href="./assets/ic_comiglori_logo.png" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Comiglori - Menú Digital</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet">
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="./assets/ic_comiglori_logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Comiglori - Menú Digital</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            bagel: ['"Bagel Fat One"', 'cursive', 'sans-serif'],
-            poppins: ['Poppins', 'sans-serif'],
-            sans: ['Poppins', '"Plus Jakarta Sans"', 'sans-serif'],
-          },
-          colors: {
-            app: {
-              bg: '#F2EDEC',
-              orange: '#EE5622',
-              orangeHover: '#d94716',
-              card: '#EFE9E7',
-              cardHover: '#FFE7DF',
-              stroke: '#000000',
-              greyText: '#7E7E7E',
-              navGrey: '#3A3A3A',
-              checkoutDark: '#1A1A1A',
-              whatsapp: '#5FAD5F',
-              returnBrown: '#581E19',
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        bagel: ['"Bagel Fat One"', 'cursive', 'sans-serif'],
+                        poppins: ['Poppins', 'sans-serif'],
+                        sans: ['Poppins', '"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        app: {
+                            bg: '#F2EDEC',
+                            orange: '#EE5622',
+                            orangeHover: '#d94716',
+                            card: '#EFE9E7',
+                            cardHover: '#FFE7DF',
+                            stroke: '#000000',
+                            greyText: '#7E7E7E',
+                            navGrey: '#3A3A3A',
+                            checkoutDark: '#1A1A1A',
+                            whatsapp: '#5FAD5F',
+                            returnBrown: '#581E19',
+                        }
+                    },
+                    boxShadow: {
+                        'brutal': '3px 3px 0px #000000',
+                        'brutal-sm': '2px 2px 0px #000000',
+                        'brutal-lg': '5px 5px 0px #000000',
+                    }
+                }
             }
-          },
-          boxShadow: {
-            'brutal': '3px 3px 0px #000000',
-            'brutal-sm': '2px 2px 0px #000000',
-            'brutal-lg': '5px 5px 0px #000000',
-          }
         }
-      }
-    }
-  </script>
+    </script>
 
 
 
-  <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/style.css" />
 </head>
 
 <body class="bg-[#F2EDEC] text-black font-sans antialiased selection:bg-[#EE5622] selection:text-white">
-  <div id="app"></div>
+    <div id="app"></div>
 
 
 
-  <!-- Todos los módulos de js/ en un solo archivo para abrir la página sin servidor -->
-  <script src="./js/app.bundle.js" defer></script>
+    <!-- Todos los módulos de js/ en un solo archivo para abrir la página sin servidor -->
+    <script src="./js/app.bundle.js" defer></script>
 </body>
 
 </html>

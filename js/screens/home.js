@@ -3,46 +3,46 @@ import { Store, CATEGORY_IMAGES } from '../store.js';
 
 // Pantalla principal del menú
 export function renderHome() {
-  const categories = Store.categories || ['Arepas', 'Bebidas', 'Fritos'];
+    const categories = Store.categories || ['Arepas', 'Bebidas', 'Fritos'];
 
-  // Filtrar productos según el término de búsqueda actual
-  const filteredProducts = Store.searchQuery
-    ? Store.products.filter(p => p.title.toLowerCase().includes(Store.searchQuery.toLowerCase()))
-    : Store.products;
+    // Filtrar productos según el término de búsqueda actual
+    const filteredProducts = Store.searchQuery
+        ? Store.products.filter(p => p.title.toLowerCase().includes(Store.searchQuery.toLowerCase()))
+        : Store.products;
 
-  return `
-    <div class="w-full min-h-screen bg-[#F2EDEC] flex flex-col select-none pb-32">
+    return `
+        <div class="w-full min-h-screen bg-[#F2EDEC] flex flex-col select-none pb-32">
 
-      <header class="w-full max-w-2xl mx-auto px-4 pt-5 pb-3 flex items-center gap-3">
-        ${UI.SearchBar({ id: 'home-search-input', value: Store.searchQuery })}
+            <header class="w-full max-w-2xl mx-auto px-4 pt-5 pb-3 flex items-center gap-3">
+                ${UI.SearchBar({ id: 'home-search-input', value: Store.searchQuery })}
 
-        <button type="button" id="btn-go-admin" title="Acceso Administración" aria-label="Acceso del personal"
-          class="w-[54px] h-[54px] rounded-[18px] border-[2.5px] border-black bg-[#F5F2F0] flex items-center justify-center shadow-sm transition-transform active:scale-90 cursor-pointer flex-shrink-0 overflow-hidden relative">
-          <img src="./assets/ic_perfil1.png" alt="" class="w-full h-full object-cover scale-[1.38] pointer-events-none" />
-        </button>
-      </header>
+                <button type="button" id="btn-go-admin" title="Acceso Administración" aria-label="Acceso del personal"
+                    class="w-[54px] h-[54px] rounded-[18px] border-[2.5px] border-black bg-[#F5F2F0] flex items-center justify-center shadow-sm transition-transform active:scale-90 cursor-pointer flex-shrink-0 overflow-hidden relative">
+                    <img src="./assets/ic_perfil1.png" alt="" class="w-full h-full object-cover scale-[1.38] pointer-events-none" />
+                </button>
+            </header>
 
-      <nav class="w-full max-w-2xl mx-auto px-4 my-2.5 overflow-x-auto no-scrollbar" aria-label="Categorías">
-        <div class="flex items-center gap-5 sm:gap-6 py-1">
-          ${categories.map(cat => UI.CategoryItem({ name: cat, image: CATEGORY_IMAGES[cat] })).join('')}
+            <nav class="w-full max-w-2xl mx-auto px-4 my-2.5 overflow-x-auto no-scrollbar" aria-label="Categorías">
+                <div class="flex items-center gap-5 sm:gap-6 py-1">
+                    ${categories.map(cat => UI.CategoryItem({ name: cat, image: CATEGORY_IMAGES[cat] })).join('')}
+                </div>
+            </nav>
+
+            <main class="w-full max-w-2xl mx-auto px-4 space-y-6 mt-3">
+                ${categories.map(cat => {
+                    const items = filteredProducts.filter(p => (p.category || '').toLowerCase() === cat.toLowerCase());
+                    if (items.length === 0) return '';
+                    return `
+                        <section>
+                            <h2 class="font-bagel text-black text-[24px] tracking-wide mb-3 capitalize">${cat}</h2>
+                            <div class="grid grid-cols-2 gap-3.5 sm:gap-5">
+                                ${items.map(p => UI.ProductCard({ product: p })).join('')}
+                            </div>
+                        </section>
+                    `;
+                }).join('')}
+            </main>
+
         </div>
-      </nav>
-
-      <main class="w-full max-w-2xl mx-auto px-4 space-y-6 mt-3">
-        ${categories.map(cat => {
-          const items = filteredProducts.filter(p => (p.category || '').toLowerCase() === cat.toLowerCase());
-          if (items.length === 0) return '';
-          return `
-            <section>
-              <h2 class="font-bagel text-black text-[24px] tracking-wide mb-3 capitalize">${cat}</h2>
-              <div class="grid grid-cols-2 gap-3.5 sm:gap-5">
-                ${items.map(p => UI.ProductCard({ product: p })).join('')}
-              </div>
-            </section>
-          `;
-        }).join('')}
-      </main>
-
-    </div>
-  `;
+    `;
 }

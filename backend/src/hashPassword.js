@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 // Uso: npm run hash -- "contraseña"
 const clave = process.argv[2];
 if (!clave) {
-  console.log('Uso: npm run hash -- "contraseña"');
-  process.exit(1);
+    console.log('Uso: npm run hash -- "contraseña"');
+    process.exit(1);
 }
 console.log(bcrypt.hashSync(clave, 10));
