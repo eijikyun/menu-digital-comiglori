@@ -22,6 +22,8 @@ export function renderHome() {
                 </button>
             </header>
 
+            ${UI.AvisoMesa({ mesa: Store.mesa })}
+
             <nav class="w-full max-w-2xl mx-auto px-4 my-2.5 overflow-x-auto no-scrollbar" aria-label="Categorías">
                 <div class="flex items-center gap-5 sm:gap-6 py-1">
                     ${categories.map(cat => UI.CategoryItem({ name: cat, image: CATEGORY_IMAGES[cat] })).join('')}

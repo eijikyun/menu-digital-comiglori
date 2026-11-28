@@ -6,6 +6,16 @@
 // Catálogo de íconos vectoriales SVG
 
 const Icons = {
+    // Código QR para el botón de escanear la mesa
+    qr: (className = 'w-6 h-6') => `
+        <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4M20 17v.01"></path>
+        </svg>
+    `,
+
     // Flecha hacia la izquierda
     arrowLeft: (className = 'w-6 h-6', strokeWidth = 2.5) => `
         <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">
@@ -255,7 +265,8 @@ const API_URL = 'http://localhost:3000/api/v1';
 const ROLES = {
     Administrador: { inicio: 'admin_profiles', pantallas: ['admin_profiles', 'admin_dashboard', 'admin_inventory', 'admin_reports', 'admin_roles', 'sales', 'kitchen'] },
     Ventas: { inicio: 'sales', pantallas: ['sales'] },
-    Cocina: { inicio: 'kitchen', pantallas: ['kitchen'] }
+    Cocina: { inicio: 'kitchen', pantallas: ['kitchen'] },
+    Cliente: { inicio: 'home', pantallas: [] }
 };
 
 // Catálogo inicial de productos
@@ -293,7 +304,7 @@ const CATEGORY_IMAGES = { Arepas: './assets/productos/cat-arepas.jpg', Bebidas: 
 
 const CATEGORIES = ['Arepas', 'Bebidas', 'Fritos'];
 
-// Objeto Store Principal
+// Estado global de la aplicación con el patrón observador
 const Store = {
     // Pantalla actual activa en la aplicación
     currentScreen: 'home',
@@ -308,8 +319,12 @@ const Store = {
     customerName: '',
     isDelivery: true,
     searchQuery: '',
-    // Usuario del personal con la sesión abierta: nombre y rol
+    // Usuario con la sesión abierta: personal o cliente, con su nombre y rol
     sesion: null,
+    // Mesa del cliente que escaneó el QR: código, número, token, estado y código de acceso
+    mesa: null,
+    // Datos que el personal consulta al servidor: mesas y pedidos
+    personal: { mesas: [], pedidos: [], cargado: false },
 
     // Lista dinámica de categorías
     categories: ['Arepas', 'Bebidas', 'Fritos'],
@@ -330,10 +345,9 @@ const Store = {
     // Estado del modal de personalización de producto
     productModal: {
         quantity: 1,
-        addons: {
-            queso: false,
-            tocineta: false
-        },
+        addons: { queso: false, carne: false },
+        tipo: 'Aliñada',
+        tamano: 'Mediano',
         note: ''
     },
 
@@ -341,82 +355,7 @@ const Store = {
     products: [...INITIAL_PRODUCTS],
 
     // Elementos en el carrito de compras
-    cartItems: [
-        {
-            id: 'c1',
-            title: 'Arepa con queso',
-            price: 3000,
-            priceStr: '3,000-COP',
-            qty: 1,
-            tag: null,
-            details: 'Sin detalles del usuario',
-            image: './assets/productos/arepa-queso.jpg'
-        },
-        {
-            id: 'c2',
-            title: 'Arepa con pollo',
-            price: 5500,
-            priceStr: '5,500-COP',
-            qty: 1,
-            tag: '+Queso',
-            details: 'Sin detalles del usuario',
-            image: './assets/productos/arepa-pollo.jpg'
-        },
-        {
-            id: 'c3',
-            title: 'Chocolate',
-            price: 1700,
-            priceStr: '1,700-COP',
-            qty: 1,
-            tag: 'Mediano',
-            details: 'Sin azúcar por favor.',
-            image: './assets/productos/chocolate.jpg'
-        }
-    ],
-
-    // Cola de pedidos en Cocina
-    kitchenOrders: [
-        {
-            id: 'k1',
-            title: 'Arepa con pollo',
-            time: '3:50pm',
-            image: './assets/productos/arepa-pollo.jpg'
-        },
-        {
-            id: 'k2',
-            title: 'Arepa con queso',
-            time: '4:00pm',
-            image: './assets/productos/arepa-queso.jpg'
-        },
-        {
-            id: 'k3',
-            title: 'Empanada',
-            time: '4:15pm',
-            image: './assets/img_empanada.jpg'
-        }
-    ],
-
-    // Cola de órdenes en Ventas
-    salesOrders: [
-        {
-            id: 's1',
-            title: 'Arepa con pollo',
-            client: 'Alma marce',
-            time: '3:50pm',
-            addon: 'Queso extra',
-            delivery: 'Sin envío',
-            image: './assets/productos/arepa-pollo.jpg'
-        },
-        {
-            id: 's2',
-            title: 'Arepa con queso',
-            client: 'Carlos Ruiz',
-            time: '4:05pm',
-            addon: 'Carne extra',
-            delivery: 'Con envío',
-            image: './assets/productos/arepa-queso.jpg'
-        }
-    ],
+    cartItems: [],
 
     // Datos estadísticos para la pantalla de Reportes
     reportsFilter: 'Mes',
@@ -484,14 +423,49 @@ const Store = {
         }
     },
 
-    // Recuperar la sesión guardada al recargar la página
+    // Recuperar la sesión guardada al recargar la página; app.js la confirma con el servidor
     cargarSesion() {
         try {
             const guardada = JSON.parse(sessionStorage.getItem('comiglori_sesion'));
-            if (guardada) this.sesion = guardada.usuario;
+            if (guardada && ROLES[guardada.usuario?.rol]) this.sesion = guardada.usuario;
         } catch {
             this.sesion = null;
         }
+    },
+
+    // Token de la sesión para las peticiones al servidor
+    tokenSesion() {
+        try {
+            return JSON.parse(sessionStorage.getItem('comiglori_sesion'))?.token || null;
+        } catch {
+            return null;
+        }
+    },
+
+    // Guardar la mesa del cliente para no perderla al recargar
+    guardarMesa(mesa) {
+        this.mesa = mesa;
+        try {
+            if (mesa) sessionStorage.setItem('comiglori_mesa', JSON.stringify(mesa));
+            else sessionStorage.removeItem('comiglori_mesa');
+        } catch {
+            // Sin almacenamiento la mesa dura hasta recargar la página
+        }
+        this.notify();
+    },
+
+    // Recuperar la mesa guardada
+    cargarMesa() {
+        try {
+            this.mesa = JSON.parse(sessionStorage.getItem('comiglori_mesa'));
+        } catch {
+            this.mesa = null;
+        }
+    },
+
+    // El cliente puede pedir si su mesa está abierta o si inició sesión como cliente
+    puedePedir() {
+        return (this.mesa && this.mesa.estado === 'Aprobada') || (this.sesion && this.sesion.rol === 'Cliente');
     },
 
     // Abrir o cerrar modal
@@ -596,7 +570,7 @@ const Store = {
             this.productModal = { quantity: 1, addons: { queso: false, carne: false }, tipo: 'Aliñada', tamano: 'Mediano', note: '' };
         }
         this.productModal.quantity = 1;
-        this.productModal.addons = { queso: false, tocineta: false };
+        this.productModal.addons = { queso: false, carne: false };
         this.notify();
     },
 
@@ -632,8 +606,13 @@ const Store = {
         const m = this.productModal;
         const { precio, etiquetas } = this.calcularOpciones(p, m);
         const details = (m.note && m.note.trim()) ? m.note.trim() : 'Sin detalles del usuario';
+        const opciones = p.tipo === 'arepa'
+            ? { tipo: m.tipo, adicionales: Object.keys(m.addons).filter(k => m.addons[k]) }
+            : p.tipo === 'bebida' ? { tamano: m.tamano } : {};
         this.cartItems.push({
             id: 'c_' + Date.now(),
+            productoId: p.id,
+            opciones,
             title: p.title || p.name,
             price: precio,
             priceStr: precioCOP(precio),
@@ -663,49 +642,6 @@ const Store = {
         this.notify();
     },
 
-    // Aviso superpuesto de gestión
-    avisoGestion: null,
-    mostrarAviso(tipo) {
-        this.avisoGestion = tipo;
-        this.notify();
-        clearTimeout(this._avisoTimer);
-        this._avisoTimer = setTimeout(() => { this.avisoGestion = null; this.notify(); }, 1800);
-    },
-
-    // Registrar el pedido del cliente: llega a Ventas como pendiente
-    registrarPedido(cliente, conDomicilio) {
-        const hora = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s/g, '').toLowerCase();
-        this.cartItems.forEach((item, i) => {
-            this.salesOrders.push({
-                id: 's_' + Date.now() + '_' + i,
-                title: item.title,
-                client: cliente || 'Cliente',
-                time: hora,
-                addon: item.tag || (item.details !== 'Sin detalles del usuario' ? item.details : 'Sin adiciones'),
-                delivery: conDomicilio ? 'Con envío' : 'Sin envío',
-                image: item.image
-            });
-        });
-    },
-
-    // Marcar orden completada en Cocina
-    markKitchenOrderDone() {
-        if (this.kitchenOrders.length > 0) {
-            this.kitchenOrders.shift();
-            this.mostrarAviso('realizado');
-        }
-    },
-
-    // Ventas: aceptar envía el pedido a la cola de cocina; rechazar lo
-    handleSalesAction(id, aceptar = true) {
-        const pedido = this.salesOrders.find(o => o.id === id);
-        this.salesOrders = this.salesOrders.filter(o => o.id !== id);
-        if (pedido && aceptar) {
-            this.kitchenOrders.push({ id: 'k_' + id, title: pedido.title, time: pedido.time, image: pedido.image });
-        }
-        this.mostrarAviso(aceptar ? 'agregado' : 'cancelado');
-    },
-
     // Inventario: sumar o restar existencias
     ajustarStock(id, delta) {
         const p = this.products.find(x => x.id === id);
@@ -723,32 +659,148 @@ function salidaDelPersonal() {
 
 // ===== api.js =====
 
+
 /**
- * Envía el correo y la contraseña al servidor para iniciar sesión.
- * @param {string} email Correo del usuario
- * @param {string} password Contraseña escrita por el usuario
- * @returns {Promise<{token: string, usuario: {id: number, nombre: string, rol: string}}>}
+ * Hace una petición a la API y devuelve el JSON, o lanza un error con el mensaje del servidor.
+ * Agrega el token de la sesión si existe.
+ * @param {string} ruta Ruta después de /api/v1, por ejemplo '/pedidos'
+ * @param {object} [opciones] Método y cuerpo de la petición
+ * @returns {Promise<object>} Respuesta del servidor
  */
-async function iniciarSesion(email, password) {
+async function llamarApi(ruta, { metodo = 'GET', cuerpo } = {}) {
+    const encabezados = { 'Content-Type': 'application/json' };
+    const token = Store.tokenSesion();
+    if (token) encabezados.Authorization = `Bearer ${token}`;
+
     let respuesta;
     try {
-        respuesta = await fetch(`${API_URL}/auth/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password })
+        respuesta = await fetch(`${API_URL}${ruta}`, {
+            method: metodo,
+            headers: encabezados,
+            body: cuerpo ? JSON.stringify(cuerpo) : undefined
         });
     } catch {
         throw new Error('No se pudo conectar con el servidor. Revisa que esté encendido.');
     }
-    const datos = await respuesta.json();
+    let datos = {};
+    try {
+        datos = await respuesta.json();
+    } catch {
+        // Respuesta sin cuerpo JSON
+    }
     if (!respuesta.ok) {
-        throw new Error(datos.mensaje || 'No se pudo iniciar sesión');
+        const error = new Error(datos.mensaje || 'Ocurrió un error, intenta de nuevo');
+        error.estado = respuesta.status;
+        throw error;
     }
     return datos;
 }
 
+/**
+ * Inicia sesión con correo y contraseña.
+ * @param {string} email Correo del usuario
+ * @param {string} password Contraseña escrita por el usuario
+ * @returns {Promise<{token: string, usuario: object}>} Sesión del usuario
+ */
+function iniciarSesion(email, password) {
+    return llamarApi('/auth/login', { metodo: 'POST', cuerpo: { email, password } });
+}
+
+/**
+ * Crea una cuenta de cliente y devuelve la sesión ya iniciada.
+ * @param {object} datos Nombres, apellidos, email, telefono y password
+ * @returns {Promise<{token: string, usuario: object}>} Sesión del cliente
+ */
+function registrarCliente(datos) {
+    return llamarApi('/auth/registro', { metodo: 'POST', cuerpo: datos });
+}
+
+/**
+ * Confirma con el servidor que el token guardado sigue siendo válido.
+ * @returns {Promise<object>} Datos del usuario
+ */
+function consultarPerfil() {
+    return llamarApi('/auth/perfil');
+}
+
+/**
+ * Pide la apertura de la mesa del QR escaneado.
+ * @param {string} codigo Código de 12 caracteres del QR
+ * @returns {Promise<object>} Número de mesa, estado y token si se creó la solicitud
+ */
+function solicitarMesa(codigo) {
+    return llamarApi(`/mesas/${codigo}/solicitud`, { metodo: 'POST' });
+}
+
+/**
+ * Consulta el estado de la solicitud o de la mesa abierta.
+ * @param {string} token Token temporal de la mesa
+ * @returns {Promise<object>} Número, estado y código de acceso si está aprobada
+ */
+function consultarAtencion(token) {
+    return llamarApi(`/mesas/atencion/${token}`);
+}
+
+/**
+ * Se une a una mesa ocupada con el código de 4 dígitos.
+ * @param {string} codigo Código del QR
+ * @param {string} codigoAcceso Los 4 dígitos que tiene el acompañante
+ * @returns {Promise<object>} Token de la mesa
+ */
+function unirseAMesa(codigo, codigoAcceso) {
+    return llamarApi(`/mesas/${codigo}/unirse`, { metodo: 'POST', cuerpo: { codigoAcceso } });
+}
+
+/**
+ * Envía el pedido del carrito.
+ * @param {object} pedido Líneas, tipo, dirección, nombre y token de mesa si aplica
+ * @returns {Promise<object>} Número y total del pedido
+ */
+function enviarPedido(pedido) {
+    return llamarApi('/pedidos', { metodo: 'POST', cuerpo: pedido });
+}
+
+/**
+ * Lista las mesas con su estado, para Ventas.
+ * @returns {Promise<{mesas: object[]}>} Mesas del restaurante
+ */
+function listarMesas() {
+    return llamarApi('/mesas');
+}
+
+/**
+ * Ejecuta una acción de Ventas sobre una mesa.
+ * @param {number} numero Número de la mesa
+ * @param {'aprobar'|'rechazar'|'liberar'|'bloquear'} accion Acción a realizar
+ * @param {object} [cuerpo] Datos extra, por ejemplo { bloquear: false }
+ * @returns {Promise<object>} Mensaje del servidor
+ */
+function accionMesa(numero, accion, cuerpo) {
+    return llamarApi(`/mesas/${numero}/${accion}`, { metodo: 'POST', cuerpo });
+}
+
+/**
+ * Lista los pedidos de uno o varios estados.
+ * @param {string[]} estados Estados a consultar
+ * @returns {Promise<{pedidos: object[]}>} Pedidos con sus líneas
+ */
+function listarPedidos(estados) {
+    return llamarApi(`/pedidos?estado=${encodeURIComponent(estados.join(','))}`);
+}
+
+/**
+ * Cambia el estado de un pedido.
+ * @param {number} id Número del pedido
+ * @param {'aceptar'|'rechazar'|'listo'|'entregar'} accion Acción a realizar
+ * @returns {Promise<object>} Mensaje del servidor
+ */
+function cambiarEstadoPedido(id, accion) {
+    return llamarApi(`/pedidos/${id}/estado`, { metodo: 'PATCH', cuerpo: { accion } });
+}
+
 
 // ===== components/uiComponents.js =====
+
 
 
 
@@ -763,7 +815,7 @@ const UI = {
                         class="w-[36px] h-[36px] rounded-full bg-black flex items-center justify-center text-white active:scale-90 transition-transform cursor-pointer shadow-sm mr-3">
                         ${Icons.arrowLeft('w-5 h-5', 3)}
                     </button>
-                    <h1 class="font-bagel text-white text-[28px] tracking-wide leading-none pt-0.5 capitalize">${title}</h1>
+                    <h1 class="font-bagel text-white text-[28px] tracking-wide leading-none pt-0.5 capitalize">${esc(title)}</h1>
                 </header>
             `;
         }
@@ -773,7 +825,7 @@ const UI = {
                     class="w-[36px] h-[36px] lg:w-[64px] lg:h-[64px] lg:mr-6 lg:[&>svg]:w-11 lg:[&>svg]:h-11 rounded-full flex items-center justify-center text-white hover:bg-white/10 transition-colors mr-2 cursor-pointer active:scale-90">
                     ${Icons.arrowLeft('w-6 h-6', 2.5)}
                 </button>
-                <h1 class="font-bagel text-white text-[24px] tracking-wide leading-none lg:text-[44px]">${title}</h1>
+                <h1 class="font-bagel text-white text-[24px] tracking-wide leading-none lg:text-[44px]">${esc(title)}</h1>
             </header>
         `;
     },
@@ -931,45 +983,106 @@ const UI = {
         `;
     },
 
-    // Tarjeta de pedido para aceptar o rechazar en ventas
-    SalesOrderCard({ order }) {
-        const dato = 'font-poppins text-[15px] lg:text-[17px] text-black leading-normal';
+    // Líneas de un pedido: producto, cantidad, opciones y nota
+    LineasPedido({ lineas }) {
         return `
-            <article data-sales-order-id="${order.id}"
-                class="w-[290px] min-h-[380px] lg:w-[360px] lg:min-h-[440px] bg-[#EFE9E7] rounded-[28px] border-[2.5px] border-black p-4 shadow-[0_8px_20px_rgba(0,0,0,0.35)] flex flex-col select-none flex-shrink-0 snap-start">
-                <div class="flex items-center space-x-3.5">
-                    <div class="w-[110px] h-[75px] lg:w-[140px] lg:h-[96px] rounded-[14px] overflow-hidden bg-white border border-black/10 flex-shrink-0 shadow-inner">
-                        <img src="${order.image}" alt="${esc(order.title)}" class="w-full h-full object-cover" />
+            <ul class="flex flex-col gap-1.5">
+                ${lineas.map(l => `
+                    <li class="font-poppins text-[14px] lg:text-[16px] text-black leading-snug">
+                        <span class="font-bold">${l.cantidad} x ${esc(l.nombre_producto)}</span>
+                        ${l.opciones ? `<span class="block text-[12.5px] text-[#555]">${esc(l.opciones)}</span>` : ''}
+                        ${l.nota ? `<span class="block text-[12.5px] text-[#B23A12]">Nota: ${esc(l.nota)}</span>` : ''}
+                    </li>
+                `).join('')}
+            </ul>
+        `;
+    },
+
+    // Tarjeta de pedido para Ventas: aceptar, rechazar o entregar
+    SalesOrderCard({ order }) {
+        const destino = order.tipo_pedido === 'Mesa'
+            ? `Mesa ${order.mesa}`
+            : order.tipo_pedido === 'Domicilio' ? `Domicilio: ${esc(order.direccion_entrega)}` : 'Para recoger';
+        const hora = new Date(order.fecha).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
+        const acciones = order.estado === 'Pendiente'
+            ? `${UI.Button({ label: 'Aceptar', size: 'md', attrs: `data-pedido-accion="aceptar" data-pedido-id="${order.id_pedido}"`, extraClasses: 'flex-1' })}
+               ${UI.Button({ label: 'Rechazar', variant: 'dark', size: 'md', attrs: `data-pedido-accion="rechazar" data-pedido-id="${order.id_pedido}"`, extraClasses: 'flex-1' })}`
+            : UI.Button({ label: 'Entregado', variant: 'burgundy', size: 'md', attrs: `data-pedido-accion="entregar" data-pedido-id="${order.id_pedido}"`, extraClasses: 'flex-1' });
+        return `
+            <article data-sales-order-id="${order.id_pedido}"
+                class="w-[290px] lg:w-[360px] bg-[#EFE9E7] rounded-[28px] border-[2.5px] border-black p-4 shadow-[0_8px_20px_rgba(0,0,0,0.35)] flex flex-col gap-3 select-none flex-shrink-0 snap-start">
+                <header class="flex items-start justify-between gap-2">
+                    <div>
+                        <h3 class="font-bagel text-black text-[20px] lg:text-[24px] leading-tight">Pedido ${order.id_pedido}</h3>
+                        <p class="font-poppins text-[14px] text-black">${esc(order.nombre_cliente)} · ${hora}</p>
                     </div>
-                    <div class="flex-1 flex flex-col space-y-2">
-                        ${UI.Button({ label: 'Aceptar', size: 'md', attrs: `data-sales-accept="${order.id}"`, extraClasses: 'w-full' })}
-                        ${UI.Button({ label: 'Rechazar', variant: 'dark', size: 'md', attrs: `data-sales-reject="${order.id}"`, extraClasses: 'w-full' })}
-                    </div>
-                </div>
-                <div class="flex flex-col mt-3.5 space-y-0.5">
-                    <h3 class="font-poppins font-bold text-black text-[18px] lg:text-[22px] leading-snug">${esc(order.title)}</h3>
-                    <span class="${dato} pt-0.5">Cliente: ${esc(order.client)}</span>
-                    <span class="${dato}">${order.time}</span>
-                    <span class="${dato}">${order.addon}</span>
-                    <span class="${dato}">${order.delivery}</span>
-                </div>
+                    ${UI.Tag({ text: order.estado === 'Listo' ? 'Listo' : order.tipo_pedido })}
+                </header>
+                <p class="font-poppins font-bold text-[15px] text-[#EE5622]">${destino}</p>
+                ${UI.LineasPedido({ lineas: order.lineas })}
+                <p class="font-poppins font-bold text-[16px] text-black">Total: ${precioCOP(order.total)}</p>
+                <div class="flex gap-2">${acciones}</div>
             </article>
         `;
     },
 
-    // Tarjeta de comanda en cocina
-    KitchenCard({ order, current = false }) {
+    // Tarjeta de comanda en cocina con su botón de listo
+    KitchenCard({ order }) {
+        const destino = order.tipo_pedido === 'Mesa' ? `Mesa ${order.mesa}` : order.tipo_pedido;
         return `
-            <article data-kitchen-order-id="${order.id}"
-                class="w-[240px] h-[220px] lg:w-[300px] lg:h-[275px] bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black overflow-hidden shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col flex-shrink-0 select-none snap-start transition-all ${current ? 'ring-2 ring-black/30' : 'opacity-95'}">
-                <div class="w-full h-[135px] lg:h-[175px] bg-white overflow-hidden flex-shrink-0">
-                    <img src="${order.image}" alt="${esc(order.title)}" class="w-full h-full object-cover" />
-                </div>
-                <div class="px-3.5 pt-2 pb-2.5 flex flex-col justify-center flex-1">
-                    <h3 class="font-bagel text-black text-[18px] lg:text-[22px] truncate leading-tight">${esc(order.title)}</h3>
-                    <span class="font-poppins text-[#777777] text-[14px] lg:text-[17px] leading-tight mt-0.5 font-medium">${order.time}</span>
-                </div>
+            <article data-kitchen-order-id="${order.id_pedido}"
+                class="w-[260px] lg:w-[320px] bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-4 shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col gap-3 flex-shrink-0 select-none snap-start">
+                <header class="flex items-center justify-between">
+                    <h3 class="font-bagel text-black text-[20px] lg:text-[24px] leading-tight">Pedido ${order.id_pedido}</h3>
+                    ${UI.Tag({ text: destino })}
+                </header>
+                ${UI.LineasPedido({ lineas: order.lineas })}
+                ${UI.Button({ label: 'Marcar listo', size: 'md', attrs: `data-pedido-accion="listo" data-pedido-id="${order.id_pedido}"`, extraClasses: 'w-full' })}
             </article>
+        `;
+    },
+
+    // Tarjeta de mesa para Ventas según su estado
+    MesaCard({ mesa }) {
+        const colores = { Libre: 'bg-[#EFE9E7]', Solicitada: 'bg-[#FFD8C7]', Ocupada: 'bg-[#F3DDD5]', Bloqueada: 'bg-[#BDBDBD]' };
+        const boton = (label, accion, variant = 'orange') =>
+            UI.Button({ label, variant, size: 'sm', attrs: `data-mesa-accion="${accion}" data-mesa-numero="${mesa.numero}"`, extraClasses: 'w-full' });
+        let acciones = '';
+        if (mesa.estado === 'Solicitada') acciones = boton('Aprobar', 'aprobar') + boton('Rechazar', 'rechazar', 'dark');
+        if (mesa.estado === 'Ocupada') acciones = boton('Liberar mesa', 'liberar', 'burgundy') + boton('Bloquear', 'bloquear', 'dark');
+        if (mesa.estado === 'Libre') acciones = boton('Bloquear', 'bloquear', 'dark');
+        if (mesa.estado === 'Bloqueada') acciones = boton('Desbloquear', 'desbloquear');
+        return `
+            <article class="w-[150px] lg:w-[190px] ${colores[mesa.estado]} rounded-[22px] border-[2.5px] border-black p-3 flex flex-col gap-2 shadow-md select-none flex-shrink-0">
+                <h3 class="font-bagel text-black text-[22px] leading-none">Mesa ${mesa.numero}</h3>
+                <p class="font-poppins font-semibold text-[13px] text-black">${mesa.estado === 'Solicitada' ? 'Quiere pedir' : mesa.estado}</p>
+                ${mesa.estado === 'Ocupada' ? `<p class="font-poppins text-[12px] text-black">Código: <strong>${esc(mesa.codigo_acceso)}</strong></p>` : ''}
+                ${acciones}
+            </article>
+        `;
+    },
+
+    // Botón flotante para escanear el QR de la mesa
+    BotonEscanear() {
+        return `
+            <button type="button" id="btn-abrir-escaner" aria-label="Escanear el QR de tu mesa"
+                class="fixed bottom-[104px] right-5 z-40 w-[62px] h-[62px] rounded-full bg-black text-white border-[2.5px] border-white shadow-brutal flex flex-col items-center justify-center gap-0.5 active:scale-90 transition-transform cursor-pointer">
+                ${Icons.qr('w-7 h-7')}
+                <span class="font-poppins font-bold text-[9px] leading-none">MESA</span>
+            </button>
+        `;
+    },
+
+    // Aviso de la mesa del cliente en el menú
+    AvisoMesa({ mesa }) {
+        if (!mesa) return '';
+        const texto = mesa.estado === 'Aprobada'
+            ? `Pedido para la mesa ${mesa.numero} · código para tus acompañantes: <strong>${mesa.codigoAcceso}</strong>`
+            : `Mesa ${mesa.numero}: esperando que Ventas abra tu mesa`;
+        return `
+            <p role="status" class="w-full max-w-2xl mx-auto px-4 mb-2">
+                <span class="block bg-black text-white font-poppins text-[13px] rounded-full px-4 py-2 text-center">${texto}</span>
+            </p>
         `;
     },
 
@@ -1057,6 +1170,7 @@ const UI = {
 
 // ===== components/floatingNav.js =====
 
+
 // Barra de navegación flotante inferior
 function floatingNav(activeTab = 'home', cartCount = 1, isEmbedded = false) {
     const isHome = activeTab === 'home';
@@ -1117,9 +1231,84 @@ function floatingNav(activeTab = 'home', cartCount = 1, isEmbedded = false) {
 
 
 
+
 // Renderizador de ventanas modales y diálogos flotantes
 function renderModals() {
     if (!Store.activeModal) return '';
+
+    // Marco común de los avisos de mesa y pedido
+    const ventana = (contenido) => `
+        <div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 select-none" role="dialog" aria-modal="true">
+            <div class="absolute inset-0" data-modal-close="true"></div>
+            <div class="relative w-full max-w-[360px] bg-[#F7F7F7] rounded-[32px] border-[2.5px] border-black p-6 shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col gap-4 z-10">
+                ${contenido}
+            </div>
+        </div>
+    `;
+    const titulo = (texto) => `
+        <h2 class="font-poppins font-extrabold text-black text-[24px] tracking-tight leading-tight">${texto}</h2>
+        <div class="w-[150px] h-[5px] bg-[#EE5622] rounded-full -mt-2"></div>
+    `;
+    const parrafo = (texto) => `<p class="font-poppins text-[15px] text-black leading-snug">${texto}</p>`;
+
+    // Para pedir hace falta una mesa abierta o una cuenta de cliente
+    if (Store.activeModal === 'pedir_requisito') {
+        return ventana(`
+            ${titulo('¿Cómo quieres pedir?')}
+            ${parrafo('Puedes ver el menú sin registrarte. Para enviar el pedido elige una opción:')}
+            ${UI.Button({ label: 'Estoy en el restaurante: escanear mi mesa', size: 'sm', attrs: 'data-abrir-escaner="true"', extraClasses: 'w-full px-4 py-3 h-auto' })}
+            ${UI.Button({ label: 'Pedir a domicilio o para recoger', variant: 'burgundy', size: 'sm', attrs: 'data-nav="cliente_auth"', extraClasses: 'w-full px-4 py-3 h-auto' })}
+        `);
+    }
+
+    // Cámara para leer el QR de la mesa
+    if (Store.activeModal === 'escanear_qr') {
+        return ventana(`
+            ${titulo('Escanea el QR de tu mesa')}
+            <div id="lector-qr" class="w-full aspect-square bg-black rounded-[20px] overflow-hidden"></div>
+            <p id="escaner-error" role="alert" class="hidden font-poppins text-[13px] text-[#B23A12] font-semibold"></p>
+            ${UI.Button({ label: 'Cancelar', variant: 'dark', size: 'sm', attrs: 'data-cerrar-escaner="true"', extraClasses: 'w-full' })}
+        `);
+    }
+
+    // Estado de la mesa del cliente después de escanear
+    if (Store.activeModal === 'mesa_estado' && Store.mesa) {
+        const m = Store.mesa;
+        const campoCodigo = `
+            <form class="flex gap-2" onsubmit="return false">
+                <label for="input-codigo-mesa" class="sr-only">Código de 4 dígitos</label>
+                <input id="input-codigo-mesa" type="text" inputmode="numeric" maxlength="4" placeholder="0000"
+                    class="flex-1 h-[50px] bg-white rounded-[16px] border-[2.5px] border-black px-4 font-bagel text-[24px] tracking-[0.4em] text-center focus:outline-none focus:border-[#EE5622]" />
+                ${UI.Button({ label: 'Unirme', size: 'sm', attrs: 'id="btn-unirse-mesa"', extraClasses: 'px-5' })}
+            </form>
+            <p id="mesa-error" role="alert" class="hidden font-poppins text-[13px] text-[#B23A12] font-semibold"></p>
+        `;
+        const estados = {
+            Pendiente: `
+                ${titulo(`Mesa ${m.numero}`)}
+                ${parrafo('Le avisamos a Ventas que llegaste. En cuanto abran tu mesa podrás pedir. Mientras tanto puedes mirar el menú.')}
+                <p class="font-poppins font-bold text-[14px] text-[#EE5622] animate-pulse" role="status">Esperando aprobación...</p>
+                ${UI.Button({ label: 'Ver el menú mientras espero', size: 'sm', attrs: 'data-modal-close="true"', extraClasses: 'w-full' })}
+            `,
+            Aprobada: `
+                ${titulo(`Mesa ${m.numero} abierta`)}
+                ${parrafo('Ya puedes pedir desde tu celular. Si tus acompañantes también quieren pedir, compárteles este código:')}
+                <p class="font-bagel text-[40px] text-center tracking-[0.3em] text-black">${m.codigoAcceso}</p>
+                ${UI.Button({ label: 'Ver el menú', size: 'sm', attrs: 'data-modal-close="true"', extraClasses: 'w-full' })}
+            `,
+            Unirse: `
+                ${titulo(`Mesa ${m.numero}`)}
+                ${parrafo(esc(m.mensaje || 'Esta mesa ya está abierta. Escribe el código de 4 dígitos que tiene tu acompañante.'))}
+                ${campoCodigo}
+            `,
+            Cerrada: `
+                ${titulo('Tu mesa se cerró')}
+                ${parrafo(esc(m.mensaje || 'La atención de esta mesa terminó. Si sigues en el restaurante, escanea de nuevo el QR.'))}
+                ${UI.Button({ label: 'Entendido', size: 'sm', attrs: 'data-olvidar-mesa="true"', extraClasses: 'w-full' })}
+            `
+        };
+        return ventana(estados[m.estado] || estados.Cerrada);
+    }
 
     // Modal 1: personalización de producto
     if (Store.activeModal === 'product_options') {
@@ -1282,8 +1471,9 @@ function renderModals() {
                             <input
                                 id="input-delivery-address"
                                 type="text"
-                                placeholder="Escribe"
-                                value="${Store.deliveryAddress && Store.deliveryAddress !== 'cr14 n2-22' ? Store.deliveryAddress : ''}"
+                                placeholder="Calle, número y barrio"
+                                maxlength="200"
+                                value="${esc(Store.deliveryAddress || '')}"
                                 class="w-full bg-transparent font-poppins text-[16px] text-black placeholder:text-[#888888] placeholder:font-normal focus:outline-none text-center"
                             />
                         </div>
@@ -1304,8 +1494,9 @@ function renderModals() {
     // Modal 4: factura y resumen del pedido
     if (Store.activeModal === 'order_invoice') {
         const subtotal = Store.cartItems.reduce((acc, i) => acc + (i.price * i.qty), 0);
-        const deliveryFee = Store.isDelivery ? 2000 : 0;
-        const total = subtotal + deliveryFee;
+        const enMesa = Store.mesa && Store.mesa.estado === 'Aprobada';
+        const conEnvio = !enMesa && Store.isDelivery;
+        const total = subtotal + (conEnvio ? 2000 : 0);
 
         return `
             <div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 select-none">
@@ -1330,38 +1521,40 @@ function renderModals() {
                         </span>
                     </div>
 
-                    <div class="w-full h-[46px] bg-white rounded-[16px] border-[2px] border-black px-4 flex items-center mb-5 shadow-sm">
-                        <input
-                            id="input-customer-name"
-                            type="text"
-                            placeholder="Ingresa tu nombre"
-                            value="${Store.customerName || ''}"
-                            class="w-full bg-transparent font-poppins text-[15px] text-black placeholder:text-[#888888] placeholder:font-normal focus:outline-none"
-                        />
-                    </div>
+                    ${enMesa ? `
+                        <p class="font-poppins font-bold text-[15px] text-[#EE5622] mb-2">Pedido para la mesa ${Store.mesa.numero}</p>
+                        <label for="input-customer-name" class="font-poppins font-semibold text-[13px] text-black mb-1">Tu nombre, para entregarte el pedido</label>
+                        <div class="w-full h-[46px] bg-white rounded-[16px] border-[2px] border-black px-4 flex items-center mb-5 shadow-sm">
+                            <input id="input-customer-name" type="text" maxlength="60" autocomplete="given-name"
+                                placeholder="Ingresa tu nombre" value="${esc(Store.customerName || '')}"
+                                class="w-full bg-transparent font-poppins text-[15px] text-black placeholder:text-[#888888] placeholder:font-normal focus:outline-none" />
+                        </div>
+                    ` : `
+                        <p class="font-poppins font-bold text-[15px] text-[#EE5622] mb-4">${conEnvio ? 'A domicilio' : 'Para recoger'} · ${esc(Store.sesion ? Store.sesion.nombre : '')}</p>
+                    `}
 
                     <div class="w-full space-y-3 mb-2">
                         ${Store.cartItems.map(item => `
                             <div class="flex flex-col w-full select-none">
                                 <div class="flex items-center justify-between font-poppins text-[15px] sm:text-[16px] text-black font-medium leading-tight">
-                                    <span class="truncate pr-2">${item.title} &nbsp; <span class="font-normal text-[14px]">x${item.qty}</span></span>
+                                    <span class="truncate pr-2">${esc(item.title)} &nbsp; <span class="font-normal text-[14px]">x${item.qty}</span></span>
                                     <span class="font-normal flex-shrink-0">${(item.price * item.qty).toLocaleString('en-US')}</span>
                                 </div>
                                 <div class="h-[4.5px] w-[70%] max-w-[220px] bg-[#9CA3AF] rounded-full mt-1 mb-1"></div>
 
                                 ${item.tag && !item.tag.startsWith('x') ? `
                                     <div class="font-poppins text-[13px] text-[#888888] font-medium leading-tight pl-0.5 mt-0.5">
-                                        ${item.tag}
+                                        ${esc(item.tag)}
                                     </div>
                                     <div class="h-[4px] w-[55%] max-w-[170px] bg-[#9CA3AF] rounded-full mt-1 mb-1"></div>
                                 ` : ''}
                             </div>
                         `).join('')}
 
-                        ${Store.isDelivery ? `
+                        ${conEnvio ? `
                             <div class="flex flex-col w-full select-none pt-1">
                                 <div class="flex items-center justify-between font-poppins text-[15px] sm:text-[16px] text-black font-medium leading-tight">
-                                    <span class="truncate pr-2">Envío: &nbsp; <span class="font-normal text-[14px] text-gray-700">${Store.deliveryAddress || 'cr14 n2-22'}</span></span>
+                                    <span class="truncate pr-2">Envío: &nbsp; <span class="font-normal text-[14px] text-gray-700">${esc(Store.deliveryAddress)}</span></span>
                                     <span class="font-normal flex-shrink-0">2,000</span>
                                 </div>
                                 <div class="h-[4.5px] w-[70%] max-w-[220px] bg-[#9CA3AF] rounded-full mt-1 mb-1"></div>
@@ -1375,12 +1568,14 @@ function renderModals() {
                         </span>
                     </div>
 
+                    <p id="pedido-error" role="alert" class="hidden font-poppins text-[13px] text-[#B23A12] font-semibold mb-2"></p>
+
                     <button
                         type="button"
-                        id="btn-send-whatsapp-order"
+                        id="btn-enviar-pedido"
                         class="h-[52px] px-8 bg-[#EE5622] hover:bg-[#d94716] text-white font-poppins font-bold text-[18px] rounded-[18px] border-[2.5px] border-black shadow-[0_6px_16px_rgba(0,0,0,0.25)] flex items-center justify-center transition-transform active:scale-95 cursor-pointer mt-1"
                     >
-                        Enviar orden
+                        Enviar pedido
                     </button>
 
                 </div>
@@ -1603,6 +1798,7 @@ function renderModals() {
 // ===== screens/home.js =====
 
 
+
 // Pantalla principal del menú
 function renderHome() {
     const categories = Store.categories || ['Arepas', 'Bebidas', 'Fritos'];
@@ -1623,6 +1819,8 @@ function renderHome() {
                     <img src="./assets/ic_perfil1.png" alt="" class="w-full h-full object-cover scale-[1.38] pointer-events-none" />
                 </button>
             </header>
+
+            ${UI.AvisoMesa({ mesa: Store.mesa })}
 
             <nav class="w-full max-w-2xl mx-auto px-4 my-2.5 overflow-x-auto no-scrollbar" aria-label="Categorías">
                 <div class="flex items-center gap-5 sm:gap-6 py-1">
@@ -1651,6 +1849,7 @@ function renderHome() {
 
 
 // ===== screens/category.js =====
+
 
 
 // Pantalla de detalle de categoría
@@ -1716,6 +1915,13 @@ function renderCart() {
 
             ${UI.Header({ title: 'Carrito', backAction: 'back-to-home', backLabel: 'Volver al inicio', variant: 'client' })}
 
+            ${Store.sesion && Store.sesion.rol === 'Cliente' ? `
+                <p class="w-full max-w-md mx-auto px-4 pt-3 font-poppins text-[13px] text-black flex items-center justify-between">
+                    <span>Sesión de <strong>${esc(Store.sesion.nombre)}</strong></span>
+                    <button type="button" data-action="logout" class="underline font-semibold">Salir</button>
+                </p>
+            ` : ''}
+
             <main class="flex-1 w-full max-w-md mx-auto px-4 py-4 space-y-3.5 overflow-y-auto">
                 ${Store.cartItems.map(item => UI.CartItemCard({ item })).join('')}
 
@@ -1735,14 +1941,7 @@ function renderCart() {
                             <span class="font-poppins font-bold text-[20px] text-white leading-tight">${totalAmount.toLocaleString('en-US')} COP</span>
                         </div>
 
-                        <button type="button" id="btn-checkout-whatsapp"
-                            class="bg-[#82B38F] hover:bg-[#72A67F] active:scale-95 text-white rounded-[14px] px-4 py-2 flex items-center gap-2.5 transition-all shadow-sm cursor-pointer">
-                            <span class="flex flex-col text-left">
-                                <span class="font-poppins text-[12px] leading-tight text-white font-medium">Pedir por</span>
-                                <span class="font-poppins font-bold text-[15px] leading-tight text-white">Whatsapp</span>
-                            </span>
-                            ${Icons.whatsapp('w-5 h-5 text-white')}
-                        </button>
+                        ${UI.Button({ label: 'Hacer pedido', size: 'md', attrs: 'id="btn-hacer-pedido"', extraClasses: 'px-5 h-[48px] text-[16px]' })}
                     </div>
 
                     ${floatingNav('cart', cartCount, true)}
@@ -1755,6 +1954,7 @@ function renderCart() {
 
 
 // ===== screens/adminAuth.js =====
+
 
 // Pantalla de inicio de sesión del personal
 function renderAdminAuth() {
@@ -1792,6 +1992,7 @@ function renderAdminAuth() {
 
 // ===== screens/adminProfiles.js =====
 
+
 // Pantalla de selección de perfiles del personal
 function renderAdminProfiles() {
     const profiles = [
@@ -1817,6 +2018,7 @@ function renderAdminProfiles() {
 
 
 // ===== screens/adminDashboard.js =====
+
 
 // Panel principal de administración
 function renderAdminDashboard() {
@@ -1844,6 +2046,7 @@ function renderAdminDashboard() {
 
 
 // ===== screens/adminInventory.js =====
+
 
 
 // Pantalla de inventario de administrador
@@ -1919,20 +2122,39 @@ function renderAdminInventory() {
 // ===== screens/sales.js =====
 
 
-// Pantalla de ventas y caja
+
+// Pantalla de Ventas: mesas por abrir, pedidos por aceptar y pedidos listos para entregar
 function renderSales() {
+    const { pedidos, cargado } = Store.personal;
+    // Primero las mesas que piden apertura, luego las ocupadas
+    const orden = { Solicitada: 0, Ocupada: 1, Bloqueada: 2, Libre: 3 };
+    const mesas = [...Store.personal.mesas].sort((x, y) => orden[x.estado] - orden[y.estado] || x.numero - y.numero);
+    const pendientes = pedidos.filter(p => p.estado === 'Pendiente');
+    const listos = pedidos.filter(p => p.estado === 'Listo');
+    const fila = 'w-full flex flex-nowrap sm:flex-wrap items-start gap-4 overflow-x-auto sm:overflow-visible px-6 py-2 snap-x no-scrollbar';
+    const vacio = (texto) => `<p class="font-poppins text-white text-[15px] px-6">${texto}</p>`;
+
     const content = `
-        <div class="w-full px-6 mb-5">
-            ${UI.SectionTitle({ text: 'Pedidos', subtitle: 'Recuerda verificar bien los pedidos' })}
-        </div>
+        <section class="mb-6">
+            <div class="px-6 mb-3">${UI.SectionTitle({ text: 'Mesas', subtitle: 'Aprueba la mesa solo si ves a alguien sentado' })}</div>
+            <div class="${fila}">
+                ${mesas.map(mesa => UI.MesaCard({ mesa })).join('')}
+            </div>
+        </section>
 
-        <div class="w-full flex flex-nowrap sm:flex-wrap items-start justify-start gap-4 sm:gap-6 overflow-x-auto sm:overflow-visible px-6 py-2 snap-x snap-mandatory no-scrollbar">
-            ${Store.salesOrders.map(order => UI.SalesOrderCard({ order })).join('')}
+        <section class="mb-6">
+            <div class="px-6 mb-3">${UI.SectionTitle({ text: 'Pedidos por aceptar' })}</div>
+            <div class="${fila}">
+                ${pendientes.map(order => UI.SalesOrderCard({ order })).join('') || vacio(cargado ? 'No hay pedidos pendientes' : 'Cargando pedidos...')}
+            </div>
+        </section>
 
-            ${Store.salesOrders.length === 0 ? `
-                <p class="w-full text-center py-16 font-bagel text-white text-[20px] drop-shadow-md">No hay pedidos pendientes</p>
-            ` : ''}
-        </div>
+        <section>
+            <div class="px-6 mb-3">${UI.SectionTitle({ text: 'Listos para entregar' })}</div>
+            <div class="${fila}">
+                ${listos.map(order => UI.SalesOrderCard({ order })).join('') || vacio('Nada listo por ahora')}
+            </div>
+        </section>
     `;
 
     return UI.AdminLayout({ title: 'Ventas', ...salidaDelPersonal(), content });
@@ -1942,30 +2164,22 @@ function renderSales() {
 // ===== screens/kitchen.js =====
 
 
-// Pantalla de comandas de cocina
+
+// Pantalla de Cocina: pedidos aceptados por Ventas, del más antiguo al más nuevo
 function renderKitchen() {
-    const currentOrder = Store.kitchenOrders.length > 0 ? Store.kitchenOrders[0] : null;
+    const { pedidos, cargado } = Store.personal;
 
     const content = `
         <div class="w-full px-6 mb-4">
-            ${UI.SectionTitle({ text: 'Pedidos' })}
+            ${UI.SectionTitle({ text: 'Pedidos en preparación', subtitle: 'El primero de la izquierda es el más antiguo' })}
         </div>
 
         <div class="w-full flex flex-nowrap sm:flex-wrap items-start justify-start gap-4 overflow-x-auto sm:overflow-visible px-6 py-2 snap-x snap-mandatory no-scrollbar">
-            ${Store.kitchenOrders.map((order, idx) => UI.KitchenCard({ order, current: idx === 0 })).join('')}
+            ${pedidos.map(order => UI.KitchenCard({ order })).join('')}
 
-            ${Store.kitchenOrders.length === 0 ? `
-                <p class="w-full text-center py-12 font-bagel text-white text-[20px] drop-shadow-md">No hay pedidos pendientes</p>
+            ${pedidos.length === 0 ? `
+                <p class="w-full text-center py-12 font-bagel text-white text-[20px] drop-shadow-md">${cargado ? 'No hay pedidos en preparación' : 'Cargando pedidos...'}</p>
             ` : ''}
-        </div>
-
-        <div class="w-full px-6 flex flex-col items-center mt-7">
-            <p class="w-full max-w-[340px] sm:max-w-[380px] lg:max-w-[760px] h-[54px] lg:h-[76px] bg-black rounded-full border-[2px] border-black shadow-md flex items-center justify-center px-4 font-bagel text-[18px] lg:text-[28px] tracking-wide leading-none">
-                <span class="text-white">Actual:&nbsp;</span>
-                <span class="text-[#EE5622] uppercase truncate">${currentOrder ? esc(currentOrder.title) : 'SIN PEDIDOS'}</span>
-            </p>
-
-            ${UI.Button({ label: 'Marcar Realizado', attrs: 'id="btn-kitchen-complete"', disabled: !currentOrder, extraClasses: 'w-full max-w-[300px] sm:max-w-[340px] lg:max-w-[520px] mt-4 lg:mt-7' })}
         </div>
     `;
 
@@ -1974,6 +2188,7 @@ function renderKitchen() {
 
 
 // ===== screens/adminReports.js =====
+
 
 
 // Pantalla de reportes y estadísticas
@@ -2030,6 +2245,7 @@ function renderAdminReports() {
 
 // ===== screens/adminRoles.js =====
 
+
 // Pantalla de administración de roles
 function renderAdminRoles() {
     const roles = [
@@ -2058,7 +2274,57 @@ function renderAdminRoles() {
 }
 
 
+// ===== screens/clienteAuth.js =====
+
+
+
+// Pantalla de cuenta del cliente: iniciar sesión o crear una cuenta para pedir a domicilio o para recoger
+function renderClienteAuth() {
+    const registro = Store.modoCuenta === 'registro';
+    const campo = 'w-full h-[48px] bg-white rounded-full border-[2.5px] border-black px-4 font-poppins text-[15px] text-black placeholder:text-[#888888] focus:outline-none focus:border-[#EE5622]';
+    const etiqueta = 'font-poppins font-semibold text-[13px] text-black pl-2';
+    const pestana = (activa) => `flex-1 h-[40px] rounded-full font-poppins font-bold text-[14px] transition-colors ${activa ? 'bg-[#EE5622] text-white' : 'text-black'}`;
+
+    return `
+        <div class="w-full min-h-screen bg-[#F2EDEC] flex flex-col select-none">
+            ${UI.Header({ title: 'Mi cuenta', backAction: 'back-to-cart', backLabel: 'Volver al carrito', variant: 'client' })}
+
+            <main class="w-full max-w-md mx-auto px-5 py-6 flex flex-col gap-5">
+                <p class="font-poppins text-[14px] text-black">
+                    Para pedir a domicilio o para recoger necesitas una cuenta. Si estás en el restaurante, mejor escanea el QR de tu mesa.
+                </p>
+
+                <div class="flex gap-1 bg-white rounded-full border-[2px] border-black p-1" role="tablist">
+                    <button type="button" role="tab" aria-selected="${!registro}" data-modo-cuenta="ingresar" class="${pestana(!registro)}">Ingresar</button>
+                    <button type="button" role="tab" aria-selected="${registro}" data-modo-cuenta="registro" class="${pestana(registro)}">Crear cuenta</button>
+                </div>
+
+                <form id="form-cuenta-cliente" class="flex flex-col gap-3" onsubmit="return false" novalidate>
+                    ${registro ? `
+                        <label for="cliente-nombres" class="${etiqueta}">Nombres</label>
+                        <input id="cliente-nombres" type="text" autocomplete="given-name" maxlength="50" class="${campo}" />
+                        <label for="cliente-apellidos" class="${etiqueta}">Apellidos</label>
+                        <input id="cliente-apellidos" type="text" autocomplete="family-name" maxlength="50" class="${campo}" />
+                        <label for="cliente-telefono" class="${etiqueta}">Celular</label>
+                        <input id="cliente-telefono" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="3001234567" class="${campo}" />
+                    ` : ''}
+                    <label for="cliente-email" class="${etiqueta}">Correo</label>
+                    <input id="cliente-email" type="email" autocomplete="email" maxlength="150" class="${campo}" />
+                    <label for="cliente-password" class="${etiqueta}">Contraseña${registro ? ', mínimo 8 caracteres' : ''}</label>
+                    <input id="cliente-password" type="password" autocomplete="${registro ? 'new-password' : 'current-password'}" class="${campo}" />
+
+                    <p id="cliente-error" role="alert" class="hidden font-poppins text-[13px] text-white bg-black/80 px-3 py-2 rounded-[14px] font-semibold text-center"></p>
+
+                    ${UI.Button({ label: registro ? 'Crear cuenta' : 'Ingresar', attrs: 'id="btn-cuenta-cliente"', extraClasses: 'w-full mt-2' })}
+                </form>
+            </main>
+        </div>
+    `;
+}
+
+
 // ===== app.js =====
+
 
 
 // Importación de pantallas
@@ -2073,7 +2339,11 @@ function renderAdminRoles() {
 
 
 
+
+
 // Componentes globales
+
+
 
 
 // Orden en que se arma la pantalla
@@ -2126,32 +2396,23 @@ function renderApp() {
         case 'admin_roles':
             screenHtml = renderAdminRoles();
             break;
+        case 'cliente_auth':
+            screenHtml = renderClienteAuth();
+            break;
         default:
             screenHtml = renderHome();
     }
 
     // Barra de navegación flotante
     const isShoppingScreen = ['home', 'category'].includes(Store.currentScreen);
-    const navHtml = isShoppingScreen ? floatingNav('home', Store.cartItems.length) : '';
+    const navHtml = isShoppingScreen ? floatingNav('home', Store.cartItems.length) + UI.BotonEscanear() : '';
 
     // Modales y ventanas emergentes
     const modalsHtml = renderModals();
 
     // Ensamblaje final en el DOM
-    const avisos = {
-        agregado: { texto: 'Producto agregado a la cola de cocina', sub: '', borde: 'border-black' },
-        cancelado: { texto: 'Pedido cancelado', sub: '', borde: 'border-[#EF4444]' },
-        realizado: { texto: 'Producto realizado', sub: 'Continúe con el siguiente producto en la cola', borde: 'border-black' },
-    };
-    const av = avisos[Store.avisoGestion];
-    const avisoHtml = av ? `
-        <div class="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-black/40 pointer-events-none">
-            <div class="bg-black rounded-[28px] border-[4px] ${av.borde} px-8 py-10 max-w-[420px] text-center shadow-2xl" style="animation: fadeIn .2s ease">
-                <p class="font-bagel text-[#EE5622] text-[30px] leading-tight">${av.texto}</p>
-                ${av.sub ? `<p class="font-bagel text-white text-[24px] leading-tight mt-3">${av.sub}</p>` : ''}
-            </div>
-        </div>` : '';
-    app.innerHTML = `${screenHtml}${navHtml}${modalsHtml}${avisoHtml}`;
+    app.innerHTML = `${screenHtml}${navHtml}${modalsHtml}`;
+    vigilarPantallaPersonal();
 }
 
 // Gestión global de eventos
@@ -2217,6 +2478,7 @@ function setupEvents() {
         if (actionBtn) {
             const act = actionBtn.getAttribute('data-action');
             if (act === 'back-to-home') Store.setScreen('home');
+            if (act === 'back-to-cart') Store.setScreen('cart');
             if (act === 'logout') {
                 Store.cerrarSesion();
                 Store.setScreen('home');
@@ -2228,7 +2490,8 @@ function setupEvents() {
 
         // Botón de acceso administrador en el inicio
         if (e.target.closest('#btn-go-admin')) {
-            Store.setScreen(Store.sesion ? ROLES[Store.sesion.rol].inicio : 'admin_auth');
+            const esPersonal = Store.sesion && Store.sesion.rol !== 'Cliente';
+            Store.setScreen(esPersonal ? ROLES[Store.sesion.rol].inicio : 'admin_auth');
             return;
         }
 
@@ -2302,11 +2565,141 @@ function setupEvents() {
             return;
         }
 
-        // Botón de iniciar pedido hacia modal de domicilio
-        if (e.target.closest('#btn-checkout-whatsapp')) {
-            Store.setModal('delivery_question');
+        // Pedir: requiere mesa abierta o cuenta de cliente
+        if (e.target.closest('#btn-hacer-pedido')) {
+            if (Store.cartItems.length === 0) {
+                showGlobalToast('Tu carrito está vacío');
+            } else if (Store.mesa && Store.mesa.estado === 'Aprobada') {
+                Store.setModal('order_invoice');
+            } else if (Store.sesion && Store.sesion.rol === 'Cliente') {
+                Store.setModal('delivery_question');
+            } else if (Store.mesa && Store.mesa.estado === 'Pendiente') {
+                Store.setModal('mesa_estado');
+            } else {
+                Store.setModal('pedir_requisito');
+            }
             return;
         }
+
+        // Escanear el QR de la mesa
+        if (e.target.closest('#btn-abrir-escaner') || e.target.closest('[data-abrir-escaner]')) {
+            iniciarEscaner();
+            return;
+        }
+
+        if (e.target.closest('[data-cerrar-escaner]')) {
+            detenerEscaner();
+            Store.setModal(null);
+            return;
+        }
+
+        // Unirse a una mesa ocupada con el código de 4 dígitos
+        if (e.target.closest('#btn-unirse-mesa')) {
+            const codigo = document.getElementById('input-codigo-mesa').value.trim();
+            const errorMsg = document.getElementById('mesa-error');
+            if (!/^[0-9]{4}$/.test(codigo)) {
+                errorMsg.textContent = 'Escribe los 4 dígitos del código';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            unirseAMesa(Store.mesa.codigoQr, codigo)
+                .then(r => {
+                    Store.guardarMesa({ ...Store.mesa, token: r.token, estado: 'Aprobada', codigoAcceso: r.codigoAcceso, mensaje: null });
+                    Store.setModal('mesa_estado');
+                    vigilarMesa();
+                })
+                .catch(error => {
+                    errorMsg.textContent = error.message;
+                    errorMsg.classList.remove('hidden');
+                });
+            return;
+        }
+
+        if (e.target.closest('[data-olvidar-mesa]')) {
+            Store.guardarMesa(null);
+            Store.setModal(null);
+            return;
+        }
+
+        // Cuenta del cliente: cambiar entre ingresar y crear cuenta
+        const modoBtn = e.target.closest('[data-modo-cuenta]');
+        if (modoBtn) {
+            Store.modoCuenta = modoBtn.getAttribute('data-modo-cuenta');
+            renderApp();
+            return;
+        }
+
+        // Cuenta del cliente: ingresar o registrarse
+        if (e.target.closest('#btn-cuenta-cliente')) {
+            const valor = (id) => (document.getElementById(id)?.value || '').trim();
+            const errorMsg = document.getElementById('cliente-error');
+            const mostrarError = (texto) => {
+                errorMsg.textContent = texto;
+                errorMsg.classList.remove('hidden');
+            };
+            const registro = Store.modoCuenta === 'registro';
+            const datos = { email: valor('cliente-email'), password: document.getElementById('cliente-password').value };
+            if (registro) {
+                Object.assign(datos, { nombres: valor('cliente-nombres'), apellidos: valor('cliente-apellidos'), telefono: valor('cliente-telefono') });
+                if (datos.nombres.length < 2 || datos.apellidos.length < 2) return mostrarError('Escribe tus nombres y apellidos');
+                if (!/^3[0-9]{9}$/.test(datos.telefono)) return mostrarError('El celular debe tener 10 dígitos y empezar por 3');
+                if (datos.password.length < 8) return mostrarError('La contraseña debe tener al menos 8 caracteres');
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(datos.email)) return mostrarError('El correo no es válido');
+            if (!datos.password) return mostrarError('Escribe tu contraseña');
+
+            const boton = e.target.closest('#btn-cuenta-cliente');
+            boton.disabled = true;
+            (registro ? registrarCliente(datos) : iniciarSesion(datos.email, datos.password))
+                .then(({ usuario, token }) => {
+                    if (usuario.rol === 'Cliente') {
+                        boton.disabled = false;
+                        errorMsg.textContent = 'Esta es una cuenta de cliente. Para pedir usa el carrito.';
+                        errorMsg.classList.remove('hidden');
+                        return;
+                    }
+                    Store.iniciarSesion(usuario, token);
+                    if (usuario.rol === 'Cliente') {
+                        Store.setScreen('cart');
+                        showGlobalToast(`Hola, ${usuario.nombre}`);
+                    } else {
+                        Store.setScreen(ROLES[usuario.rol].inicio);
+                    }
+                })
+                .catch(error => {
+                    boton.disabled = false;
+                    mostrarError(error.message);
+                });
+            return;
+        }
+
+        // Ventas: acciones sobre las mesas
+        const mesaBtn = e.target.closest('[data-mesa-accion]');
+        if (mesaBtn) {
+            const numero = Number(mesaBtn.getAttribute('data-mesa-numero'));
+            const accion = mesaBtn.getAttribute('data-mesa-accion');
+            const peticion = accion === 'desbloquear'
+                ? accionMesa(numero, 'bloquear', { bloquear: false })
+                : accionMesa(numero, accion);
+            mesaBtn.disabled = true;
+            peticion
+                .then(r => showGlobalToast(r.mensaje))
+                .catch(error => showGlobalToast(error.message))
+                .finally(cargarDatosPersonal);
+            return;
+        }
+
+        // Ventas y Cocina: avanzar el estado de un pedido
+        const pedidoBtn = e.target.closest('[data-pedido-accion]');
+        if (pedidoBtn) {
+            pedidoBtn.disabled = true;
+            cambiarEstadoPedido(Number(pedidoBtn.getAttribute('data-pedido-id')), pedidoBtn.getAttribute('data-pedido-accion'))
+                .then(r => showGlobalToast(r.mensaje))
+                .catch(error => showGlobalToast(error.message))
+                .finally(cargarDatosPersonal);
+            return;
+        }
+
 
         // Inicio de sesión del personal contra el servidor
         if (e.target.closest('#btn-admin-auth-submit')) {
@@ -2317,6 +2710,12 @@ function setupEvents() {
             boton.disabled = true;
             iniciarSesion(email, password)
                 .then(({ usuario, token }) => {
+                    if (usuario.rol === 'Cliente') {
+                        boton.disabled = false;
+                        errorMsg.textContent = 'Esta es una cuenta de cliente. Para pedir usa el carrito.';
+                        errorMsg.classList.remove('hidden');
+                        return;
+                    }
                     Store.iniciarSesion(usuario, token);
                     Store.setScreen(ROLES[usuario.rol].inicio);
                 })
@@ -2349,21 +2748,6 @@ function setupEvents() {
             return;
         }
 
-        // Pantalla de Ventas
-        const salesAcceptBtn = e.target.closest('[data-sales-accept]');
-        if (salesAcceptBtn) {
-            const sId = salesAcceptBtn.getAttribute('data-sales-accept');
-            Store.handleSalesAction(sId);
-            return;
-        }
-
-        const salesRejectBtn = e.target.closest('[data-sales-reject]');
-        if (salesRejectBtn) {
-            const sId = salesRejectBtn.getAttribute('data-sales-reject');
-            Store.handleSalesAction(sId, false);
-            return;
-        }
-
         // Pantalla de Cocina
         // Opciones de "¿Cómo lo quieres?": tipo de arepa o tamaño de bebida
         const optBtn = e.target.closest('[data-set-option]');
@@ -2378,11 +2762,6 @@ function setupEvents() {
         const stockBtn = e.target.closest('[data-stock-delta]');
         if (stockBtn) {
             Store.ajustarStock(stockBtn.getAttribute('data-stock-id'), Number(stockBtn.getAttribute('data-stock-delta')));
-            return;
-        }
-
-        if (e.target.closest('#btn-kitchen-complete')) {
-            Store.markKitchenOrderDone();
             return;
         }
 
@@ -2413,6 +2792,7 @@ function setupEvents() {
         // Acciones dentro de Ventanas Modales
         // Cerrar modal al hacer clic en el fondo oscuro o botón cerrar
         if (e.target.closest('[data-modal-close]')) {
+            detenerEscaner();
             Store.setModal(null);
             return;
         }
@@ -2477,49 +2857,46 @@ function setupEvents() {
         }
 
         if (e.target.closest('#btn-submit-delivery-address')) {
-            const addrInput = document.getElementById('input-delivery-address');
-            if (addrInput) {
-                Store.deliveryAddress = addrInput.value || 'Dirección no especificada';
+            const direccion = (document.getElementById('input-delivery-address')?.value || '').trim();
+            if (direccion.length < 5) {
+                showGlobalToast('Escribe la dirección completa: calle, número y barrio');
+                return;
             }
+            Store.deliveryAddress = direccion;
             Store.setModal('order_invoice');
             return;
         }
 
-        // Envío del pedido final por WhatsApp
-        if (e.target.closest('#btn-send-whatsapp-order')) {
-            const nameInput = document.getElementById('input-customer-name');
-            if (nameInput && nameInput.value.trim()) {
-                Store.customerName = nameInput.value.trim();
+        // Enviar el pedido al servidor
+        if (e.target.closest('#btn-enviar-pedido')) {
+            const nombreInput = document.getElementById('input-customer-name');
+            if (nombreInput) Store.customerName = nombreInput.value;
+            const errorMsg = document.getElementById('pedido-error');
+            const pedido = armarPedido();
+            if (pedido.tokenMesa && pedido.nombre.length < 2) {
+                errorMsg.textContent = 'Escribe tu nombre para entregarte el pedido';
+                errorMsg.classList.remove('hidden');
+                return;
             }
-      
-            const customer = Store.customerName || 'Cliente';
-            const subtotal = Store.cartItems.reduce((acc, i) => acc + (i.price * i.qty), 0);
-            const deliveryFee = Store.isDelivery ? 2000 : 0;
-            const total = subtotal + deliveryFee;
-
-            let msg = `¡Hola Comiglori! Quiero realizar un pedido:\n\n*Cliente:* ${customer}\n\n*Productos:*\n`;
-            Store.cartItems.forEach(item => {
-                msg += `• ${item.title} (x${item.qty}) - $${(item.price * item.qty).toLocaleString('en-US')}\n`;
-                if (item.tag && !item.tag.startsWith('x')) msg += `  - ${item.tag}\n`;
-                if (item.details && item.details !== 'Sin detalles del usuario') msg += `  - Nota: ${item.details}\n`;
-            });
-
-            if (Store.isDelivery) {
-                msg += `\n*Envío a domicilio:* ${Store.deliveryAddress || 'cr14 n2-22'} ($2,000 COP)\n`;
-            } else {
-                msg += `\n*Recogida en tienda*\n`;
-            }
-
-            msg += `\n*TOTAL:* $${total.toLocaleString('en-US')} COP`;
-
-            const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-            window.open(whatsappUrl, '_blank');
-
-            Store.registrarPedido(customer, Store.isDelivery);
-            Store.setModal(null);
-            Store.cartItems = [];
-            showGlobalToast('¡Pedido enviado con éxito!');
-            Store.setScreen('home');
+            const boton = e.target.closest('#btn-enviar-pedido');
+            boton.disabled = true;
+            enviarPedido(pedido)
+                .then(r => {
+                    Store.cartItems = [];
+                    Store.setModal(null);
+                    Store.setScreen('home');
+                    showGlobalToast(`Pedido ${r.numero} enviado. Ventas lo revisará en un momento.`);
+                })
+                .catch(error => {
+                    boton.disabled = false;
+                    if (error.estado === 403 && Store.mesa) {
+                        Store.guardarMesa({ ...Store.mesa, estado: 'Cerrada', token: null, mensaje: error.message });
+                        Store.setModal('mesa_estado');
+                        return;
+                    }
+                    errorMsg.textContent = error.message;
+                    errorMsg.classList.remove('hidden');
+                });
             return;
         }
 
@@ -2659,6 +3036,7 @@ function setupEvents() {
     document.addEventListener('keydown', (e) => {
         // Cerrar modal con la tecla Escape
         if (e.key === 'Escape' && Store.activeModal) {
+            detenerEscaner();
             Store.setModal(null);
         }
         // Enviar con tecla Enter en contraseñas o direcciones
@@ -2670,6 +3048,12 @@ function setupEvents() {
             if (e.target.id === 'input-delivery-address') {
                 const submitAddrBtn = document.getElementById('btn-submit-delivery-address');
                 if (submitAddrBtn) submitAddrBtn.click();
+            }
+            if (e.target.closest('#form-cuenta-cliente')) {
+                document.getElementById('btn-cuenta-cliente')?.click();
+            }
+            if (e.target.id === 'input-codigo-mesa') {
+                document.getElementById('btn-unirse-mesa')?.click();
             }
         }
     });
@@ -2683,6 +3067,181 @@ function setupEvents() {
     });
 }
 
+// Mesa por QR: solicitud, espera de aprobación, unirse con código y vigilancia del estado
+
+const CODIGO_QR = /^[a-f0-9]{12}$/;
+let lectorQr = null;
+let vigilanciaMesa = null;
+
+// Obtiene el código de la mesa desde el texto del QR, que es un enlace con ?mesa=
+function codigoDesdeTexto(texto) {
+    try {
+        const codigo = new URL(texto, window.location.href).searchParams.get('mesa');
+        if (codigo && CODIGO_QR.test(codigo)) return codigo;
+    } catch {
+        // No era un enlace
+    }
+    return CODIGO_QR.test(texto) ? texto : null;
+}
+
+// Pide la apertura de la mesa escaneada y muestra su estado
+async function procesarCodigoMesa(codigo) {
+    if (!CODIGO_QR.test(codigo || '')) {
+        showGlobalToast('Ese QR no es de una mesa de Comiglori');
+        return;
+    }
+    // Si ya tenemos esa mesa abierta en este celular, solo la mostramos
+    if (Store.mesa && Store.mesa.codigoQr === codigo && ['Pendiente', 'Aprobada'].includes(Store.mesa.estado)) {
+        Store.setModal('mesa_estado');
+        return;
+    }
+    try {
+        const respuesta = await solicitarMesa(codigo);
+        if (respuesta.estado === 'Pendiente') {
+            Store.guardarMesa({ codigoQr: codigo, numero: respuesta.numero, token: respuesta.token, estado: 'Pendiente' });
+            vigilarMesa();
+        } else {
+            Store.guardarMesa({ codigoQr: codigo, numero: respuesta.numero, estado: 'Unirse', mensaje: respuesta.mensaje });
+        }
+        Store.setModal('mesa_estado');
+    } catch (error) {
+        showGlobalToast(error.message);
+    }
+}
+
+// Consulta cada pocos segundos si Ventas aprobó la mesa o si ya se cerró
+function vigilarMesa() {
+    clearInterval(vigilanciaMesa);
+    if (!Store.mesa || !Store.mesa.token) return;
+    const revisar = async () => {
+        const mesa = Store.mesa;
+        if (!mesa || !mesa.token || !['Pendiente', 'Aprobada'].includes(mesa.estado)) {
+            clearInterval(vigilanciaMesa);
+            return;
+        }
+        try {
+            const atencion = await consultarAtencion(mesa.token);
+            if (atencion.estado === 'Aprobada' && mesa.estado !== 'Aprobada') {
+                Store.guardarMesa({ ...mesa, estado: 'Aprobada', codigoAcceso: atencion.codigoAcceso });
+                Store.setModal('mesa_estado');
+            } else if (['Rechazada', 'Vencida', 'Cerrada'].includes(atencion.estado)) {
+                const mensajes = {
+                    Rechazada: 'Ventas no aprobó la mesa. Si estás sentado en ella, pide ayuda al personal.',
+                    Vencida: 'Nadie respondió a tiempo. Escanea de nuevo el QR de tu mesa.',
+                    Cerrada: 'La atención de esta mesa terminó. Gracias por visitarnos.'
+                };
+                Store.guardarMesa({ ...mesa, estado: 'Cerrada', token: null, mensaje: mensajes[atencion.estado] });
+                Store.setModal('mesa_estado');
+                clearInterval(vigilanciaMesa);
+            }
+        } catch {
+            // Sin conexión: se intenta otra vez en la siguiente vuelta
+        }
+    };
+    vigilanciaMesa = setInterval(revisar, 5000);
+    revisar();
+}
+
+// Abre la cámara dentro de la página para leer el QR
+function iniciarEscaner() {
+    Store.setModal('escanear_qr');
+    const error = (texto) => {
+        const p = document.getElementById('escaner-error');
+        if (p) {
+            p.textContent = texto;
+            p.classList.remove('hidden');
+        }
+    };
+    if (typeof Html5Qrcode === 'undefined') {
+        error('No se pudo cargar el lector. Escanea el QR con la cámara de tu celular.');
+        return;
+    }
+    lectorQr = new Html5Qrcode('lector-qr');
+    lectorQr.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, async (texto) => {
+        await detenerEscaner();
+        const codigo = codigoDesdeTexto(texto);
+        if (codigo) procesarCodigoMesa(codigo);
+        else {
+            Store.setModal(null);
+            showGlobalToast('Ese QR no es de una mesa de Comiglori');
+        }
+    }).catch(() => error('No se pudo usar la cámara. Revisa el permiso o escanea con la cámara de tu celular.'));
+}
+
+// Apaga la cámara si está encendida
+async function detenerEscaner() {
+    if (lectorQr) {
+        try {
+            if (lectorQr.isScanning) await lectorQr.stop();
+            lectorQr.clear();
+        } catch {
+            // La cámara ya estaba apagada
+        }
+        lectorQr = null;
+    }
+}
+
+// Datos del personal: Ventas ve mesas y pedidos, Cocina ve los pedidos en preparación
+let actualizacionPersonal = null;
+
+async function cargarDatosPersonal() {
+    const pantalla = Store.currentScreen;
+    if (!Store.sesion || !['sales', 'kitchen'].includes(pantalla)) {
+        clearInterval(actualizacionPersonal);
+        actualizacionPersonal = null;
+        return;
+    }
+    try {
+        let nuevos;
+        if (pantalla === 'sales') {
+            const [m, p] = await Promise.all([listarMesas(), listarPedidos(['Pendiente', 'Listo'])]);
+            nuevos = { mesas: m.mesas, pedidos: p.pedidos, cargado: true };
+        } else {
+            const p = await listarPedidos(['En preparacion']);
+            nuevos = { mesas: [], pedidos: p.pedidos, cargado: true };
+        }
+        // Solo se repinta si los datos cambiaron
+        if (JSON.stringify(nuevos) !== JSON.stringify(Store.personal)) {
+            Store.personal = nuevos;
+            Store.notify();
+        }
+    } catch (error) {
+        if (error.estado === 401) {
+            Store.cerrarSesion();
+            Store.setScreen('admin_auth');
+            showGlobalToast('La sesión venció, ingresa de nuevo');
+        }
+    }
+}
+
+// Mientras Ventas o Cocina estén abiertas, los datos se actualizan cada 5 segundos
+function vigilarPantallaPersonal() {
+    const enPersonal = ['sales', 'kitchen'].includes(Store.currentScreen);
+    if (enPersonal && !actualizacionPersonal) {
+        Store.personal = { mesas: [], pedidos: [], cargado: false };
+        cargarDatosPersonal();
+        actualizacionPersonal = setInterval(cargarDatosPersonal, 5000);
+    }
+    if (!enPersonal && actualizacionPersonal) {
+        clearInterval(actualizacionPersonal);
+        actualizacionPersonal = null;
+    }
+}
+
+// Arma el pedido del carrito con los datos que pide el servidor
+function armarPedido() {
+    const lineas = Store.cartItems.map(item => ({
+        idProducto: Number(item.productoId),
+        cantidad: item.qty,
+        opciones: item.opciones || {},
+        nota: item.details && item.details !== 'Sin detalles del usuario' ? item.details : null
+    }));
+    if (Store.mesa && Store.mesa.estado === 'Aprobada') {
+        return { lineas, tokenMesa: Store.mesa.token, nombre: (Store.customerName || '').trim() };
+    }
+    return { lineas, tipo: Store.isDelivery ? 'Domicilio' : 'Recoger', direccion: Store.isDelivery ? Store.deliveryAddress : null };
+}
+
 // Notificaciones globales toast
 function showGlobalToast(msg) {
     const existing = document.getElementById('global-toast-notification');
@@ -2691,7 +3250,10 @@ function showGlobalToast(msg) {
     const toast = document.createElement('div');
     toast.id = 'global-toast-notification';
     toast.className = 'fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-black text-white px-5 py-2.5 rounded-full border border-white/20 shadow-2xl animate-fade-in text-center select-none';
-    toast.innerHTML = `<span class="font-poppins font-bold text-xs">${msg}</span>`;
+    const texto = document.createElement('span');
+    texto.className = 'font-poppins font-bold text-xs';
+    texto.textContent = msg;
+    toast.appendChild(texto);
     document.body.appendChild(toast);
 
     setTimeout(() => {
@@ -2706,8 +3268,29 @@ Store.subscribe(() => {
 
 function initApp() {
     Store.cargarSesion();
+    Store.cargarMesa();
     renderApp();
     setupEvents();
+
+    // La sesión guardada se confirma con el servidor; si el token no sirve, se cierra
+    if (Store.sesion) {
+        consultarPerfil().catch(error => {
+            if (error.estado === 401) {
+                Store.cerrarSesion();
+                Store.setScreen('home');
+            }
+        });
+    }
+
+    // Si la mesa guardada sigue en curso, se vuelve a vigilar
+    if (Store.mesa && Store.mesa.token) vigilarMesa();
+
+    // QR escaneado con la cámara del celular: la página abre con ?mesa=código
+    const codigoQr = new URLSearchParams(window.location.search).get('mesa');
+    if (codigoQr) {
+        window.history.replaceState(null, '', window.location.pathname);
+        procesarCodigoMesa(codigoQr);
+    }
 }
 
 if (document.readyState === 'loading') {

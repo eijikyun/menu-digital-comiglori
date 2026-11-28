@@ -15,7 +15,8 @@ export const API_URL = 'http://localhost:3000/api/v1';
 export const ROLES = {
     Administrador: { inicio: 'admin_profiles', pantallas: ['admin_profiles', 'admin_dashboard', 'admin_inventory', 'admin_reports', 'admin_roles', 'sales', 'kitchen'] },
     Ventas: { inicio: 'sales', pantallas: ['sales'] },
-    Cocina: { inicio: 'kitchen', pantallas: ['kitchen'] }
+    Cocina: { inicio: 'kitchen', pantallas: ['kitchen'] },
+    Cliente: { inicio: 'home', pantallas: [] }
 };
 
 // Catálogo inicial de productos
@@ -53,7 +54,7 @@ export const CATEGORY_IMAGES = { Arepas: './assets/productos/cat-arepas.jpg', Be
 
 export const CATEGORIES = ['Arepas', 'Bebidas', 'Fritos'];
 
-// Objeto Store Principal
+// Estado global de la aplicación con el patrón observador
 export const Store = {
     // Pantalla actual activa en la aplicación
     currentScreen: 'home',
@@ -68,8 +69,12 @@ export const Store = {
     customerName: '',
     isDelivery: true,
     searchQuery: '',
-    // Usuario del personal con la sesión abierta: nombre y rol
+    // Usuario con la sesión abierta: personal o cliente, con su nombre y rol
     sesion: null,
+    // Mesa del cliente que escaneó el QR: código, número, token, estado y código de acceso
+    mesa: null,
+    // Datos que el personal consulta al servidor: mesas y pedidos
+    personal: { mesas: [], pedidos: [], cargado: false },
 
     // Lista dinámica de categorías
     categories: ['Arepas', 'Bebidas', 'Fritos'],
@@ -90,10 +95,9 @@ export const Store = {
     // Estado del modal de personalización de producto
     productModal: {
         quantity: 1,
-        addons: {
-            queso: false,
-            tocineta: false
-        },
+        addons: { queso: false, carne: false },
+        tipo: 'Aliñada',
+        tamano: 'Mediano',
         note: ''
     },
 
@@ -101,82 +105,7 @@ export const Store = {
     products: [...INITIAL_PRODUCTS],
 
     // Elementos en el carrito de compras
-    cartItems: [
-        {
-            id: 'c1',
-            title: 'Arepa con queso',
-            price: 3000,
-            priceStr: '3,000-COP',
-            qty: 1,
-            tag: null,
-            details: 'Sin detalles del usuario',
-            image: './assets/productos/arepa-queso.jpg'
-        },
-        {
-            id: 'c2',
-            title: 'Arepa con pollo',
-            price: 5500,
-            priceStr: '5,500-COP',
-            qty: 1,
-            tag: '+Queso',
-            details: 'Sin detalles del usuario',
-            image: './assets/productos/arepa-pollo.jpg'
-        },
-        {
-            id: 'c3',
-            title: 'Chocolate',
-            price: 1700,
-            priceStr: '1,700-COP',
-            qty: 1,
-            tag: 'Mediano',
-            details: 'Sin azúcar por favor.',
-            image: './assets/productos/chocolate.jpg'
-        }
-    ],
-
-    // Cola de pedidos en Cocina
-    kitchenOrders: [
-        {
-            id: 'k1',
-            title: 'Arepa con pollo',
-            time: '3:50pm',
-            image: './assets/productos/arepa-pollo.jpg'
-        },
-        {
-            id: 'k2',
-            title: 'Arepa con queso',
-            time: '4:00pm',
-            image: './assets/productos/arepa-queso.jpg'
-        },
-        {
-            id: 'k3',
-            title: 'Empanada',
-            time: '4:15pm',
-            image: './assets/img_empanada.jpg'
-        }
-    ],
-
-    // Cola de órdenes en Ventas
-    salesOrders: [
-        {
-            id: 's1',
-            title: 'Arepa con pollo',
-            client: 'Alma marce',
-            time: '3:50pm',
-            addon: 'Queso extra',
-            delivery: 'Sin envío',
-            image: './assets/productos/arepa-pollo.jpg'
-        },
-        {
-            id: 's2',
-            title: 'Arepa con queso',
-            client: 'Carlos Ruiz',
-            time: '4:05pm',
-            addon: 'Carne extra',
-            delivery: 'Con envío',
-            image: './assets/productos/arepa-queso.jpg'
-        }
-    ],
+    cartItems: [],
 
     // Datos estadísticos para la pantalla de Reportes
     reportsFilter: 'Mes',
@@ -244,14 +173,49 @@ export const Store = {
         }
     },
 
-    // Recuperar la sesión guardada al recargar la página
+    // Recuperar la sesión guardada al recargar la página; app.js la confirma con el servidor
     cargarSesion() {
         try {
             const guardada = JSON.parse(sessionStorage.getItem('comiglori_sesion'));
-            if (guardada) this.sesion = guardada.usuario;
+            if (guardada && ROLES[guardada.usuario?.rol]) this.sesion = guardada.usuario;
         } catch {
             this.sesion = null;
         }
+    },
+
+    // Token de la sesión para las peticiones al servidor
+    tokenSesion() {
+        try {
+            return JSON.parse(sessionStorage.getItem('comiglori_sesion'))?.token || null;
+        } catch {
+            return null;
+        }
+    },
+
+    // Guardar la mesa del cliente para no perderla al recargar
+    guardarMesa(mesa) {
+        this.mesa = mesa;
+        try {
+            if (mesa) sessionStorage.setItem('comiglori_mesa', JSON.stringify(mesa));
+            else sessionStorage.removeItem('comiglori_mesa');
+        } catch {
+            // Sin almacenamiento la mesa dura hasta recargar la página
+        }
+        this.notify();
+    },
+
+    // Recuperar la mesa guardada
+    cargarMesa() {
+        try {
+            this.mesa = JSON.parse(sessionStorage.getItem('comiglori_mesa'));
+        } catch {
+            this.mesa = null;
+        }
+    },
+
+    // El cliente puede pedir si su mesa está abierta o si inició sesión como cliente
+    puedePedir() {
+        return (this.mesa && this.mesa.estado === 'Aprobada') || (this.sesion && this.sesion.rol === 'Cliente');
     },
 
     // Abrir o cerrar modal
@@ -356,7 +320,7 @@ export const Store = {
             this.productModal = { quantity: 1, addons: { queso: false, carne: false }, tipo: 'Aliñada', tamano: 'Mediano', note: '' };
         }
         this.productModal.quantity = 1;
-        this.productModal.addons = { queso: false, tocineta: false };
+        this.productModal.addons = { queso: false, carne: false };
         this.notify();
     },
 
@@ -392,8 +356,13 @@ export const Store = {
         const m = this.productModal;
         const { precio, etiquetas } = this.calcularOpciones(p, m);
         const details = (m.note && m.note.trim()) ? m.note.trim() : 'Sin detalles del usuario';
+        const opciones = p.tipo === 'arepa'
+            ? { tipo: m.tipo, adicionales: Object.keys(m.addons).filter(k => m.addons[k]) }
+            : p.tipo === 'bebida' ? { tamano: m.tamano } : {};
         this.cartItems.push({
             id: 'c_' + Date.now(),
+            productoId: p.id,
+            opciones,
             title: p.title || p.name,
             price: precio,
             priceStr: precioCOP(precio),
@@ -421,49 +390,6 @@ export const Store = {
     removeCartItem(id) {
         this.cartItems = this.cartItems.filter(i => i.id !== id);
         this.notify();
-    },
-
-    // Aviso superpuesto de gestión
-    avisoGestion: null,
-    mostrarAviso(tipo) {
-        this.avisoGestion = tipo;
-        this.notify();
-        clearTimeout(this._avisoTimer);
-        this._avisoTimer = setTimeout(() => { this.avisoGestion = null; this.notify(); }, 1800);
-    },
-
-    // Registrar el pedido del cliente: llega a Ventas como pendiente
-    registrarPedido(cliente, conDomicilio) {
-        const hora = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s/g, '').toLowerCase();
-        this.cartItems.forEach((item, i) => {
-            this.salesOrders.push({
-                id: 's_' + Date.now() + '_' + i,
-                title: item.title,
-                client: cliente || 'Cliente',
-                time: hora,
-                addon: item.tag || (item.details !== 'Sin detalles del usuario' ? item.details : 'Sin adiciones'),
-                delivery: conDomicilio ? 'Con envío' : 'Sin envío',
-                image: item.image
-            });
-        });
-    },
-
-    // Marcar orden completada en Cocina
-    markKitchenOrderDone() {
-        if (this.kitchenOrders.length > 0) {
-            this.kitchenOrders.shift();
-            this.mostrarAviso('realizado');
-        }
-    },
-
-    // Ventas: aceptar envía el pedido a la cola de cocina; rechazar lo
-    handleSalesAction(id, aceptar = true) {
-        const pedido = this.salesOrders.find(o => o.id === id);
-        this.salesOrders = this.salesOrders.filter(o => o.id !== id);
-        if (pedido && aceptar) {
-            this.kitchenOrders.push({ id: 'k_' + id, title: pedido.title, time: pedido.time, image: pedido.image });
-        }
-        this.mostrarAviso(aceptar ? 'agregado' : 'cancelado');
     },
 
     // Inventario: sumar o restar existencias

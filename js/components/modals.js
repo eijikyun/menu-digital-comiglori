@@ -6,6 +6,80 @@ import { Store, esc } from '../store.js';
 export function renderModals() {
     if (!Store.activeModal) return '';
 
+    // Marco común de los avisos de mesa y pedido
+    const ventana = (contenido) => `
+        <div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 select-none" role="dialog" aria-modal="true">
+            <div class="absolute inset-0" data-modal-close="true"></div>
+            <div class="relative w-full max-w-[360px] bg-[#F7F7F7] rounded-[32px] border-[2.5px] border-black p-6 shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col gap-4 z-10">
+                ${contenido}
+            </div>
+        </div>
+    `;
+    const titulo = (texto) => `
+        <h2 class="font-poppins font-extrabold text-black text-[24px] tracking-tight leading-tight">${texto}</h2>
+        <div class="w-[150px] h-[5px] bg-[#EE5622] rounded-full -mt-2"></div>
+    `;
+    const parrafo = (texto) => `<p class="font-poppins text-[15px] text-black leading-snug">${texto}</p>`;
+
+    // Para pedir hace falta una mesa abierta o una cuenta de cliente
+    if (Store.activeModal === 'pedir_requisito') {
+        return ventana(`
+            ${titulo('¿Cómo quieres pedir?')}
+            ${parrafo('Puedes ver el menú sin registrarte. Para enviar el pedido elige una opción:')}
+            ${UI.Button({ label: 'Estoy en el restaurante: escanear mi mesa', size: 'sm', attrs: 'data-abrir-escaner="true"', extraClasses: 'w-full px-4 py-3 h-auto' })}
+            ${UI.Button({ label: 'Pedir a domicilio o para recoger', variant: 'burgundy', size: 'sm', attrs: 'data-nav="cliente_auth"', extraClasses: 'w-full px-4 py-3 h-auto' })}
+        `);
+    }
+
+    // Cámara para leer el QR de la mesa
+    if (Store.activeModal === 'escanear_qr') {
+        return ventana(`
+            ${titulo('Escanea el QR de tu mesa')}
+            <div id="lector-qr" class="w-full aspect-square bg-black rounded-[20px] overflow-hidden"></div>
+            <p id="escaner-error" role="alert" class="hidden font-poppins text-[13px] text-[#B23A12] font-semibold"></p>
+            ${UI.Button({ label: 'Cancelar', variant: 'dark', size: 'sm', attrs: 'data-cerrar-escaner="true"', extraClasses: 'w-full' })}
+        `);
+    }
+
+    // Estado de la mesa del cliente después de escanear
+    if (Store.activeModal === 'mesa_estado' && Store.mesa) {
+        const m = Store.mesa;
+        const campoCodigo = `
+            <form class="flex gap-2" onsubmit="return false">
+                <label for="input-codigo-mesa" class="sr-only">Código de 4 dígitos</label>
+                <input id="input-codigo-mesa" type="text" inputmode="numeric" maxlength="4" placeholder="0000"
+                    class="flex-1 h-[50px] bg-white rounded-[16px] border-[2.5px] border-black px-4 font-bagel text-[24px] tracking-[0.4em] text-center focus:outline-none focus:border-[#EE5622]" />
+                ${UI.Button({ label: 'Unirme', size: 'sm', attrs: 'id="btn-unirse-mesa"', extraClasses: 'px-5' })}
+            </form>
+            <p id="mesa-error" role="alert" class="hidden font-poppins text-[13px] text-[#B23A12] font-semibold"></p>
+        `;
+        const estados = {
+            Pendiente: `
+                ${titulo(`Mesa ${m.numero}`)}
+                ${parrafo('Le avisamos a Ventas que llegaste. En cuanto abran tu mesa podrás pedir. Mientras tanto puedes mirar el menú.')}
+                <p class="font-poppins font-bold text-[14px] text-[#EE5622] animate-pulse" role="status">Esperando aprobación...</p>
+                ${UI.Button({ label: 'Ver el menú mientras espero', size: 'sm', attrs: 'data-modal-close="true"', extraClasses: 'w-full' })}
+            `,
+            Aprobada: `
+                ${titulo(`Mesa ${m.numero} abierta`)}
+                ${parrafo('Ya puedes pedir desde tu celular. Si tus acompañantes también quieren pedir, compárteles este código:')}
+                <p class="font-bagel text-[40px] text-center tracking-[0.3em] text-black">${m.codigoAcceso}</p>
+                ${UI.Button({ label: 'Ver el menú', size: 'sm', attrs: 'data-modal-close="true"', extraClasses: 'w-full' })}
+            `,
+            Unirse: `
+                ${titulo(`Mesa ${m.numero}`)}
+                ${parrafo(esc(m.mensaje || 'Esta mesa ya está abierta. Escribe el código de 4 dígitos que tiene tu acompañante.'))}
+                ${campoCodigo}
+            `,
+            Cerrada: `
+                ${titulo('Tu mesa se cerró')}
+                ${parrafo(esc(m.mensaje || 'La atención de esta mesa terminó. Si sigues en el restaurante, escanea de nuevo el QR.'))}
+                ${UI.Button({ label: 'Entendido', size: 'sm', attrs: 'data-olvidar-mesa="true"', extraClasses: 'w-full' })}
+            `
+        };
+        return ventana(estados[m.estado] || estados.Cerrada);
+    }
+
     // Modal 1: personalización de producto
     if (Store.activeModal === 'product_options') {
         const p = Store.selectedProduct || Store.products[0];
@@ -167,8 +241,9 @@ export function renderModals() {
                             <input
                                 id="input-delivery-address"
                                 type="text"
-                                placeholder="Escribe"
-                                value="${Store.deliveryAddress && Store.deliveryAddress !== 'cr14 n2-22' ? Store.deliveryAddress : ''}"
+                                placeholder="Calle, número y barrio"
+                                maxlength="200"
+                                value="${esc(Store.deliveryAddress || '')}"
                                 class="w-full bg-transparent font-poppins text-[16px] text-black placeholder:text-[#888888] placeholder:font-normal focus:outline-none text-center"
                             />
                         </div>
@@ -189,8 +264,9 @@ export function renderModals() {
     // Modal 4: factura y resumen del pedido
     if (Store.activeModal === 'order_invoice') {
         const subtotal = Store.cartItems.reduce((acc, i) => acc + (i.price * i.qty), 0);
-        const deliveryFee = Store.isDelivery ? 2000 : 0;
-        const total = subtotal + deliveryFee;
+        const enMesa = Store.mesa && Store.mesa.estado === 'Aprobada';
+        const conEnvio = !enMesa && Store.isDelivery;
+        const total = subtotal + (conEnvio ? 2000 : 0);
 
         return `
             <div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 select-none">
@@ -215,38 +291,40 @@ export function renderModals() {
                         </span>
                     </div>
 
-                    <div class="w-full h-[46px] bg-white rounded-[16px] border-[2px] border-black px-4 flex items-center mb-5 shadow-sm">
-                        <input
-                            id="input-customer-name"
-                            type="text"
-                            placeholder="Ingresa tu nombre"
-                            value="${Store.customerName || ''}"
-                            class="w-full bg-transparent font-poppins text-[15px] text-black placeholder:text-[#888888] placeholder:font-normal focus:outline-none"
-                        />
-                    </div>
+                    ${enMesa ? `
+                        <p class="font-poppins font-bold text-[15px] text-[#EE5622] mb-2">Pedido para la mesa ${Store.mesa.numero}</p>
+                        <label for="input-customer-name" class="font-poppins font-semibold text-[13px] text-black mb-1">Tu nombre, para entregarte el pedido</label>
+                        <div class="w-full h-[46px] bg-white rounded-[16px] border-[2px] border-black px-4 flex items-center mb-5 shadow-sm">
+                            <input id="input-customer-name" type="text" maxlength="60" autocomplete="given-name"
+                                placeholder="Ingresa tu nombre" value="${esc(Store.customerName || '')}"
+                                class="w-full bg-transparent font-poppins text-[15px] text-black placeholder:text-[#888888] placeholder:font-normal focus:outline-none" />
+                        </div>
+                    ` : `
+                        <p class="font-poppins font-bold text-[15px] text-[#EE5622] mb-4">${conEnvio ? 'A domicilio' : 'Para recoger'} · ${esc(Store.sesion ? Store.sesion.nombre : '')}</p>
+                    `}
 
                     <div class="w-full space-y-3 mb-2">
                         ${Store.cartItems.map(item => `
                             <div class="flex flex-col w-full select-none">
                                 <div class="flex items-center justify-between font-poppins text-[15px] sm:text-[16px] text-black font-medium leading-tight">
-                                    <span class="truncate pr-2">${item.title} &nbsp; <span class="font-normal text-[14px]">x${item.qty}</span></span>
+                                    <span class="truncate pr-2">${esc(item.title)} &nbsp; <span class="font-normal text-[14px]">x${item.qty}</span></span>
                                     <span class="font-normal flex-shrink-0">${(item.price * item.qty).toLocaleString('en-US')}</span>
                                 </div>
                                 <div class="h-[4.5px] w-[70%] max-w-[220px] bg-[#9CA3AF] rounded-full mt-1 mb-1"></div>
 
                                 ${item.tag && !item.tag.startsWith('x') ? `
                                     <div class="font-poppins text-[13px] text-[#888888] font-medium leading-tight pl-0.5 mt-0.5">
-                                        ${item.tag}
+                                        ${esc(item.tag)}
                                     </div>
                                     <div class="h-[4px] w-[55%] max-w-[170px] bg-[#9CA3AF] rounded-full mt-1 mb-1"></div>
                                 ` : ''}
                             </div>
                         `).join('')}
 
-                        ${Store.isDelivery ? `
+                        ${conEnvio ? `
                             <div class="flex flex-col w-full select-none pt-1">
                                 <div class="flex items-center justify-between font-poppins text-[15px] sm:text-[16px] text-black font-medium leading-tight">
-                                    <span class="truncate pr-2">Envío: &nbsp; <span class="font-normal text-[14px] text-gray-700">${Store.deliveryAddress || 'cr14 n2-22'}</span></span>
+                                    <span class="truncate pr-2">Envío: &nbsp; <span class="font-normal text-[14px] text-gray-700">${esc(Store.deliveryAddress)}</span></span>
                                     <span class="font-normal flex-shrink-0">2,000</span>
                                 </div>
                                 <div class="h-[4.5px] w-[70%] max-w-[220px] bg-[#9CA3AF] rounded-full mt-1 mb-1"></div>
@@ -260,12 +338,14 @@ export function renderModals() {
                         </span>
                     </div>
 
+                    <p id="pedido-error" role="alert" class="hidden font-poppins text-[13px] text-[#B23A12] font-semibold mb-2"></p>
+
                     <button
                         type="button"
-                        id="btn-send-whatsapp-order"
+                        id="btn-enviar-pedido"
                         class="h-[52px] px-8 bg-[#EE5622] hover:bg-[#d94716] text-white font-poppins font-bold text-[18px] rounded-[18px] border-[2.5px] border-black shadow-[0_6px_16px_rgba(0,0,0,0.25)] flex items-center justify-center transition-transform active:scale-95 cursor-pointer mt-1"
                     >
-                        Enviar orden
+                        Enviar pedido
                     </button>
 
                 </div>

@@ -3,3 +3,4 @@ build.py
 node_modules/
 .env
 database/usuarios_prueba.md
+backend/qr-mesas/

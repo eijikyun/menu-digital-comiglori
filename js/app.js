@@ -1,5 +1,8 @@
 import { Store, ROLES } from './store.js';
-import { iniciarSesion } from './api.js';
+import {
+    iniciarSesion, registrarCliente, consultarPerfil, solicitarMesa, consultarAtencion, unirseAMesa,
+    enviarPedido, listarMesas, accionMesa, listarPedidos, cambiarEstadoPedido
+} from './api.js';
 
 // Importación de pantallas
 import { renderHome } from './screens/home.js';
@@ -13,10 +16,12 @@ import { renderSales } from './screens/sales.js';
 import { renderKitchen } from './screens/kitchen.js';
 import { renderAdminReports, toggleReportsDropdown, setReportsDropdownOpen } from './screens/adminReports.js';
 import { renderAdminRoles } from './screens/adminRoles.js';
+import { renderClienteAuth } from './screens/clienteAuth.js';
 
 // Componentes globales
 import { floatingNav } from './components/floatingNav.js';
 import { renderModals } from './components/modals.js';
+import { UI } from './components/uiComponents.js';
 
 // Orden en que se arma la pantalla
 function renderApp() {
@@ -68,32 +73,23 @@ function renderApp() {
         case 'admin_roles':
             screenHtml = renderAdminRoles();
             break;
+        case 'cliente_auth':
+            screenHtml = renderClienteAuth();
+            break;
         default:
             screenHtml = renderHome();
     }
 
     // Barra de navegación flotante
     const isShoppingScreen = ['home', 'category'].includes(Store.currentScreen);
-    const navHtml = isShoppingScreen ? floatingNav('home', Store.cartItems.length) : '';
+    const navHtml = isShoppingScreen ? floatingNav('home', Store.cartItems.length) + UI.BotonEscanear() : '';
 
     // Modales y ventanas emergentes
     const modalsHtml = renderModals();
 
     // Ensamblaje final en el DOM
-    const avisos = {
-        agregado: { texto: 'Producto agregado a la cola de cocina', sub: '', borde: 'border-black' },
-        cancelado: { texto: 'Pedido cancelado', sub: '', borde: 'border-[#EF4444]' },
-        realizado: { texto: 'Producto realizado', sub: 'Continúe con el siguiente producto en la cola', borde: 'border-black' },
-    };
-    const av = avisos[Store.avisoGestion];
-    const avisoHtml = av ? `
-        <div class="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-black/40 pointer-events-none">
-            <div class="bg-black rounded-[28px] border-[4px] ${av.borde} px-8 py-10 max-w-[420px] text-center shadow-2xl" style="animation: fadeIn .2s ease">
-                <p class="font-bagel text-[#EE5622] text-[30px] leading-tight">${av.texto}</p>
-                ${av.sub ? `<p class="font-bagel text-white text-[24px] leading-tight mt-3">${av.sub}</p>` : ''}
-            </div>
-        </div>` : '';
-    app.innerHTML = `${screenHtml}${navHtml}${modalsHtml}${avisoHtml}`;
+    app.innerHTML = `${screenHtml}${navHtml}${modalsHtml}`;
+    vigilarPantallaPersonal();
 }
 
 // Gestión global de eventos
@@ -159,6 +155,7 @@ function setupEvents() {
         if (actionBtn) {
             const act = actionBtn.getAttribute('data-action');
             if (act === 'back-to-home') Store.setScreen('home');
+            if (act === 'back-to-cart') Store.setScreen('cart');
             if (act === 'logout') {
                 Store.cerrarSesion();
                 Store.setScreen('home');
@@ -170,7 +167,8 @@ function setupEvents() {
 
         // Botón de acceso administrador en el inicio
         if (e.target.closest('#btn-go-admin')) {
-            Store.setScreen(Store.sesion ? ROLES[Store.sesion.rol].inicio : 'admin_auth');
+            const esPersonal = Store.sesion && Store.sesion.rol !== 'Cliente';
+            Store.setScreen(esPersonal ? ROLES[Store.sesion.rol].inicio : 'admin_auth');
             return;
         }
 
@@ -244,11 +242,141 @@ function setupEvents() {
             return;
         }
 
-        // Botón de iniciar pedido hacia modal de domicilio
-        if (e.target.closest('#btn-checkout-whatsapp')) {
-            Store.setModal('delivery_question');
+        // Pedir: requiere mesa abierta o cuenta de cliente
+        if (e.target.closest('#btn-hacer-pedido')) {
+            if (Store.cartItems.length === 0) {
+                showGlobalToast('Tu carrito está vacío');
+            } else if (Store.mesa && Store.mesa.estado === 'Aprobada') {
+                Store.setModal('order_invoice');
+            } else if (Store.sesion && Store.sesion.rol === 'Cliente') {
+                Store.setModal('delivery_question');
+            } else if (Store.mesa && Store.mesa.estado === 'Pendiente') {
+                Store.setModal('mesa_estado');
+            } else {
+                Store.setModal('pedir_requisito');
+            }
             return;
         }
+
+        // Escanear el QR de la mesa
+        if (e.target.closest('#btn-abrir-escaner') || e.target.closest('[data-abrir-escaner]')) {
+            iniciarEscaner();
+            return;
+        }
+
+        if (e.target.closest('[data-cerrar-escaner]')) {
+            detenerEscaner();
+            Store.setModal(null);
+            return;
+        }
+
+        // Unirse a una mesa ocupada con el código de 4 dígitos
+        if (e.target.closest('#btn-unirse-mesa')) {
+            const codigo = document.getElementById('input-codigo-mesa').value.trim();
+            const errorMsg = document.getElementById('mesa-error');
+            if (!/^[0-9]{4}$/.test(codigo)) {
+                errorMsg.textContent = 'Escribe los 4 dígitos del código';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            unirseAMesa(Store.mesa.codigoQr, codigo)
+                .then(r => {
+                    Store.guardarMesa({ ...Store.mesa, token: r.token, estado: 'Aprobada', codigoAcceso: r.codigoAcceso, mensaje: null });
+                    Store.setModal('mesa_estado');
+                    vigilarMesa();
+                })
+                .catch(error => {
+                    errorMsg.textContent = error.message;
+                    errorMsg.classList.remove('hidden');
+                });
+            return;
+        }
+
+        if (e.target.closest('[data-olvidar-mesa]')) {
+            Store.guardarMesa(null);
+            Store.setModal(null);
+            return;
+        }
+
+        // Cuenta del cliente: cambiar entre ingresar y crear cuenta
+        const modoBtn = e.target.closest('[data-modo-cuenta]');
+        if (modoBtn) {
+            Store.modoCuenta = modoBtn.getAttribute('data-modo-cuenta');
+            renderApp();
+            return;
+        }
+
+        // Cuenta del cliente: ingresar o registrarse
+        if (e.target.closest('#btn-cuenta-cliente')) {
+            const valor = (id) => (document.getElementById(id)?.value || '').trim();
+            const errorMsg = document.getElementById('cliente-error');
+            const mostrarError = (texto) => {
+                errorMsg.textContent = texto;
+                errorMsg.classList.remove('hidden');
+            };
+            const registro = Store.modoCuenta === 'registro';
+            const datos = { email: valor('cliente-email'), password: document.getElementById('cliente-password').value };
+            if (registro) {
+                Object.assign(datos, { nombres: valor('cliente-nombres'), apellidos: valor('cliente-apellidos'), telefono: valor('cliente-telefono') });
+                if (datos.nombres.length < 2 || datos.apellidos.length < 2) return mostrarError('Escribe tus nombres y apellidos');
+                if (!/^3[0-9]{9}$/.test(datos.telefono)) return mostrarError('El celular debe tener 10 dígitos y empezar por 3');
+                if (datos.password.length < 8) return mostrarError('La contraseña debe tener al menos 8 caracteres');
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(datos.email)) return mostrarError('El correo no es válido');
+            if (!datos.password) return mostrarError('Escribe tu contraseña');
+
+            const boton = e.target.closest('#btn-cuenta-cliente');
+            boton.disabled = true;
+            (registro ? registrarCliente(datos) : iniciarSesion(datos.email, datos.password))
+                .then(({ usuario, token }) => {
+                    if (usuario.rol === 'Cliente') {
+                        boton.disabled = false;
+                        errorMsg.textContent = 'Esta es una cuenta de cliente. Para pedir usa el carrito.';
+                        errorMsg.classList.remove('hidden');
+                        return;
+                    }
+                    Store.iniciarSesion(usuario, token);
+                    if (usuario.rol === 'Cliente') {
+                        Store.setScreen('cart');
+                        showGlobalToast(`Hola, ${usuario.nombre}`);
+                    } else {
+                        Store.setScreen(ROLES[usuario.rol].inicio);
+                    }
+                })
+                .catch(error => {
+                    boton.disabled = false;
+                    mostrarError(error.message);
+                });
+            return;
+        }
+
+        // Ventas: acciones sobre las mesas
+        const mesaBtn = e.target.closest('[data-mesa-accion]');
+        if (mesaBtn) {
+            const numero = Number(mesaBtn.getAttribute('data-mesa-numero'));
+            const accion = mesaBtn.getAttribute('data-mesa-accion');
+            const peticion = accion === 'desbloquear'
+                ? accionMesa(numero, 'bloquear', { bloquear: false })
+                : accionMesa(numero, accion);
+            mesaBtn.disabled = true;
+            peticion
+                .then(r => showGlobalToast(r.mensaje))
+                .catch(error => showGlobalToast(error.message))
+                .finally(cargarDatosPersonal);
+            return;
+        }
+
+        // Ventas y Cocina: avanzar el estado de un pedido
+        const pedidoBtn = e.target.closest('[data-pedido-accion]');
+        if (pedidoBtn) {
+            pedidoBtn.disabled = true;
+            cambiarEstadoPedido(Number(pedidoBtn.getAttribute('data-pedido-id')), pedidoBtn.getAttribute('data-pedido-accion'))
+                .then(r => showGlobalToast(r.mensaje))
+                .catch(error => showGlobalToast(error.message))
+                .finally(cargarDatosPersonal);
+            return;
+        }
+
 
         // Inicio de sesión del personal contra el servidor
         if (e.target.closest('#btn-admin-auth-submit')) {
@@ -259,6 +387,12 @@ function setupEvents() {
             boton.disabled = true;
             iniciarSesion(email, password)
                 .then(({ usuario, token }) => {
+                    if (usuario.rol === 'Cliente') {
+                        boton.disabled = false;
+                        errorMsg.textContent = 'Esta es una cuenta de cliente. Para pedir usa el carrito.';
+                        errorMsg.classList.remove('hidden');
+                        return;
+                    }
                     Store.iniciarSesion(usuario, token);
                     Store.setScreen(ROLES[usuario.rol].inicio);
                 })
@@ -291,21 +425,6 @@ function setupEvents() {
             return;
         }
 
-        // Pantalla de Ventas
-        const salesAcceptBtn = e.target.closest('[data-sales-accept]');
-        if (salesAcceptBtn) {
-            const sId = salesAcceptBtn.getAttribute('data-sales-accept');
-            Store.handleSalesAction(sId);
-            return;
-        }
-
-        const salesRejectBtn = e.target.closest('[data-sales-reject]');
-        if (salesRejectBtn) {
-            const sId = salesRejectBtn.getAttribute('data-sales-reject');
-            Store.handleSalesAction(sId, false);
-            return;
-        }
-
         // Pantalla de Cocina
         // Opciones de "¿Cómo lo quieres?": tipo de arepa o tamaño de bebida
         const optBtn = e.target.closest('[data-set-option]');
@@ -320,11 +439,6 @@ function setupEvents() {
         const stockBtn = e.target.closest('[data-stock-delta]');
         if (stockBtn) {
             Store.ajustarStock(stockBtn.getAttribute('data-stock-id'), Number(stockBtn.getAttribute('data-stock-delta')));
-            return;
-        }
-
-        if (e.target.closest('#btn-kitchen-complete')) {
-            Store.markKitchenOrderDone();
             return;
         }
 
@@ -355,6 +469,7 @@ function setupEvents() {
         // Acciones dentro de Ventanas Modales
         // Cerrar modal al hacer clic en el fondo oscuro o botón cerrar
         if (e.target.closest('[data-modal-close]')) {
+            detenerEscaner();
             Store.setModal(null);
             return;
         }
@@ -419,49 +534,46 @@ function setupEvents() {
         }
 
         if (e.target.closest('#btn-submit-delivery-address')) {
-            const addrInput = document.getElementById('input-delivery-address');
-            if (addrInput) {
-                Store.deliveryAddress = addrInput.value || 'Dirección no especificada';
+            const direccion = (document.getElementById('input-delivery-address')?.value || '').trim();
+            if (direccion.length < 5) {
+                showGlobalToast('Escribe la dirección completa: calle, número y barrio');
+                return;
             }
+            Store.deliveryAddress = direccion;
             Store.setModal('order_invoice');
             return;
         }
 
-        // Envío del pedido final por WhatsApp
-        if (e.target.closest('#btn-send-whatsapp-order')) {
-            const nameInput = document.getElementById('input-customer-name');
-            if (nameInput && nameInput.value.trim()) {
-                Store.customerName = nameInput.value.trim();
+        // Enviar el pedido al servidor
+        if (e.target.closest('#btn-enviar-pedido')) {
+            const nombreInput = document.getElementById('input-customer-name');
+            if (nombreInput) Store.customerName = nombreInput.value;
+            const errorMsg = document.getElementById('pedido-error');
+            const pedido = armarPedido();
+            if (pedido.tokenMesa && pedido.nombre.length < 2) {
+                errorMsg.textContent = 'Escribe tu nombre para entregarte el pedido';
+                errorMsg.classList.remove('hidden');
+                return;
             }
-      
-            const customer = Store.customerName || 'Cliente';
-            const subtotal = Store.cartItems.reduce((acc, i) => acc + (i.price * i.qty), 0);
-            const deliveryFee = Store.isDelivery ? 2000 : 0;
-            const total = subtotal + deliveryFee;
-
-            let msg = `¡Hola Comiglori! Quiero realizar un pedido:\n\n*Cliente:* ${customer}\n\n*Productos:*\n`;
-            Store.cartItems.forEach(item => {
-                msg += `• ${item.title} (x${item.qty}) - $${(item.price * item.qty).toLocaleString('en-US')}\n`;
-                if (item.tag && !item.tag.startsWith('x')) msg += `  - ${item.tag}\n`;
-                if (item.details && item.details !== 'Sin detalles del usuario') msg += `  - Nota: ${item.details}\n`;
-            });
-
-            if (Store.isDelivery) {
-                msg += `\n*Envío a domicilio:* ${Store.deliveryAddress || 'cr14 n2-22'} ($2,000 COP)\n`;
-            } else {
-                msg += `\n*Recogida en tienda*\n`;
-            }
-
-            msg += `\n*TOTAL:* $${total.toLocaleString('en-US')} COP`;
-
-            const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-            window.open(whatsappUrl, '_blank');
-
-            Store.registrarPedido(customer, Store.isDelivery);
-            Store.setModal(null);
-            Store.cartItems = [];
-            showGlobalToast('¡Pedido enviado con éxito!');
-            Store.setScreen('home');
+            const boton = e.target.closest('#btn-enviar-pedido');
+            boton.disabled = true;
+            enviarPedido(pedido)
+                .then(r => {
+                    Store.cartItems = [];
+                    Store.setModal(null);
+                    Store.setScreen('home');
+                    showGlobalToast(`Pedido ${r.numero} enviado. Ventas lo revisará en un momento.`);
+                })
+                .catch(error => {
+                    boton.disabled = false;
+                    if (error.estado === 403 && Store.mesa) {
+                        Store.guardarMesa({ ...Store.mesa, estado: 'Cerrada', token: null, mensaje: error.message });
+                        Store.setModal('mesa_estado');
+                        return;
+                    }
+                    errorMsg.textContent = error.message;
+                    errorMsg.classList.remove('hidden');
+                });
             return;
         }
 
@@ -601,6 +713,7 @@ function setupEvents() {
     document.addEventListener('keydown', (e) => {
         // Cerrar modal con la tecla Escape
         if (e.key === 'Escape' && Store.activeModal) {
+            detenerEscaner();
             Store.setModal(null);
         }
         // Enviar con tecla Enter en contraseñas o direcciones
@@ -612,6 +725,12 @@ function setupEvents() {
             if (e.target.id === 'input-delivery-address') {
                 const submitAddrBtn = document.getElementById('btn-submit-delivery-address');
                 if (submitAddrBtn) submitAddrBtn.click();
+            }
+            if (e.target.closest('#form-cuenta-cliente')) {
+                document.getElementById('btn-cuenta-cliente')?.click();
+            }
+            if (e.target.id === 'input-codigo-mesa') {
+                document.getElementById('btn-unirse-mesa')?.click();
             }
         }
     });
@@ -625,6 +744,181 @@ function setupEvents() {
     });
 }
 
+// Mesa por QR: solicitud, espera de aprobación, unirse con código y vigilancia del estado
+
+const CODIGO_QR = /^[a-f0-9]{12}$/;
+let lectorQr = null;
+let vigilanciaMesa = null;
+
+// Obtiene el código de la mesa desde el texto del QR, que es un enlace con ?mesa=
+function codigoDesdeTexto(texto) {
+    try {
+        const codigo = new URL(texto, window.location.href).searchParams.get('mesa');
+        if (codigo && CODIGO_QR.test(codigo)) return codigo;
+    } catch {
+        // No era un enlace
+    }
+    return CODIGO_QR.test(texto) ? texto : null;
+}
+
+// Pide la apertura de la mesa escaneada y muestra su estado
+async function procesarCodigoMesa(codigo) {
+    if (!CODIGO_QR.test(codigo || '')) {
+        showGlobalToast('Ese QR no es de una mesa de Comiglori');
+        return;
+    }
+    // Si ya tenemos esa mesa abierta en este celular, solo la mostramos
+    if (Store.mesa && Store.mesa.codigoQr === codigo && ['Pendiente', 'Aprobada'].includes(Store.mesa.estado)) {
+        Store.setModal('mesa_estado');
+        return;
+    }
+    try {
+        const respuesta = await solicitarMesa(codigo);
+        if (respuesta.estado === 'Pendiente') {
+            Store.guardarMesa({ codigoQr: codigo, numero: respuesta.numero, token: respuesta.token, estado: 'Pendiente' });
+            vigilarMesa();
+        } else {
+            Store.guardarMesa({ codigoQr: codigo, numero: respuesta.numero, estado: 'Unirse', mensaje: respuesta.mensaje });
+        }
+        Store.setModal('mesa_estado');
+    } catch (error) {
+        showGlobalToast(error.message);
+    }
+}
+
+// Consulta cada pocos segundos si Ventas aprobó la mesa o si ya se cerró
+function vigilarMesa() {
+    clearInterval(vigilanciaMesa);
+    if (!Store.mesa || !Store.mesa.token) return;
+    const revisar = async () => {
+        const mesa = Store.mesa;
+        if (!mesa || !mesa.token || !['Pendiente', 'Aprobada'].includes(mesa.estado)) {
+            clearInterval(vigilanciaMesa);
+            return;
+        }
+        try {
+            const atencion = await consultarAtencion(mesa.token);
+            if (atencion.estado === 'Aprobada' && mesa.estado !== 'Aprobada') {
+                Store.guardarMesa({ ...mesa, estado: 'Aprobada', codigoAcceso: atencion.codigoAcceso });
+                Store.setModal('mesa_estado');
+            } else if (['Rechazada', 'Vencida', 'Cerrada'].includes(atencion.estado)) {
+                const mensajes = {
+                    Rechazada: 'Ventas no aprobó la mesa. Si estás sentado en ella, pide ayuda al personal.',
+                    Vencida: 'Nadie respondió a tiempo. Escanea de nuevo el QR de tu mesa.',
+                    Cerrada: 'La atención de esta mesa terminó. Gracias por visitarnos.'
+                };
+                Store.guardarMesa({ ...mesa, estado: 'Cerrada', token: null, mensaje: mensajes[atencion.estado] });
+                Store.setModal('mesa_estado');
+                clearInterval(vigilanciaMesa);
+            }
+        } catch {
+            // Sin conexión: se intenta otra vez en la siguiente vuelta
+        }
+    };
+    vigilanciaMesa = setInterval(revisar, 5000);
+    revisar();
+}
+
+// Abre la cámara dentro de la página para leer el QR
+function iniciarEscaner() {
+    Store.setModal('escanear_qr');
+    const error = (texto) => {
+        const p = document.getElementById('escaner-error');
+        if (p) {
+            p.textContent = texto;
+            p.classList.remove('hidden');
+        }
+    };
+    if (typeof Html5Qrcode === 'undefined') {
+        error('No se pudo cargar el lector. Escanea el QR con la cámara de tu celular.');
+        return;
+    }
+    lectorQr = new Html5Qrcode('lector-qr');
+    lectorQr.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, async (texto) => {
+        await detenerEscaner();
+        const codigo = codigoDesdeTexto(texto);
+        if (codigo) procesarCodigoMesa(codigo);
+        else {
+            Store.setModal(null);
+            showGlobalToast('Ese QR no es de una mesa de Comiglori');
+        }
+    }).catch(() => error('No se pudo usar la cámara. Revisa el permiso o escanea con la cámara de tu celular.'));
+}
+
+// Apaga la cámara si está encendida
+async function detenerEscaner() {
+    if (lectorQr) {
+        try {
+            if (lectorQr.isScanning) await lectorQr.stop();
+            lectorQr.clear();
+        } catch {
+            // La cámara ya estaba apagada
+        }
+        lectorQr = null;
+    }
+}
+
+// Datos del personal: Ventas ve mesas y pedidos, Cocina ve los pedidos en preparación
+let actualizacionPersonal = null;
+
+async function cargarDatosPersonal() {
+    const pantalla = Store.currentScreen;
+    if (!Store.sesion || !['sales', 'kitchen'].includes(pantalla)) {
+        clearInterval(actualizacionPersonal);
+        actualizacionPersonal = null;
+        return;
+    }
+    try {
+        let nuevos;
+        if (pantalla === 'sales') {
+            const [m, p] = await Promise.all([listarMesas(), listarPedidos(['Pendiente', 'Listo'])]);
+            nuevos = { mesas: m.mesas, pedidos: p.pedidos, cargado: true };
+        } else {
+            const p = await listarPedidos(['En preparacion']);
+            nuevos = { mesas: [], pedidos: p.pedidos, cargado: true };
+        }
+        // Solo se repinta si los datos cambiaron
+        if (JSON.stringify(nuevos) !== JSON.stringify(Store.personal)) {
+            Store.personal = nuevos;
+            Store.notify();
+        }
+    } catch (error) {
+        if (error.estado === 401) {
+            Store.cerrarSesion();
+            Store.setScreen('admin_auth');
+            showGlobalToast('La sesión venció, ingresa de nuevo');
+        }
+    }
+}
+
+// Mientras Ventas o Cocina estén abiertas, los datos se actualizan cada 5 segundos
+function vigilarPantallaPersonal() {
+    const enPersonal = ['sales', 'kitchen'].includes(Store.currentScreen);
+    if (enPersonal && !actualizacionPersonal) {
+        Store.personal = { mesas: [], pedidos: [], cargado: false };
+        cargarDatosPersonal();
+        actualizacionPersonal = setInterval(cargarDatosPersonal, 5000);
+    }
+    if (!enPersonal && actualizacionPersonal) {
+        clearInterval(actualizacionPersonal);
+        actualizacionPersonal = null;
+    }
+}
+
+// Arma el pedido del carrito con los datos que pide el servidor
+function armarPedido() {
+    const lineas = Store.cartItems.map(item => ({
+        idProducto: Number(item.productoId),
+        cantidad: item.qty,
+        opciones: item.opciones || {},
+        nota: item.details && item.details !== 'Sin detalles del usuario' ? item.details : null
+    }));
+    if (Store.mesa && Store.mesa.estado === 'Aprobada') {
+        return { lineas, tokenMesa: Store.mesa.token, nombre: (Store.customerName || '').trim() };
+    }
+    return { lineas, tipo: Store.isDelivery ? 'Domicilio' : 'Recoger', direccion: Store.isDelivery ? Store.deliveryAddress : null };
+}
+
 // Notificaciones globales toast
 function showGlobalToast(msg) {
     const existing = document.getElementById('global-toast-notification');
@@ -633,7 +927,10 @@ function showGlobalToast(msg) {
     const toast = document.createElement('div');
     toast.id = 'global-toast-notification';
     toast.className = 'fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-black text-white px-5 py-2.5 rounded-full border border-white/20 shadow-2xl animate-fade-in text-center select-none';
-    toast.innerHTML = `<span class="font-poppins font-bold text-xs">${msg}</span>`;
+    const texto = document.createElement('span');
+    texto.className = 'font-poppins font-bold text-xs';
+    texto.textContent = msg;
+    toast.appendChild(texto);
     document.body.appendChild(toast);
 
     setTimeout(() => {
@@ -648,8 +945,29 @@ Store.subscribe(() => {
 
 function initApp() {
     Store.cargarSesion();
+    Store.cargarMesa();
     renderApp();
     setupEvents();
+
+    // La sesión guardada se confirma con el servidor; si el token no sirve, se cierra
+    if (Store.sesion) {
+        consultarPerfil().catch(error => {
+            if (error.estado === 401) {
+                Store.cerrarSesion();
+                Store.setScreen('home');
+            }
+        });
+    }
+
+    // Si la mesa guardada sigue en curso, se vuelve a vigilar
+    if (Store.mesa && Store.mesa.token) vigilarMesa();
+
+    // QR escaneado con la cámara del celular: la página abre con ?mesa=código
+    const codigoQr = new URLSearchParams(window.location.search).get('mesa');
+    if (codigoQr) {
+        window.history.replaceState(null, '', window.location.pathname);
+        procesarCodigoMesa(codigoQr);
+    }
 }
 
 if (document.readyState === 'loading') {

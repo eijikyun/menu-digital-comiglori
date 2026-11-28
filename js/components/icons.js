@@ -1,6 +1,16 @@
 // Catálogo de íconos vectoriales SVG
 
 export const Icons = {
+    // Código QR para el botón de escanear la mesa
+    qr: (className = 'w-6 h-6') => `
+        <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4M20 17v.01"></path>
+        </svg>
+    `,
+
     // Flecha hacia la izquierda
     arrowLeft: (className = 'w-6 h-6', strokeWidth = 2.5) => `
         <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">

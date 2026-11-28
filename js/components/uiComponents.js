@@ -1,6 +1,6 @@
 import { Icons } from './icons.js';
 import { retroPatternBg } from './retroPatternBg.js';
-import { esc } from '../store.js';
+import { esc, precioCOP } from '../store.js';
 
 // Componentes reutilizables de la interfaz de Comiglori
 export const UI = {
@@ -13,7 +13,7 @@ export const UI = {
                         class="w-[36px] h-[36px] rounded-full bg-black flex items-center justify-center text-white active:scale-90 transition-transform cursor-pointer shadow-sm mr-3">
                         ${Icons.arrowLeft('w-5 h-5', 3)}
                     </button>
-                    <h1 class="font-bagel text-white text-[28px] tracking-wide leading-none pt-0.5 capitalize">${title}</h1>
+                    <h1 class="font-bagel text-white text-[28px] tracking-wide leading-none pt-0.5 capitalize">${esc(title)}</h1>
                 </header>
             `;
         }
@@ -23,7 +23,7 @@ export const UI = {
                     class="w-[36px] h-[36px] lg:w-[64px] lg:h-[64px] lg:mr-6 lg:[&>svg]:w-11 lg:[&>svg]:h-11 rounded-full flex items-center justify-center text-white hover:bg-white/10 transition-colors mr-2 cursor-pointer active:scale-90">
                     ${Icons.arrowLeft('w-6 h-6', 2.5)}
                 </button>
-                <h1 class="font-bagel text-white text-[24px] tracking-wide leading-none lg:text-[44px]">${title}</h1>
+                <h1 class="font-bagel text-white text-[24px] tracking-wide leading-none lg:text-[44px]">${esc(title)}</h1>
             </header>
         `;
     },
@@ -181,45 +181,106 @@ export const UI = {
         `;
     },
 
-    // Tarjeta de pedido para aceptar o rechazar en ventas
-    SalesOrderCard({ order }) {
-        const dato = 'font-poppins text-[15px] lg:text-[17px] text-black leading-normal';
+    // Líneas de un pedido: producto, cantidad, opciones y nota
+    LineasPedido({ lineas }) {
         return `
-            <article data-sales-order-id="${order.id}"
-                class="w-[290px] min-h-[380px] lg:w-[360px] lg:min-h-[440px] bg-[#EFE9E7] rounded-[28px] border-[2.5px] border-black p-4 shadow-[0_8px_20px_rgba(0,0,0,0.35)] flex flex-col select-none flex-shrink-0 snap-start">
-                <div class="flex items-center space-x-3.5">
-                    <div class="w-[110px] h-[75px] lg:w-[140px] lg:h-[96px] rounded-[14px] overflow-hidden bg-white border border-black/10 flex-shrink-0 shadow-inner">
-                        <img src="${order.image}" alt="${esc(order.title)}" class="w-full h-full object-cover" />
+            <ul class="flex flex-col gap-1.5">
+                ${lineas.map(l => `
+                    <li class="font-poppins text-[14px] lg:text-[16px] text-black leading-snug">
+                        <span class="font-bold">${l.cantidad} x ${esc(l.nombre_producto)}</span>
+                        ${l.opciones ? `<span class="block text-[12.5px] text-[#555]">${esc(l.opciones)}</span>` : ''}
+                        ${l.nota ? `<span class="block text-[12.5px] text-[#B23A12]">Nota: ${esc(l.nota)}</span>` : ''}
+                    </li>
+                `).join('')}
+            </ul>
+        `;
+    },
+
+    // Tarjeta de pedido para Ventas: aceptar, rechazar o entregar
+    SalesOrderCard({ order }) {
+        const destino = order.tipo_pedido === 'Mesa'
+            ? `Mesa ${order.mesa}`
+            : order.tipo_pedido === 'Domicilio' ? `Domicilio: ${esc(order.direccion_entrega)}` : 'Para recoger';
+        const hora = new Date(order.fecha).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
+        const acciones = order.estado === 'Pendiente'
+            ? `${UI.Button({ label: 'Aceptar', size: 'md', attrs: `data-pedido-accion="aceptar" data-pedido-id="${order.id_pedido}"`, extraClasses: 'flex-1' })}
+               ${UI.Button({ label: 'Rechazar', variant: 'dark', size: 'md', attrs: `data-pedido-accion="rechazar" data-pedido-id="${order.id_pedido}"`, extraClasses: 'flex-1' })}`
+            : UI.Button({ label: 'Entregado', variant: 'burgundy', size: 'md', attrs: `data-pedido-accion="entregar" data-pedido-id="${order.id_pedido}"`, extraClasses: 'flex-1' });
+        return `
+            <article data-sales-order-id="${order.id_pedido}"
+                class="w-[290px] lg:w-[360px] bg-[#EFE9E7] rounded-[28px] border-[2.5px] border-black p-4 shadow-[0_8px_20px_rgba(0,0,0,0.35)] flex flex-col gap-3 select-none flex-shrink-0 snap-start">
+                <header class="flex items-start justify-between gap-2">
+                    <div>
+                        <h3 class="font-bagel text-black text-[20px] lg:text-[24px] leading-tight">Pedido ${order.id_pedido}</h3>
+                        <p class="font-poppins text-[14px] text-black">${esc(order.nombre_cliente)} · ${hora}</p>
                     </div>
-                    <div class="flex-1 flex flex-col space-y-2">
-                        ${UI.Button({ label: 'Aceptar', size: 'md', attrs: `data-sales-accept="${order.id}"`, extraClasses: 'w-full' })}
-                        ${UI.Button({ label: 'Rechazar', variant: 'dark', size: 'md', attrs: `data-sales-reject="${order.id}"`, extraClasses: 'w-full' })}
-                    </div>
-                </div>
-                <div class="flex flex-col mt-3.5 space-y-0.5">
-                    <h3 class="font-poppins font-bold text-black text-[18px] lg:text-[22px] leading-snug">${esc(order.title)}</h3>
-                    <span class="${dato} pt-0.5">Cliente: ${esc(order.client)}</span>
-                    <span class="${dato}">${order.time}</span>
-                    <span class="${dato}">${order.addon}</span>
-                    <span class="${dato}">${order.delivery}</span>
-                </div>
+                    ${UI.Tag({ text: order.estado === 'Listo' ? 'Listo' : order.tipo_pedido })}
+                </header>
+                <p class="font-poppins font-bold text-[15px] text-[#EE5622]">${destino}</p>
+                ${UI.LineasPedido({ lineas: order.lineas })}
+                <p class="font-poppins font-bold text-[16px] text-black">Total: ${precioCOP(order.total)}</p>
+                <div class="flex gap-2">${acciones}</div>
             </article>
         `;
     },
 
-    // Tarjeta de comanda en cocina
-    KitchenCard({ order, current = false }) {
+    // Tarjeta de comanda en cocina con su botón de listo
+    KitchenCard({ order }) {
+        const destino = order.tipo_pedido === 'Mesa' ? `Mesa ${order.mesa}` : order.tipo_pedido;
         return `
-            <article data-kitchen-order-id="${order.id}"
-                class="w-[240px] h-[220px] lg:w-[300px] lg:h-[275px] bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black overflow-hidden shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col flex-shrink-0 select-none snap-start transition-all ${current ? 'ring-2 ring-black/30' : 'opacity-95'}">
-                <div class="w-full h-[135px] lg:h-[175px] bg-white overflow-hidden flex-shrink-0">
-                    <img src="${order.image}" alt="${esc(order.title)}" class="w-full h-full object-cover" />
-                </div>
-                <div class="px-3.5 pt-2 pb-2.5 flex flex-col justify-center flex-1">
-                    <h3 class="font-bagel text-black text-[18px] lg:text-[22px] truncate leading-tight">${esc(order.title)}</h3>
-                    <span class="font-poppins text-[#777777] text-[14px] lg:text-[17px] leading-tight mt-0.5 font-medium">${order.time}</span>
-                </div>
+            <article data-kitchen-order-id="${order.id_pedido}"
+                class="w-[260px] lg:w-[320px] bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-4 shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col gap-3 flex-shrink-0 select-none snap-start">
+                <header class="flex items-center justify-between">
+                    <h3 class="font-bagel text-black text-[20px] lg:text-[24px] leading-tight">Pedido ${order.id_pedido}</h3>
+                    ${UI.Tag({ text: destino })}
+                </header>
+                ${UI.LineasPedido({ lineas: order.lineas })}
+                ${UI.Button({ label: 'Marcar listo', size: 'md', attrs: `data-pedido-accion="listo" data-pedido-id="${order.id_pedido}"`, extraClasses: 'w-full' })}
             </article>
+        `;
+    },
+
+    // Tarjeta de mesa para Ventas según su estado
+    MesaCard({ mesa }) {
+        const colores = { Libre: 'bg-[#EFE9E7]', Solicitada: 'bg-[#FFD8C7]', Ocupada: 'bg-[#F3DDD5]', Bloqueada: 'bg-[#BDBDBD]' };
+        const boton = (label, accion, variant = 'orange') =>
+            UI.Button({ label, variant, size: 'sm', attrs: `data-mesa-accion="${accion}" data-mesa-numero="${mesa.numero}"`, extraClasses: 'w-full' });
+        let acciones = '';
+        if (mesa.estado === 'Solicitada') acciones = boton('Aprobar', 'aprobar') + boton('Rechazar', 'rechazar', 'dark');
+        if (mesa.estado === 'Ocupada') acciones = boton('Liberar mesa', 'liberar', 'burgundy') + boton('Bloquear', 'bloquear', 'dark');
+        if (mesa.estado === 'Libre') acciones = boton('Bloquear', 'bloquear', 'dark');
+        if (mesa.estado === 'Bloqueada') acciones = boton('Desbloquear', 'desbloquear');
+        return `
+            <article class="w-[150px] lg:w-[190px] ${colores[mesa.estado]} rounded-[22px] border-[2.5px] border-black p-3 flex flex-col gap-2 shadow-md select-none flex-shrink-0">
+                <h3 class="font-bagel text-black text-[22px] leading-none">Mesa ${mesa.numero}</h3>
+                <p class="font-poppins font-semibold text-[13px] text-black">${mesa.estado === 'Solicitada' ? 'Quiere pedir' : mesa.estado}</p>
+                ${mesa.estado === 'Ocupada' ? `<p class="font-poppins text-[12px] text-black">Código: <strong>${esc(mesa.codigo_acceso)}</strong></p>` : ''}
+                ${acciones}
+            </article>
+        `;
+    },
+
+    // Botón flotante para escanear el QR de la mesa
+    BotonEscanear() {
+        return `
+            <button type="button" id="btn-abrir-escaner" aria-label="Escanear el QR de tu mesa"
+                class="fixed bottom-[104px] right-5 z-40 w-[62px] h-[62px] rounded-full bg-black text-white border-[2.5px] border-white shadow-brutal flex flex-col items-center justify-center gap-0.5 active:scale-90 transition-transform cursor-pointer">
+                ${Icons.qr('w-7 h-7')}
+                <span class="font-poppins font-bold text-[9px] leading-none">MESA</span>
+            </button>
+        `;
+    },
+
+    // Aviso de la mesa del cliente en el menú
+    AvisoMesa({ mesa }) {
+        if (!mesa) return '';
+        const texto = mesa.estado === 'Aprobada'
+            ? `Pedido para la mesa ${mesa.numero} · código para tus acompañantes: <strong>${mesa.codigoAcceso}</strong>`
+            : `Mesa ${mesa.numero}: esperando que Ventas abra tu mesa`;
+        return `
+            <p role="status" class="w-full max-w-2xl mx-auto px-4 mb-2">
+                <span class="block bg-black text-white font-poppins text-[13px] rounded-full px-4 py-2 text-center">${texto}</span>
+            </p>
         `;
     },
 

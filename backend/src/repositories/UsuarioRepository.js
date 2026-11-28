@@ -11,12 +11,40 @@ export class UsuarioRepository {
      */
     async buscarPorEmail(email) {
         const [filas] = await this.db.execute(
-            `SELECT u.id_usuario, u.nombres, u.password_hash, u.activo, r.nombre_rol
+            `SELECT u.id_usuario, u.nombres, u.apellidos, u.telefono,
+                    u.password_hash, u.activo, r.nombre_rol
              FROM usuarios u
              JOIN roles r ON r.id_rol = u.id_rol
              WHERE u.email = ?`,
             [email]
         );
         return filas[0] ?? null;
+    }
+
+    /**
+     * Busca un usuario por su identificador.
+     * @param {number} id Identificador del usuario
+     * @returns {Promise<object|null>} Nombre, apellidos y teléfono, o null
+     */
+    async buscarPorId(id) {
+        const [filas] = await this.db.execute(
+            'SELECT id_usuario, nombres, apellidos, telefono FROM usuarios WHERE id_usuario = ?',
+            [id]
+        );
+        return filas[0] ?? null;
+    }
+
+    /**
+     * Registra un cliente nuevo con el rol Cliente.
+     * @param {object} cliente Nombres, apellidos, email, teléfono y hash de la contraseña
+     * @returns {Promise<number>} Identificador del usuario creado
+     */
+    async crearCliente({ nombres, apellidos, email, telefono, passwordHash }) {
+        const [resultado] = await this.db.execute(
+            `INSERT INTO usuarios (nombres, apellidos, email, password_hash, telefono, id_rol)
+             SELECT ?, ?, ?, ?, ?, id_rol FROM roles WHERE nombre_rol = 'Cliente'`,
+            [nombres, apellidos, email, passwordHash, telefono]
+        );
+        return resultado.insertId;
     }
 }
