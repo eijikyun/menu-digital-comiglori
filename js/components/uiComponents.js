@@ -1,492 +1,305 @@
 import { Icons } from './icons.js';
+import { retroPatternBg } from './retroPatternBg.js';
+import { esc } from '../store.js';
 
-// Biblioteca de componentes de diseño UI de Comiglori
-
+// Componentes reutilizables de la interfaz de Comiglori
 export const UI = {
-  // Botones con forma de píldora
-  Button({ label = 'Botón', variant = 'solid-orange', id = '', onClick = '', extraClasses = '', disabled = false } = {}) {
-    const variantStyles = {
-      'solid-orange': 'bg-[#EE5622] text-white hover:brightness-105 active:bg-[#d84817]',
-      'gradient-orange': 'bg-gradient-to-r from-[#FF2B00] via-[#FF6600] to-[#FF8C00] text-white hover:brightness-105 active:brightness-95',
-      'burgundy': 'bg-[#581E19] text-white hover:brightness-110 active:bg-[#431713]',
-      'grey': 'bg-[#7E7E7E] text-white hover:brightness-110 active:bg-[#6a6a6a]'
-    };
-
-    const style = variantStyles[variant] || variantStyles['solid-orange'];
-    const idAttr = id ? `id="${id}"` : '';
-    const clickAttr = onClick ? `onclick="${onClick}"` : '';
-    const disabledAttr = disabled ? 'disabled opacity-50 cursor-not-allowed' : 'cursor-pointer active:scale-95';
-
+  // Encabezado con botón de regreso: naranja para el cliente, negro para el personal
+  Header({ title, backAction, backLabel = 'Volver', variant = 'admin' }) {
+    if (variant === 'client') {
+      return `
+        <header class="w-full bg-[#EE5622] px-4 pt-4 pb-4 flex items-center shadow-md z-20">
+          <button type="button" data-action="${backAction}" aria-label="${backLabel}" title="Volver"
+            class="w-[36px] h-[36px] rounded-full bg-black flex items-center justify-center text-white active:scale-90 transition-transform cursor-pointer shadow-sm mr-3">
+            ${Icons.arrowLeft('w-5 h-5', 3)}
+          </button>
+          <h1 class="font-bagel text-white text-[28px] tracking-wide leading-none pt-0.5 capitalize">${title}</h1>
+        </header>
+      `;
+    }
     return `
-      <button 
-        ${idAttr} 
-        ${clickAttr} 
-        ${disabledAttr}
-        class="inline-flex items-center justify-center px-7 py-2.5 rounded-full border-[2.5px] border-black font-poppins font-bold text-[15px] shadow-brutal-sm transition-all duration-150 select-none ${style} ${extraClasses}">
+      <header class="w-full bg-black px-4 py-4 flex items-center z-20 lg:w-auto lg:mx-3 lg:mt-3 lg:rounded-full lg:px-6 lg:py-3 lg:shadow-xl">
+        <button type="button" data-action="${backAction}" aria-label="${backLabel}" title="Volver"
+          class="w-[36px] h-[36px] lg:w-[64px] lg:h-[64px] lg:mr-6 lg:[&>svg]:w-11 lg:[&>svg]:h-11 rounded-full flex items-center justify-center text-white hover:bg-white/10 transition-colors mr-2 cursor-pointer active:scale-90">
+          ${Icons.arrowLeft('w-6 h-6', 2.5)}
+        </button>
+        <h1 class="font-bagel text-white text-[24px] tracking-wide leading-none lg:text-[44px]">${title}</h1>
+      </header>
+    `;
+  },
+
+  // Marco de las pantallas del personal: encabezado negro y fondo de patrón
+  AdminLayout({ title, backAction, backLabel, content, outerClass = 'flex-1 overflow-y-auto', contentClass = 'items-stretch justify-start pt-8 pb-16' }) {
+    return `
+      <div class="w-full min-h-screen flex flex-col bg-black fondo-retro-lg select-none">
+        ${title ? UI.Header({ title, backAction, backLabel }) : ''}
+        ${retroPatternBg(content, outerClass, contentClass)}
+      </div>
+    `;
+  },
+
+  // Título de sección en cápsula negra
+  SectionTitle({ text, subtitle = '' }) {
+    return `
+      <div class="w-fit bg-black rounded-full border-[2px] border-black px-6 py-2 lg:px-8 lg:py-3 shadow-lg">
+        <h2 class="font-bagel text-white text-[20px] lg:text-[28px] tracking-wide leading-none">${text}</h2>
+        ${subtitle ? `<p class="font-poppins text-[#EE5622] text-[13px] lg:text-[15px] font-medium leading-tight mt-1">${subtitle}</p>` : ''}
+      </div>
+    `;
+  },
+
+  // Botón principal en forma de píldora
+  Button({ label, variant = 'orange', size = 'lg', attrs = '', disabled = false, extraClasses = '' }) {
+    const colores = {
+      orange: 'bg-[#EE5622] hover:bg-[#d94716]',
+      burgundy: 'bg-[#581E19] hover:bg-[#451612]',
+      dark: 'bg-[#3B1513] hover:bg-[#2d100e]'
+    };
+    const tamanos = {
+      lg: 'h-[54px] lg:h-[78px] rounded-full border-[2.5px] font-bagel text-[20px] lg:text-[30px] tracking-wide shadow-xl',
+      md: 'h-[36px] lg:h-[42px] rounded-[12px] border-[2px] font-bagel text-[14px] tracking-wide shadow-[0_3px_6px_rgba(0,0,0,0.35)]',
+      sm: 'h-[38px] lg:h-[52px] rounded-full border-[2px] font-poppins font-bold text-[11.5px] lg:text-[16px] tracking-tight shadow-md'
+    };
+    return `
+      <button type="button" ${attrs} ${disabled ? 'disabled' : ''}
+        class="${colores[variant]} ${tamanos[size]} text-white border-black flex items-center justify-center leading-none transition-transform active:scale-95 cursor-pointer ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${extraClasses}">
         ${label}
       </button>
     `;
   },
 
-  // Casilla de verificación personalizada
-  Checkbox({ checked = false, id = '', onChange = '', label = '', extraAttributes = '', extraClasses = '' } = {}) {
-    const idAttr = id ? `id="${id}"` : '';
-    const clickAttr = onChange ? `onclick="${onChange}"` : '';
+  // Campo de búsqueda del menú
+  SearchBar({ id, value = '', placeholder = 'Buscar' }) {
     return `
-      <div 
-        ${idAttr} 
-        ${clickAttr}
-        ${extraAttributes}
-        data-checked="${checked}"
-        class="custom-checkbox-wrapper inline-flex items-center gap-2.5 cursor-pointer select-none group ${extraClasses}">
-        <div class="check-icon-container transition-transform duration-150 group-active:scale-90 flex-shrink-0">
-          ${checked ? Icons.checkboxChecked("w-[26px] h-[26px]") : Icons.checkboxUnchecked("w-[26px] h-[26px]")}
-        </div>
-        ${label ? `<span class="font-poppins text-[15px] font-medium text-black leading-snug">${label}</span>` : ''}
-      </div>
+      <label for="${id}" class="flex-1 h-[54px] bg-[#EFECE8] rounded-full border border-[#E2DDD7] px-4 flex items-center shadow-sm">
+        <span class="mr-3 flex-shrink-0">${Icons.searchOrange('w-7 h-7')}</span>
+        <input id="${id}" type="text" placeholder="${placeholder}" value="${esc(value)}" aria-label="Buscar productos"
+          class="w-full bg-transparent font-bagel text-[20px] text-black placeholder-[#D6CCC2] focus:outline-none tracking-wide pt-0.5" />
+      </label>
     `;
   },
 
-  // Botones circulares de regreso
-  CircleBackButton({ variant = 'grey-filled', id = '', onClick = '', extraClasses = '' } = {}) {
-    const idAttr = id ? `id="${id}"` : '';
-    const clickAttr = onClick ? `onclick="${onClick}"` : '';
-    const icon = variant === 'grey-filled'
-      ? Icons.arrowBackGreyCircle("w-9 h-9")
-      : Icons.arrowBackOutlineCircle("w-9 h-9");
-
+  // Botón de categoría con su imagen
+  CategoryItem({ name, image = '', active = false, dimInactive = false }) {
+    const borde = active
+      ? 'shadow-brutal-sm scale-105'
+      : `${dimInactive ? 'opacity-85 group-hover:opacity-100' : ''} group-hover:shadow-brutal-sm group-hover:scale-105`;
+    const icono = image
+      ? `<img src="${image}" alt="" class="w-full h-full object-cover rounded-[17px]">`
+      : Icons.getCategoryIcon(name, 'w-[32px] h-[32px]');
     return `
-      <button 
-        ${idAttr} 
-        ${clickAttr} 
-        class="inline-flex items-center justify-center rounded-full active:scale-90 transition-transform duration-150 cursor-pointer ${extraClasses}">
-        ${icon}
+      <button type="button" data-select-category="${esc(name)}"
+        class="flex flex-col items-center justify-center cursor-pointer select-none group flex-shrink-0 w-[74px]">
+        <span class="w-[58px] h-[58px] bg-[#EE5622] rounded-[20px] border-[2.5px] border-black ${borde} flex items-center justify-center overflow-hidden transition-all duration-150 active:scale-95">
+          ${icono}
+        </span>
+        <span class="font-poppins text-[15px] ${active ? 'font-bold' : 'font-medium'} text-black mt-2 text-center capitalize truncate max-w-[78px] tracking-tight">
+          ${esc(name)}
+        </span>
       </button>
     `;
   },
 
-  // Barra de búsqueda
-  SearchBar({ placeholder = 'Buscar', value = '', id = 'search_bar_input', onInput = '', onSearch = '' } = {}) {
+  // Tarjeta de producto del menú
+  ProductCard({ product }) {
     return `
-      <div class="w-full h-[54px] bg-[#EFECE8] border border-[#E2DDD7] rounded-full px-4 flex items-center shadow-sm relative">
-        <div class="cursor-pointer active:scale-90 transition-transform mr-2.5 flex-shrink-0" ${onSearch ? `onclick="${onSearch}"` : ''}>
-          ${Icons.searchOrange("w-7 h-7")}
-        </div>
-        <input 
-          id="${id}"
-          type="text" 
-          value="${value}"
-          placeholder="${placeholder}"
-          ${onInput ? `oninput="${onInput}"` : ''}
-          class="w-full bg-transparent font-bagel text-[20px] text-black placeholder-[#D6CCC2] outline-none leading-none pt-0.5"
-        />
-      </div>
-    `;
-  },
-
-  // Input de Contraseña / PIN con máscara de puntos
-  PinInput({ dotsCount = 5, id = 'pin_input_mock' } = {}) {
-    return `
-      <div class="w-full h-[54px] bg-[#EFECE8] border border-[#E2DDD7] rounded-full px-4 flex items-center shadow-sm">
-        <div class="cursor-pointer mr-3 flex-shrink-0">
-          ${Icons.arrowBackGreyCircle("w-7 h-7")}
-        </div>
-        <div class="flex items-center gap-1.5 text-[#A09890] text-2xl tracking-widest font-black select-none">
-          ${'•'.repeat(dotsCount)}
-        </div>
-      </div>
-    `;
-  },
-
-  // Ítem de Categoría
-  CategoryItem({ name = 'Categoría', active = false, icon = null, id = '', onClick = '' } = {}) {
-    const idAttr = id ? `id="${id}"` : '';
-    const clickAttr = onClick ? `onclick="${onClick}"` : '';
-    const borderClass = active
-      ? 'border-[2.5px] border-black shadow-brutal-sm scale-105'
-      : 'border-[2.5px] border-black group-hover:shadow-brutal-sm group-hover:scale-105';
-    const defaultIcon = Icons.getCategoryIcon(name, "w-[32px] h-[32px]");
-
-    return `
-      <div 
-        ${idAttr} 
-        ${clickAttr} 
-        class="inline-flex flex-col items-center justify-center cursor-pointer select-none group w-[74px] flex-shrink-0">
-        <div class="w-[58px] h-[58px] bg-[#EE5622] rounded-[20px] ${borderClass} flex items-center justify-center transition-all duration-150 active:scale-95 shadow-sm">
-          ${icon || defaultIcon}
-        </div>
-        <span class="font-poppins text-[15px] ${active ? 'font-bold' : 'font-medium'} text-black mt-2 text-center truncate max-w-[78px] capitalize tracking-tight">
-          ${name}
+      <button type="button" data-product-id="${product.id}"
+        class="product-card w-full text-left bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-2.5 flex flex-col justify-between shadow-brutal-sm cursor-pointer select-none card-press hover:bg-[#FFE7DF] transition-all">
+        <span class="block w-full h-[105px] sm:h-[120px] bg-white rounded-[16px] overflow-hidden flex-shrink-0 border border-black/10">
+          <img src="${product.image}" alt="${esc(product.title)}" class="w-full h-full object-cover" loading="lazy" />
         </span>
-      </div>
+        <span class="block px-1 pt-2.5 pb-1">
+          <span class="block font-poppins font-bold text-black text-[14.5px] leading-tight truncate">${esc(product.title)}</span>
+          <span class="block font-poppins text-[#EE5622] text-[13.5px] font-bold mt-1 leading-none">${product.priceStr}</span>
+        </span>
+      </button>
     `;
   },
 
-  // Tarjeta de Producto
-  ProductCard({
-    id = '',
-    name = 'Arepa con pollo',
-    price = '0000-COP',
-    image = './assets/img_arepa_pollo.jpg',
-    variant = 'cream',
-    onClick = ''
-  } = {}) {
-    const idAttr = id ? `id="${id}"` : '';
-    const clickAttr = onClick ? `onclick="${onClick}"` : '';
-    const bgClass = variant === 'peach' ? 'bg-[#F3DDD5]' : 'bg-[#EFE9E7]';
-
+  // Etiqueta de adicional
+  Tag({ text }) {
     return `
-      <div 
-        ${idAttr} 
-        ${clickAttr}
-        class="w-[191px] h-[162px] ${bgClass} rounded-[24px] border-[2.5px] border-black p-2 flex flex-col justify-between shadow-brutal cursor-pointer hover:scale-[1.02] active:scale-95 transition-all duration-150 select-none flex-shrink-0">
-        <div class="w-full h-[84px] rounded-[16px] overflow-hidden border border-black/10 flex-shrink-0">
-          <img src="${image}" alt="${name}" class="w-full h-full object-cover" />
-        </div>
-        <div class="px-1 pt-1 pb-0.5">
-          <h4 class="font-poppins font-bold text-[14px] text-black leading-snug truncate">
-            ${name}
-          </h4>
-          <span class="font-poppins text-[12px] text-[#7E7E7E] block mt-0.5">
-            ${price}
-          </span>
-        </div>
-      </div>
+      <span class="inline-flex items-center justify-center h-[22px] bg-[#D8491D] text-white text-[11.5px] font-poppins font-bold px-3 rounded-full flex-shrink-0">${esc(text)}</span>
     `;
   },
 
-  // Etiqueta / Tag
-  Tag({ text = 'etiqueta', id = '' } = {}) {
-    const idAttr = id ? `id="${id}"` : '';
+  // Selector de cantidad de un ítem del carrito
+  QuantitySelector({ itemId, qty }) {
+    const circulo = 'w-[26px] h-[26px] bg-[#E85D36] text-white rounded-full flex items-center justify-center font-bold text-[15px] hover:brightness-105 active:scale-90 transition-all cursor-pointer';
     return `
-      <span 
-        ${idAttr} 
-        class="inline-flex items-center justify-center h-[20px] bg-[#EE5622] text-white text-[11px] font-poppins font-semibold px-2.5 rounded-full select-none">
-        ${text}
-      </span>
-    `;
-  },
-
-  // Selector de Cantidad
-  QuantitySelector({ quantity = 1, id = 'qty_selector', onReturnAll = '', onMinus = '', onPlus = '' } = {}) {
-    return `
-      <div id="${id}" class="inline-flex items-center gap-1.5 h-[42px] bg-[#EFECE8] border border-black/20 rounded-full px-2 py-1 select-none">
-        <button 
-          ${onReturnAll ? `onclick="${onReturnAll}"` : ''} 
-          class="h-[32px] bg-[#581E19] text-white text-[11.5px] font-poppins font-semibold px-3 rounded-full hover:brightness-110 active:scale-95 transition-all">
+      <div class="inline-flex items-center gap-1.5 h-[40px] bg-[#EFECE8] border border-black/25 rounded-full px-2 py-1 select-none">
+        <button type="button" data-cart-remove="${itemId}"
+          class="h-[30px] bg-[#581E19] text-white text-[12px] font-poppins font-medium px-3.5 rounded-full hover:brightness-110 active:scale-95 transition-all cursor-pointer">
           Devolver todo
         </button>
-
-        <button 
-          ${onMinus ? `onclick="${onMinus}"` : ''} 
-          class="w-[28px] h-[28px] bg-[#FF7E55] text-white rounded-full flex items-center justify-center font-bold text-[16px] hover:brightness-105 active:scale-90 transition-all">
-          -
-        </button>
-
-        <div class="h-[30px] bg-[#FF7E55] text-white text-[11.5px] font-poppins font-semibold px-3 rounded-full flex items-center justify-center">
-          <span class="qty-display">Cantidad: ${quantity}</span>
-        </div>
-
-        <button 
-          ${onPlus ? `onclick="${onPlus}"` : ''} 
-          class="w-[28px] h-[28px] bg-[#FF7E55] text-white rounded-full flex items-center justify-center font-bold text-[16px] hover:brightness-105 active:scale-90 transition-all">
-          +
-        </button>
+        <button type="button" data-cart-qty-dec="${itemId}" class="${circulo}" aria-label="Disminuir cantidad">-</button>
+        <span class="h-[28px] bg-[#E85D36] text-white text-[12px] font-poppins font-medium px-3 rounded-full flex items-center justify-center">Cantidad: ${qty}</span>
+        <button type="button" data-cart-qty-inc="${itemId}" class="${circulo}" aria-label="Aumentar cantidad">+</button>
       </div>
     `;
   },
 
-  // Tarjeta de Ítem de Carrito
-  CartItemCard({
-    id = 'cart_item_card',
-    name = 'Arepa con pollo',
-    price = '0000-COP',
-    image = './assets/img_arepa_pollo.jpg',
-    tag = 'etiqueta',
-    details = 'Sin detalles del usuario',
-    quantity = 1,
-    onReturnAll = '',
-    onMinus = '',
-    onPlus = ''
-  } = {}) {
+  // Tarjeta de un producto dentro del carrito
+  CartItemCard({ item }) {
     return `
-      <div id="${id}" class="w-full max-w-[420px] bg-[#EFE9E7] border-[1.5px] border-black rounded-[22px] p-4 shadow-brutal flex flex-col gap-3">
+      <article data-cart-item-id="${item.id}"
+        class="w-full bg-[#FCFBF9] rounded-[24px] border-[2px] border-black p-3.5 shadow-brutal-sm flex flex-col gap-2.5 select-none">
         <div class="flex items-center gap-3.5">
-          <div class="w-[68px] h-[68px] rounded-[16px] overflow-hidden border-[1.5px] border-black flex-shrink-0">
-            <img src="${image}" alt="${name}" class="w-full h-full object-cover" />
+          <div class="w-[74px] h-[74px] rounded-[20px] overflow-hidden bg-white border border-black/10 flex-shrink-0 shadow-inner">
+            <img src="${item.image}" alt="${esc(item.title)}" class="w-full h-full object-cover" />
           </div>
-          <div class="flex flex-col">
-            <h3 class="font-poppins font-bold text-[18px] text-black leading-tight">
-              ${name}
-            </h3>
-            <span class="font-poppins text-[14px] text-[#7E7E7E] mt-1 font-medium">
-              ${price}
-            </span>
+          <div class="flex flex-col flex-1">
+            <h3 class="font-poppins font-bold text-black text-[16px] leading-tight truncate">${esc(item.title)}</h3>
+            <span class="font-poppins text-[#EE5622] text-[13px] font-bold mt-1 leading-none">${item.priceStr}</span>
           </div>
         </div>
-
-        <div class="flex items-center gap-2">
-          ${UI.Tag({ text: tag })}
-          <span class="font-poppins text-[13px] text-[#888888] truncate">
-            ${details}
-          </span>
+        <div class="flex items-center gap-2 px-0.5">
+          ${item.tag ? UI.Tag({ text: item.tag }) : ''}
+          <span class="font-poppins text-[13px] text-[#8E8E8E] leading-none truncate">${esc(item.details || 'Sin detalles del usuario')}</span>
         </div>
-
-        <div class="flex justify-center pt-1">
-          ${UI.QuantitySelector({ quantity, onReturnAll, onMinus, onPlus })}
+        <div class="flex justify-end pt-0.5">
+          ${UI.QuantitySelector({ itemId: item.id, qty: item.qty })}
         </div>
+      </article>
+    `;
+  },
+
+  // Tarjeta de perfil con avatar
+  ProfileCard({ title, image, attrs = '', compact = false }) {
+    const etiqueta = attrs ? 'button' : 'div';
+    const medidas = compact
+      ? 'w-[150px] lg:w-[250px] h-[170px] lg:h-[270px] rounded-[32px] lg:rounded-[48px]'
+      : 'w-[201px] h-[182px] lg:w-[330px] lg:h-[300px] rounded-[41px] lg:rounded-[56px] cursor-pointer card-press hover:bg-[#FFE7DF] hover:scale-105';
+    return `
+      <${etiqueta} ${attrs ? `type="button" ${attrs}` : ''}
+        class="${medidas} bg-[#F3DDD5] border-[2.5px] lg:border-[5px] border-black flex flex-col items-center justify-center shadow-xl transition-all select-none">
+        <span class="w-[72px] h-[72px] lg:w-[120px] lg:h-[120px] flex items-center justify-center flex-shrink-0">
+          <img src="${image}" alt="" class="w-full h-full object-contain pointer-events-none" />
+        </span>
+        <span class="font-bagel text-black text-[22px] lg:text-[34px] mt-3 lg:mt-5 leading-tight text-center">${title}</span>
+      </${etiqueta}>
+    `;
+  },
+
+  // Tarjeta de pedido para aceptar o rechazar en ventas
+  SalesOrderCard({ order }) {
+    const dato = 'font-poppins text-[15px] lg:text-[17px] text-black leading-normal';
+    return `
+      <article data-sales-order-id="${order.id}"
+        class="w-[290px] min-h-[380px] lg:w-[360px] lg:min-h-[440px] bg-[#EFE9E7] rounded-[28px] border-[2.5px] border-black p-4 shadow-[0_8px_20px_rgba(0,0,0,0.35)] flex flex-col select-none flex-shrink-0 snap-start">
+        <div class="flex items-center space-x-3.5">
+          <div class="w-[110px] h-[75px] lg:w-[140px] lg:h-[96px] rounded-[14px] overflow-hidden bg-white border border-black/10 flex-shrink-0 shadow-inner">
+            <img src="${order.image}" alt="${esc(order.title)}" class="w-full h-full object-cover" />
+          </div>
+          <div class="flex-1 flex flex-col space-y-2">
+            ${UI.Button({ label: 'Aceptar', size: 'md', attrs: `data-sales-accept="${order.id}"`, extraClasses: 'w-full' })}
+            ${UI.Button({ label: 'Rechazar', variant: 'dark', size: 'md', attrs: `data-sales-reject="${order.id}"`, extraClasses: 'w-full' })}
+          </div>
+        </div>
+        <div class="flex flex-col mt-3.5 space-y-0.5">
+          <h3 class="font-poppins font-bold text-black text-[18px] lg:text-[22px] leading-snug">${esc(order.title)}</h3>
+          <span class="${dato} pt-0.5">Cliente: ${esc(order.client)}</span>
+          <span class="${dato}">${order.time}</span>
+          <span class="${dato}">${order.addon}</span>
+          <span class="${dato}">${order.delivery}</span>
+        </div>
+      </article>
+    `;
+  },
+
+  // Tarjeta de comanda en cocina
+  KitchenCard({ order, current = false }) {
+    return `
+      <article data-kitchen-order-id="${order.id}"
+        class="w-[240px] h-[220px] lg:w-[300px] lg:h-[275px] bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black overflow-hidden shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col flex-shrink-0 select-none snap-start transition-all ${current ? 'ring-2 ring-black/30' : 'opacity-95'}">
+        <div class="w-full h-[135px] lg:h-[175px] bg-white overflow-hidden flex-shrink-0">
+          <img src="${order.image}" alt="${esc(order.title)}" class="w-full h-full object-cover" />
+        </div>
+        <div class="px-3.5 pt-2 pb-2.5 flex flex-col justify-center flex-1">
+          <h3 class="font-bagel text-black text-[18px] lg:text-[22px] truncate leading-tight">${esc(order.title)}</h3>
+          <span class="font-poppins text-[#777777] text-[14px] lg:text-[17px] leading-tight mt-0.5 font-medium">${order.time}</span>
+        </div>
+      </article>
+    `;
+  },
+
+  // Tarjeta de producto en el inventario, con control de existencias
+  InventoryCard({ product, deleteMode = false, stockCritico }) {
+    const critico = (product.stock ?? 0) <= stockCritico;
+    const mas = 'w-[22px] h-[22px] rounded-full bg-[#EE5622] border border-white text-white text-[13px] font-bold leading-none flex items-center justify-center active:scale-90';
+    return `
+      <article data-inventory-prod-id="${product.id}"
+        class="w-full max-w-[200px] lg:max-w-[240px] bg-[#EFE9E7] rounded-[18px] border-[2.5px] border-black overflow-hidden shadow-md relative flex flex-col select-none">
+        <div class="w-full h-[100px] lg:h-[130px] bg-white border-b border-black/10 overflow-hidden flex-shrink-0">
+          <img src="${product.image}" alt="${esc(product.title)}" class="w-full h-full object-cover" />
+        </div>
+        <div class="p-2.5 flex flex-col justify-between flex-1 relative">
+          <h3 class="text-[14px] lg:text-[16px] font-bold font-poppins text-black truncate leading-snug">${esc(product.title)}</h3>
+          <p class="text-[12.5px] lg:text-[14px] font-bold font-poppins text-[#EE5622] mt-0.5 leading-none">${product.priceStr}</p>
+          <div class="mt-2 self-start inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-white px-1 py-0.5 ${critico ? 'bg-[#DC2626]' : 'bg-black'}" title="${critico ? 'Stock crítico' : 'Existencias'}">
+            <button type="button" data-stock-id="${product.id}" data-stock-delta="-1" class="${mas}" aria-label="Restar una unidad">−</button>
+            <span class="font-poppins font-semibold text-white text-[11.5px] whitespace-nowrap">Stock: ${product.stock ?? 0}</span>
+            <button type="button" data-stock-id="${product.id}" data-stock-delta="1" class="${mas}" aria-label="Sumar una unidad">+</button>
+          </div>
+          ${deleteMode ? `
+            <button type="button" data-delete-product-id="${product.id}" title="Eliminar producto"
+              class="absolute bottom-2 right-2 w-[30px] h-[26px] bg-[#581E19] hover:bg-[#431612] text-white rounded-[8px] border-[1.5px] border-black flex items-center justify-center cursor-pointer transition-transform active:scale-90 shadow-sm z-10">
+              <span class="text-[18px] font-bold font-poppins leading-none mb-0.5">-</span>
+            </button>
+          ` : ''}
+        </div>
+      </article>
+    `;
+  },
+
+  // Tarjeta de cifra para los reportes
+  StatCard({ label, value, detail, valueFont = 'bagel' }) {
+    const fuente = valueFont === 'bagel'
+      ? 'font-bagel text-[18px] sm:text-[20px] lg:text-[32px]'
+      : 'font-poppins font-bold text-[13px] sm:text-[14px] lg:text-[17px]';
+    return `
+      <div class="min-h-[135px] lg:min-h-[190px] bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-4 lg:p-6 shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col justify-start select-none">
+        <span class="font-bagel text-black text-[14px] lg:text-[18px] leading-tight">${label}</span>
+        <span class="${fuente} text-black mt-1 leading-tight">${value}</span>
+        <span class="font-poppins text-black text-[12px] sm:text-[13px] lg:text-[16px] mt-1 font-normal leading-tight">${detail}</span>
       </div>
     `;
   },
 
-  // Navegación Flotante
-  FloatingNav({ activeTab = 'home', variant = 'capsule', id = 'nav_bar', onSelectHome = '', onSelectCart = '' } = {}) {
-    if (variant === 'solid-orange') {
-      return `
-        <div id="${id}" class="w-[280px] h-[68px] bg-[#EE5622] border-[2.5px] border-black rounded-full p-2 flex items-center justify-around shadow-brutal select-none">
-          <div class="flex flex-col items-center justify-center cursor-pointer text-white active:scale-95 transition-transform" ${onSelectHome ? `onclick="${onSelectHome}"` : ''}>
-            ${Icons.homeHouse("w-7 h-6", "#FFFFFF")}
-            <span class="font-poppins font-bold text-[11px] mt-0.5">HOME</span>
-          </div>
-          <div class="flex flex-col items-center justify-center cursor-pointer text-white active:scale-95 transition-transform" ${onSelectCart ? `onclick="${onSelectCart}"` : ''}>
-            ${Icons.cartShopping("w-7 h-6", "#FFFFFF")}
-            <span class="font-poppins font-bold text-[11px] mt-0.5">CARRITO</span>
-          </div>
-        </div>
-      `;
-    }
-
-    if (variant === 'vertical-orange') {
-      return `
-        <div id="${id}" class="w-[84px] h-[68px] bg-[#EE5622] border-[2.5px] border-black rounded-[24px] flex flex-col items-center justify-center shadow-brutal cursor-pointer text-white active:scale-95 transition-transform select-none">
-          ${Icons.homeHouse("w-7 h-6", "#FFFFFF")}
-          <span class="font-poppins font-bold text-[11px] mt-0.5">HOME</span>
-        </div>
-      `;
-    }
-
-    if (variant === 'vertical-grey') {
-      return `
-        <div id="${id}" class="w-[84px] h-[68px] bg-[#EFE9E7] border-[2.5px] border-black rounded-[24px] flex flex-col items-center justify-center shadow-brutal cursor-pointer text-[#4A4A4A] active:scale-95 transition-transform select-none">
-          ${Icons.homeHouse("w-7 h-6", "#4A4A4A")}
-          <span class="font-poppins font-bold text-[11px] mt-0.5">HOME</span>
-        </div>
-      `;
-    }
-
-    // Variante 'capsule' por defecto
-    const isHome = activeTab === 'home';
+  // Menú desplegable para elegir una opción
+  Dropdown({ id, options, selected, open = false, optionAttr }) {
     return `
-      <div id="${id}" class="w-[280px] h-[68px] bg-[#EFE9E7] border-[2.5px] border-black rounded-full p-1.5 flex items-center justify-between shadow-brutal select-none">
-        <div 
-          ${onSelectHome ? `onclick="${onSelectHome}"` : ''} 
-          class="flex-1 h-full rounded-full flex flex-col items-center justify-center cursor-pointer transition-all duration-150 ${isHome ? 'bg-[#EE5622] text-white shadow-sm' : 'text-[#3A3A3A] hover:text-black'}">
-          ${Icons.homeHouse("w-6 h-5", isHome ? "#FFFFFF" : "#3A3A3A")}
-          <span class="font-poppins font-bold text-[11px] mt-0.5 leading-none">HOME</span>
-        </div>
-
-        <div 
-          ${onSelectCart ? `onclick="${onSelectCart}"` : ''} 
-          class="flex-1 h-full rounded-full flex flex-col items-center justify-center cursor-pointer transition-all duration-150 ${!isHome ? 'bg-[#EE5622] text-white shadow-sm' : 'text-[#3A3A3A] hover:text-black'}">
-          ${Icons.cartShopping("w-6 h-5", !isHome ? "#FFFFFF" : "#3A3A3A")}
-          <span class="font-poppins font-bold text-[11px] mt-0.5 leading-none">CARRITO</span>
-        </div>
-      </div>
-    `;
-  },
-
-  // Barra de Checkout / Pedido por WhatsApp
-  CheckoutBar({ total = '11,200 COP', id = 'checkout_bar', onWhatsappClick = '' } = {}) {
-    return `
-      <div id="${id}" class="w-full max-w-[340px] bg-[#1A1A1A] text-white rounded-[24px] p-4 flex items-center justify-between shadow-brutal select-none">
-        <div class="flex flex-col">
-          <span class="font-poppins text-[13px] text-white/80">total:</span>
-          <span class="font-poppins font-bold text-[20px] text-white leading-tight">${total}</span>
-        </div>
-
-        <button 
-          ${onWhatsappClick ? `onclick="${onWhatsappClick}"` : ''} 
-          class="w-[157px] h-[54px] bg-[#82B38F] hover:bg-[#72A67F] active:scale-95 text-white rounded-[12px] flex flex-col items-center justify-center transition-all duration-150 shadow-sm cursor-pointer">
-          <span class="font-poppins text-[12px] leading-tight">Pedir por</span>
-          <div class="flex items-center gap-1.5 font-poppins font-bold text-[15px] leading-tight">
-            <span>Whatsapp</span>
-            ${Icons.whatsapp("w-4 h-4 text-white")}
-          </div>
+      <div class="relative">
+        <button type="button" id="${id}" aria-expanded="${open}"
+          class="w-[220px] h-[44px] bg-white rounded-full border-[2px] border-black px-2 flex items-center justify-between shadow-md cursor-pointer select-none transition-transform active:scale-95">
+          <span class="flex-1 h-[32px] bg-[#581E19] hover:bg-[#451612] rounded-full flex items-center justify-center px-4 transition-colors font-poppins font-bold text-white text-[13px] leading-none">${selected}</span>
+          <span class="text-black ml-2 mr-1 transition-transform ${open ? 'rotate-180' : ''}">${Icons.chevronDown('w-5 h-5')}</span>
         </button>
-      </div>
-    `;
-  },
-
-  // Barra de Agregar al Carrito
-  AddToCartBar({ total = '11,200 COP', id = 'add_to_cart_bar', onAddToCartClick = '' } = {}) {
-    return `
-      <div id="${id}" class="w-full max-w-[340px] h-[74px] bg-[#1A1A1A] text-white rounded-[24px] px-5 py-2 flex items-center justify-between shadow-brutal select-none">
-        <div class="flex flex-col">
-          <span class="font-poppins text-[13px] text-white/80">total:</span>
-          <span class="font-poppins font-bold text-[18px] text-white leading-tight">${total}</span>
-        </div>
-
-        <button 
-          ${onAddToCartClick ? `onclick="${onAddToCartClick}"` : ''} 
-          class="h-[50px] bg-[#EE5622] hover:bg-[#D94716] active:scale-95 text-white rounded-full px-5 flex items-center justify-center font-poppins font-bold text-[14px] transition-all duration-150 shadow-sm cursor-pointer">
-          Agregar al carrito
-        </button>
-      </div>
-    `;
-  },
-
-  // Dropdown / Acordeón Personalizado
-  CustomDropdown({
-    id = 'custom_dropdown',
-    title = 'Opciones',
-    options = ["Opción1", "Opción1", "Opción1"],
-    isOpen = false,
-    onSelectOption = ''
-  } = {}) {
-    return `
-      <div 
-        id="${id}" 
-        data-open="${isOpen}" 
-        class="custom-dropdown-root w-full max-w-[320px] transition-all duration-200">
-        <div class="dropdown-box ${isOpen ? 'bg-[#F8F6F5] border-2 border-black rounded-[18px] p-2.5 shadow-brutal space-y-2' : ''}">
-          <div 
-            class="flex items-center justify-between cursor-pointer select-none"
-            onclick="const root = document.getElementById('${id}'); const nowOpen = root.dataset.open === 'true'; root.dataset.open = nowOpen ? 'false' : 'true'; root.querySelector('.dropdown-box').className = 'dropdown-box ' + (!nowOpen ? 'bg-[#F8F6F5] border-2 border-black rounded-[18px] p-2.5 shadow-brutal space-y-2' : ''); root.querySelector('.options-list').classList.toggle('hidden'); root.querySelector('.arrow-icon').innerHTML = !nowOpen ? window.UI_ICONS.dropdownChevronUp() : window.UI_ICONS.dropdownChevronDown();">
-            
-            <div class="h-[36px] bg-[#581E19] text-white font-poppins font-bold text-[14px] px-5 rounded-[14px] flex items-center justify-center">
-              ${title}
-            </div>
-
-            <div class="w-[36px] h-[36px] bg-[#581E19] rounded-[14px] flex items-center justify-center text-white arrow-icon flex-shrink-0">
-              ${isOpen ? Icons.dropdownChevronUp() : Icons.dropdownChevronDown()}
-            </div>
-          </div>
-
-          <div class="options-list ${isOpen ? 'flex' : 'hidden'} flex-col gap-2 pt-1">
-            ${options.map((opt, idx) => `
-              <div 
-                ${onSelectOption ? `onclick="${onSelectOption}('${opt}', ${idx})"` : ''} 
-                class="h-[36px] bg-[#A84D47] hover:bg-[#963F39] active:scale-98 text-white font-poppins font-bold text-[14px] px-5 rounded-[14px] flex items-center cursor-pointer transition-all">
-                ${opt}
-              </div>
+        ${open ? `
+          <div class="absolute top-[48px] left-0 w-[220px] bg-white rounded-[18px] border-[2px] border-black shadow-xl py-1 z-30 overflow-hidden">
+            ${options.map(opt => `
+              <button type="button" ${optionAttr}="${opt}"
+                class="w-full px-4 py-2 text-left font-poppins text-[13px] font-bold transition-colors cursor-pointer flex items-center justify-between ${selected === opt ? 'bg-[#581E19] text-white' : 'text-black hover:bg-black/5'}">
+                <span>${opt}</span>
+                ${selected === opt ? Icons.check('w-3.5 h-3.5') : ''}
+              </button>
             `).join('')}
           </div>
-        </div>
+        ` : ''}
       </div>
     `;
   },
 
-  // Tarjeta de Selección de Perfil
-  ProfileCard({
-    title = 'Cocina',
-    avatarSrc = './assets/ic_perfil_cocina.png',
-    id = 'profile_card_cocina',
-    onClick = ''
-  } = {}) {
-    const idAttr = id ? `id="${id}"` : '';
-    const clickAttr = onClick ? `onclick="${onClick}"` : '';
-
+  // Casilla de verificación personalizada
+  Checkbox({ checked = false, label = '', extraAttributes = '' }) {
     return `
-      <div 
-        ${idAttr} 
-        ${clickAttr} 
-        class="w-[201px] h-[182px] bg-[#F9F4F0] border-[3px] border-black rounded-[41px] flex flex-col items-center justify-center shadow-brutal hover:scale-105 active:scale-95 transition-all duration-150 cursor-pointer select-none">
-        <div class="w-[84px] h-[84px] rounded-[30px] border-[3px] border-black overflow-hidden bg-white flex items-center justify-center shadow-sm">
-          <img src="${avatarSrc}" alt="${title}" class="w-full h-full object-cover" />
+      <div ${extraAttributes} role="checkbox" aria-checked="${checked}" tabindex="0" data-checked="${checked}"
+        class="custom-checkbox-wrapper inline-flex items-center gap-2.5 cursor-pointer select-none group">
+        <div class="check-icon-container transition-transform duration-150 group-active:scale-90 flex-shrink-0">
+          ${checked ? Icons.checkboxChecked('w-[26px] h-[26px]') : Icons.checkboxUnchecked('w-[26px] h-[26px]')}
         </div>
-        <span class="font-bagel text-[26px] text-black tracking-wide mt-2.5 leading-none">
-          ${title}
-        </span>
-      </div>
-    `;
-  },
-
-  // Tarjeta de Opciones de Producto
-  ProductOptionsCard({
-    title = '¿Cómo lo quieres?',
-    addons = [
-      { name: "Queso extra", price: 500, checked: false },
-      { name: "Tocineta", price: 1000, checked: false }
-    ],
-    quantity = 1,
-    kitchenHint = 'Mensaje para cocina',
-    total = '5,000 COP',
-    id = 'card_product_options'
-  } = {}) {
-    return `
-      <div id="${id}" class="w-full max-w-[362px] bg-[#EFE9E7] rounded-[28px] border-[2px] border-black p-5 pt-6 pb-5 shadow-2xl flex flex-col select-none">
-        <h2 class="font-poppins font-bold text-[25px] text-[#EE5622] leading-tight mb-2.5">
-          ${title}
-        </h2>
-
-        <h3 class="font-poppins font-bold text-[17px] text-black mb-2">
-          Adicionales
-        </h3>
-
-        <div class="flex flex-col space-y-2 mb-3">
-          ${addons.map(a => UI.Checkbox({
-            checked: a.checked,
-            label: `${a.name} (+${a.price.toLocaleString('en-US')} COP)`
-          })).join('')}
-        </div>
-
-        <h3 class="font-poppins font-bold text-[17px] text-black mb-1.5">
-          Ahora tienes:
-        </h3>
-
-        <div class="flex items-center gap-1.5 mb-3">
-          <span class="inline-flex items-center justify-center h-[22px] bg-[#EE5622] text-white text-[11.5px] font-poppins font-semibold px-2.5 rounded-full">
-            x${quantity}
-          </span>
-        </div>
-
-        <h3 class="font-poppins font-bold text-[17px] text-black mb-1.5">
-          Cantidad
-        </h3>
-
-        <div class="inline-flex items-center gap-1.5 h-[42px] border-[1.5px] border-black rounded-[14px] px-1 py-0.5 select-none self-start mb-3">
-          <button type="button" class="h-[32px] bg-[#581E19] text-white text-[11.5px] font-poppins px-3 rounded-full flex items-center justify-center">
-            Devolver todo
-          </button>
-          <button type="button" class="w-[28px] h-[32px] bg-[#EE5622] text-white text-[16px] font-poppins font-bold rounded-full flex items-center justify-center">
-            -
-          </button>
-          <div class="h-[32px] bg-[#EE5622] text-white text-[11.5px] font-poppins font-semibold px-3 rounded-full flex items-center justify-center">
-            Cantidad: ${quantity}
-          </div>
-          <button type="button" class="w-[28px] h-[32px] bg-[#EE5622] text-white text-[16px] font-poppins font-bold rounded-full flex items-center justify-center">
-            +
-          </button>
-        </div>
-
-        <h3 class="font-poppins font-bold text-[17px] text-black mb-1.5">
-          Detalles
-        </h3>
-
-        <input
-          type="text"
-          placeholder="${kitchenHint}"
-          class="w-full h-[44px] bg-white border-[1.5px] border-black rounded-full px-4 font-poppins text-[14px] text-black placeholder-[#9E9E9E] outline-none shadow-sm mb-4"
-        />
-
-        <div class="w-full bg-[#1A1A1A] text-white rounded-[24px] p-3.5 pl-5 pr-3 flex items-center justify-between shadow-xl select-none">
-          <div class="flex flex-col">
-            <span class="font-poppins text-[12px] text-[#A0A0A0] block leading-tight">total:</span>
-            <span class="font-poppins font-bold text-[18px] text-white block leading-tight mt-0.5">
-              ${total}
-            </span>
-          </div>
-          <button type="button" class="h-[46px] bg-[#EE5622] text-white font-poppins font-bold text-[14px] px-5 rounded-full flex items-center justify-center shadow">
-            Agregar al carrito
-          </button>
-        </div>
+        ${label ? `<span class="font-poppins text-[15px] font-medium text-black leading-snug">${label}</span>` : ''}
       </div>
     `;
   }
 };
-
-// Exponer íconos y componentes globalmente para callbacks en línea
-if (typeof window !== 'undefined') {
-  window.UI = UI;
-  window.UI_ICONS = Icons;
-}
