@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
 import 'dotenv/config';
 import { ConexionBD } from './config/ConexionBD.js';
@@ -13,7 +14,7 @@ try {
     const lista = await new MesaRepository().listarCodigos();
     for (const mesa of lista) {
         const enlace = `${urlApp}?mesa=${mesa.codigo}`;
-        await QRCode.toFile(new URL(`mesa-${mesa.numero}.png`, carpeta), enlace, { width: 400, margin: 2 });
+        await QRCode.toFile(fileURLToPath(new URL(`mesa-${mesa.numero}.png`, carpeta)), enlace, { width: 400, margin: 2 });
     }
     console.log(`${lista.length} códigos QR generados en backend/qr-mesas`);
 } catch (error) {
