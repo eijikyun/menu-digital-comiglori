@@ -8,7 +8,8 @@
 const Icons = {
     // Código QR para el botón de escanear la mesa
     qr: (className = 'w-6 h-6') => `
-        <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="7" height="7" rx="1"></rect>
             <rect x="14" y="3" width="7" height="7" rx="1"></rect>
             <rect x="3" y="14" width="7" height="7" rx="1"></rect>
@@ -18,7 +19,8 @@ const Icons = {
 
     // Flecha hacia la izquierda
     arrowLeft: (className = 'w-6 h-6', strokeWidth = 2.5) => `
-        <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">
+        <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">
             <path d="m12 19-7-7 7-7"/>
             <path d="M19 12H5"/>
         </svg>
@@ -114,8 +116,12 @@ const Icons = {
     getCategoryIcon: (catName = 'Arepas', className = 'w-7 h-7') => {
         const norm = (catName || '').toLowerCase().trim();
         if (norm.includes('arepa')) return Icons.categoryArepa(className);
-        if (norm.includes('bebida') || norm.includes('drink') || norm.includes('cafe')) return Icons.categoryBebida(className);
-        if (norm.includes('frito') || norm.includes('empanada') || norm.includes('snack')) return Icons.categoryFritos(className);
+        if (norm.includes('bebida') || norm.includes('drink') || norm.includes('cafe')) {
+            return Icons.categoryBebida(className);
+        }
+        if (norm.includes('frito') || norm.includes('empanada') || norm.includes('snack')) {
+            return Icons.categoryFritos(className);
+        }
         return Icons.categoryArepa(className);
     },
 
@@ -148,7 +154,8 @@ const Icons = {
         </svg>
     `,
     chevronDown: (className = 'w-5 h-5') => `
-        <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="m6 9 6 6 6-6"/>
         </svg>
     `,
@@ -160,29 +167,34 @@ const Icons = {
 
     // Símbolos de acción
     plus: (className = 'w-4 h-4') => `
-        <svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="M5 12h14"/>
             <path d="M12 5v14"/>
         </svg>
     `,
     minus: (className = 'w-4 h-4') => `
-        <svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="M5 12h14"/>
         </svg>
     `,
     close: (className = 'w-5 h-5') => `
-        <svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 6 6 18"/>
             <path d="m6 6 12 12"/>
         </svg>
     `,
     check: (className = 'w-5 h-5') => `
-        <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 6 9 17l-5-5"/>
         </svg>
     `,
     pencil: (className = 'w-4 h-4', strokeColor = 'currentColor') => `
-        <svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="${strokeColor}" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
         </svg>
     `,
@@ -209,7 +221,8 @@ const Icons = {
 // Contenedor con fondo retro de patrón
 function retroPatternBg(contentHtml, className = '', contentClassName = '') {
     return `
-        <div class="relative w-full h-full min-h-[600px] bg-[#C6471E] lg:bg-transparent overflow-hidden flex flex-col ${className}">
+        <div class="relative w-full h-full min-h-[600px] bg-[#C6471E] lg:bg-transparent overflow-hidden flex flex-col
+            ${className}">
             <svg
                 class="absolute inset-0 w-full h-full pointer-events-none lg:hidden"
                 xmlns="http://www.w3.org/2000/svg"
@@ -239,7 +252,8 @@ function retroPatternBg(contentHtml, className = '', contentClassName = '') {
                 <path fill="#D85828" d="M240,740 A30,40 0 1 0 300,740 A30,40 0 1 0 240,740 Z" />
             </svg>
 
-            <div class="relative z-10 w-full h-full lg:flex-1 flex flex-col ${contentClassName || 'items-center justify-center'}">
+            <div class="relative z-10 w-full h-full lg:flex-1 flex flex-col
+                ${contentClassName || 'items-center justify-center'}">
                 ${contentHtml}
             </div>
         </div>
@@ -254,7 +268,13 @@ function retroPatternBg(contentHtml, className = '', contentClassName = '') {
 const precioCOP = (v) => `${Number(v).toLocaleString('en-US')}-COP`;
 
 // Escapa texto escrito por el usuario antes de insertarlo en el HTML
-const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+}[c]));
 
 const STOCK_CRITICO = 5;
 
@@ -263,7 +283,18 @@ const API_URL = 'http://localhost:3000/api/v1';
 
 // Pantalla inicial y pantallas permitidas de cada rol del personal
 const ROLES = {
-    Administrador: { inicio: 'admin_profiles', pantallas: ['admin_profiles', 'admin_dashboard', 'admin_inventory', 'admin_reports', 'admin_roles', 'sales', 'kitchen'] },
+    Administrador: {
+        inicio: 'admin_profiles',
+        pantallas: [
+            'admin_profiles',
+            'admin_dashboard',
+            'admin_inventory',
+            'admin_reports',
+            'admin_roles',
+            'sales',
+            'kitchen'
+        ]
+    },
     Ventas: { inicio: 'sales', pantallas: ['sales'] },
     Cocina: { inicio: 'kitchen', pantallas: ['kitchen'] },
     Cliente: { inicio: 'home', pantallas: [] }
@@ -271,36 +302,196 @@ const ROLES = {
 
 // Catálogo inicial de productos
 const INITIAL_PRODUCTS = [
-    { id: '1', name: 'Arepa con carne', title: 'Arepa con carne', category: 'Arepas', subcategory: 'Rellenas', price: 5000, priceStr: precioCOP(5000), image: './assets/productos/arepa-carne.jpg', stock: 3, tipo: 'arepa', popular: true,
-        description: 'Arepa de maíz asada rellena de carne desmechada, queso costeño y salsa de la casa.' },
-    { id: '2', name: 'Arepa con queso', title: 'Arepa con queso', category: 'Arepas', subcategory: 'Rellenas', price: 3000, priceStr: precioCOP(3000), image: './assets/productos/arepa-queso.jpg', stock: 18, tipo: 'arepa', popular: true,
-        description: 'Arepa asada rellena de queso mozzarella derretido y mantequilla.' },
-    { id: '3', name: 'Arepa con pollo', title: 'Arepa con pollo', category: 'Arepas', subcategory: 'Rellenas', price: 5000, priceStr: precioCOP(5000), image: './assets/productos/arepa-pollo.jpg', stock: 12, tipo: 'arepa', popular: true,
-        description: 'Arepa rellena de pollo desmechado en salsa criolla con ensalada fresca.' },
-    { id: '4', name: 'Arepa trifásica', title: 'Arepa trifásica', category: 'Arepas', subcategory: 'Rellenas', price: 6000, priceStr: precioCOP(6000), image: './assets/productos/arepa-pollo.jpg', stock: 9, tipo: 'arepa', popular: false,
-        description: 'Arepa con carne, pollo y queso para los de buen apetito.' },
-    { id: '5', name: 'Simple', title: 'Simple', category: 'Arepas', subcategory: 'Sin relleno', price: 500, priceStr: precioCOP(500), image: './assets/productos/arepa-simple.jpg', stock: 40, tipo: 'simple', popular: false,
-        description: 'Tradicional arepa de maíz blanco asada al punto.' },
-    { id: '6', name: 'Aliñada', title: 'Aliñada', category: 'Arepas', subcategory: 'Sin relleno', price: 1300, priceStr: precioCOP(1300), image: './assets/productos/arepa-alinada.jpg', stock: 24, tipo: 'simple', popular: false,
-        description: 'Arepa asada con aliños tradicionales y queso campesino.' },
-    { id: '7', name: 'Jugo Hit', title: 'Jugo Hit', category: 'Bebidas', subcategory: 'Frías', price: 1000, priceStr: precioCOP(1000), image: './assets/productos/jugo-hit.jpg', stock: 30, tipo: 'simple', popular: false,
-        description: 'Jugo Hit personal bien frío.' },
-    { id: '8', name: 'Jugo natural', title: 'Jugo natural', category: 'Bebidas', subcategory: 'Frías', price: 3000, priceStr: precioCOP(3000), image: './assets/productos/jugo-natural.jpg', stock: 15, tipo: 'bebida', popular: false,
-        description: 'Jugo de fruta natural preparado al momento.' },
-    { id: '9', name: 'Café negro', title: 'Café negro', category: 'Bebidas', subcategory: 'Calientes', price: 700, priceStr: precioCOP(700), image: './assets/productos/cafe-negro.jpg', stock: 60, tipo: 'bebida', popular: true,
-        description: 'Café 100% colombiano recién colado.' },
-    { id: '10', name: 'Café con leche', title: 'Café con leche', category: 'Bebidas', subcategory: 'Calientes', price: 1000, priceStr: precioCOP(1000), image: './assets/productos/cafe-leche.jpg', stock: 45, tipo: 'bebida', popular: false,
-        description: 'Café colombiano con leche espumada.' },
-    { id: '11', name: 'Chocolate', title: 'Chocolate', category: 'Bebidas', subcategory: 'Calientes', price: 1700, priceStr: precioCOP(1700), image: './assets/productos/chocolate.jpg', stock: 35, tipo: 'bebida', popular: true,
-        description: 'Chocolate caliente espumoso preparado con leche.' },
-    { id: '12', name: 'Empanada criolla', title: 'Empanada criolla', category: 'Fritos', subcategory: 'Empanadas', price: 2500, priceStr: precioCOP(2500), image: './assets/img_empanada.jpg', stock: 20, tipo: 'simple', popular: false,
-        description: 'Empanada frita rellena de carne, papa criolla y guiso.' },
-    { id: '13', name: 'Empanada de pollo', title: 'Empanada de pollo', category: 'Fritos', subcategory: 'Empanadas', price: 2500, priceStr: precioCOP(2500), image: './assets/img_empanada.jpg', stock: 20, tipo: 'simple', popular: false,
-        description: 'Empanada dorada rellena de pollo y finas hierbas.' },
+    {
+        id: '1',
+        name: 'Arepa con carne',
+        title: 'Arepa con carne',
+        category: 'Arepas',
+        subcategory: 'Rellenas',
+        price: 5000,
+        priceStr: precioCOP(5000),
+        image: './assets/productos/arepa-carne.jpg',
+        stock: 3,
+        tipo: 'arepa',
+        popular: true,
+        description: 'Arepa de maíz asada rellena de carne desmechada, queso costeño y salsa de la casa.'
+    },
+    {
+        id: '2',
+        name: 'Arepa con queso',
+        title: 'Arepa con queso',
+        category: 'Arepas',
+        subcategory: 'Rellenas',
+        price: 3000,
+        priceStr: precioCOP(3000),
+        image: './assets/productos/arepa-queso.jpg',
+        stock: 18,
+        tipo: 'arepa',
+        popular: true,
+        description: 'Arepa asada rellena de queso mozzarella derretido y mantequilla.'
+    },
+    {
+        id: '3',
+        name: 'Arepa con pollo',
+        title: 'Arepa con pollo',
+        category: 'Arepas',
+        subcategory: 'Rellenas',
+        price: 5000,
+        priceStr: precioCOP(5000),
+        image: './assets/productos/arepa-pollo.jpg',
+        stock: 12,
+        tipo: 'arepa',
+        popular: true,
+        description: 'Arepa rellena de pollo desmechado en salsa criolla con ensalada fresca.'
+    },
+    {
+        id: '4',
+        name: 'Arepa trifásica',
+        title: 'Arepa trifásica',
+        category: 'Arepas',
+        subcategory: 'Rellenas',
+        price: 6000,
+        priceStr: precioCOP(6000),
+        image: './assets/productos/arepa-pollo.jpg',
+        stock: 9,
+        tipo: 'arepa',
+        popular: false,
+        description: 'Arepa con carne, pollo y queso para los de buen apetito.'
+    },
+    {
+        id: '5',
+        name: 'Simple',
+        title: 'Simple',
+        category: 'Arepas',
+        subcategory: 'Sin relleno',
+        price: 500,
+        priceStr: precioCOP(500),
+        image: './assets/productos/arepa-simple.jpg',
+        stock: 40,
+        tipo: 'simple',
+        popular: false,
+        description: 'Tradicional arepa de maíz blanco asada al punto.'
+    },
+    {
+        id: '6',
+        name: 'Aliñada',
+        title: 'Aliñada',
+        category: 'Arepas',
+        subcategory: 'Sin relleno',
+        price: 1300,
+        priceStr: precioCOP(1300),
+        image: './assets/productos/arepa-alinada.jpg',
+        stock: 24,
+        tipo: 'simple',
+        popular: false,
+        description: 'Arepa asada con aliños tradicionales y queso campesino.'
+    },
+    {
+        id: '7',
+        name: 'Jugo Hit',
+        title: 'Jugo Hit',
+        category: 'Bebidas',
+        subcategory: 'Frías',
+        price: 1000,
+        priceStr: precioCOP(1000),
+        image: './assets/productos/jugo-hit.jpg',
+        stock: 30,
+        tipo: 'simple',
+        popular: false,
+        description: 'Jugo Hit personal bien frío.'
+    },
+    {
+        id: '8',
+        name: 'Jugo natural',
+        title: 'Jugo natural',
+        category: 'Bebidas',
+        subcategory: 'Frías',
+        price: 3000,
+        priceStr: precioCOP(3000),
+        image: './assets/productos/jugo-natural.jpg',
+        stock: 15,
+        tipo: 'bebida',
+        popular: false,
+        description: 'Jugo de fruta natural preparado al momento.'
+    },
+    {
+        id: '9',
+        name: 'Café negro',
+        title: 'Café negro',
+        category: 'Bebidas',
+        subcategory: 'Calientes',
+        price: 700,
+        priceStr: precioCOP(700),
+        image: './assets/productos/cafe-negro.jpg',
+        stock: 60,
+        tipo: 'bebida',
+        popular: true,
+        description: 'Café 100% colombiano recién colado.'
+    },
+    {
+        id: '10',
+        name: 'Café con leche',
+        title: 'Café con leche',
+        category: 'Bebidas',
+        subcategory: 'Calientes',
+        price: 1000,
+        priceStr: precioCOP(1000),
+        image: './assets/productos/cafe-leche.jpg',
+        stock: 45,
+        tipo: 'bebida',
+        popular: false,
+        description: 'Café colombiano con leche espumada.'
+    },
+    {
+        id: '11',
+        name: 'Chocolate',
+        title: 'Chocolate',
+        category: 'Bebidas',
+        subcategory: 'Calientes',
+        price: 1700,
+        priceStr: precioCOP(1700),
+        image: './assets/productos/chocolate.jpg',
+        stock: 35,
+        tipo: 'bebida',
+        popular: true,
+        description: 'Chocolate caliente espumoso preparado con leche.'
+    },
+    {
+        id: '12',
+        name: 'Empanada criolla',
+        title: 'Empanada criolla',
+        category: 'Fritos',
+        subcategory: 'Empanadas',
+        price: 2500,
+        priceStr: precioCOP(2500),
+        image: './assets/img_empanada.jpg',
+        stock: 20,
+        tipo: 'simple',
+        popular: false,
+        description: 'Empanada frita rellena de carne, papa criolla y guiso.'
+    },
+    {
+        id: '13',
+        name: 'Empanada de pollo',
+        title: 'Empanada de pollo',
+        category: 'Fritos',
+        subcategory: 'Empanadas',
+        price: 2500,
+        priceStr: precioCOP(2500),
+        image: './assets/img_empanada.jpg',
+        stock: 20,
+        tipo: 'simple',
+        popular: false,
+        description: 'Empanada dorada rellena de pollo y finas hierbas.'
+    },
 ];
 
 // Fotos de las categorías
-const CATEGORY_IMAGES = { Arepas: './assets/productos/cat-arepas.jpg', Bebidas: './assets/productos/cat-bebidas.jpg', Fritos: './assets/productos/cat-fritos.jpg' };
+const CATEGORY_IMAGES = {
+    Arepas: './assets/productos/cat-arepas.jpg',
+    Bebidas: './assets/productos/cat-bebidas.jpg',
+    Fritos: './assets/productos/cat-fritos.jpg'
+};
 
 const CATEGORIES = ['Arepas', 'Bebidas', 'Fritos'];
 
@@ -547,7 +738,13 @@ const Store = {
     // Alternar adicional de producto
     toggleProductAddon(addon) {
         if (!this.productModal) {
-            this.productModal = { quantity: 1, addons: { queso: false, carne: false }, tipo: 'Aliñada', tamano: 'Mediano', note: '' };
+            this.productModal = {
+                quantity: 1,
+                addons: { queso: false, carne: false },
+                tipo: 'Aliñada',
+                tamano: 'Mediano',
+                note: ''
+            };
         }
         if (this.productModal.addons[addon] !== undefined) {
             this.productModal.addons[addon] = !this.productModal.addons[addon];
@@ -558,7 +755,13 @@ const Store = {
     // Incrementar o decrementar la cantidad en el modal de producto
     updateProductModalQty(delta) {
         if (!this.productModal) {
-            this.productModal = { quantity: 1, addons: { queso: false, carne: false }, tipo: 'Aliñada', tamano: 'Mediano', note: '' };
+            this.productModal = {
+                quantity: 1,
+                addons: { queso: false, carne: false },
+                tipo: 'Aliñada',
+                tamano: 'Mediano',
+                note: ''
+            };
         }
         this.productModal.quantity = Math.max(1, this.productModal.quantity + delta);
         this.notify();
@@ -567,7 +770,13 @@ const Store = {
     // Reiniciar la cantidad y adicionales en el modal
     resetProductModalQty() {
         if (!this.productModal) {
-            this.productModal = { quantity: 1, addons: { queso: false, carne: false }, tipo: 'Aliñada', tamano: 'Mediano', note: '' };
+            this.productModal = {
+                quantity: 1,
+                addons: { queso: false, carne: false },
+                tipo: 'Aliñada',
+                tamano: 'Mediano',
+                note: ''
+            };
         }
         this.productModal.quantity = 1;
         this.productModal.addons = { queso: false, carne: false };
@@ -576,8 +785,15 @@ const Store = {
 
     // Opciones de "¿Cómo lo quieres?" según el tipo de producto
     TIPOS_AREPA: [{ nombre: 'Aliñada', ajuste: 0 }, { nombre: 'Simple', ajuste: -200 }],
-    ANADIDOS: [{ clave: 'carne', nombre: 'Carne extra', precio: 1000, etiqueta: '+Carne' }, { clave: 'queso', nombre: 'Queso extra', precio: 500, etiqueta: '+Queso' }],
-    TAMANOS: [{ nombre: 'Pequeño', ajuste: -300 }, { nombre: 'Mediano', ajuste: 0 }, { nombre: 'Grande', ajuste: 500 }],
+    ANADIDOS: [
+        { clave: 'carne', nombre: 'Carne extra', precio: 1000, etiqueta: '+Carne' },
+        { clave: 'queso', nombre: 'Queso extra', precio: 500, etiqueta: '+Queso' }
+    ],
+    TAMANOS: [
+        { nombre: 'Pequeño', ajuste: -300 },
+        { nombre: 'Mediano', ajuste: 0 },
+        { nombre: 'Grande', ajuste: 500 }
+    ],
 
     // Precio unitario y etiquetas del producto con las opciones elegidas
     calcularOpciones(p = this.selectedProduct, m = this.productModal) {
@@ -812,26 +1028,39 @@ const UI = {
             return `
                 <header class="w-full bg-[#EE5622] px-4 pt-4 pb-4 flex items-center shadow-md z-20">
                     <button type="button" data-action="${backAction}" aria-label="${backLabel}" title="Volver"
-                        class="w-[36px] h-[36px] rounded-full bg-black flex items-center justify-center text-white active:scale-90 transition-transform cursor-pointer shadow-sm mr-3">
+                        class="w-[36px] h-[36px] rounded-full bg-black flex items-center justify-center text-white
+                            active:scale-90 transition-transform cursor-pointer shadow-sm mr-3">
                         ${Icons.arrowLeft('w-5 h-5', 3)}
                     </button>
-                    <h1 class="font-bagel text-white text-[28px] tracking-wide leading-none pt-0.5 capitalize">${esc(title)}</h1>
+                    <h1 class="font-bagel text-white text-[28px] tracking-wide leading-none pt-0.5
+                        capitalize">${esc(title)}</h1>
                 </header>
             `;
         }
         return `
-            <header class="w-full bg-black px-4 py-4 flex items-center z-20 lg:w-auto lg:mx-3 lg:mt-3 lg:rounded-full lg:px-6 lg:py-3 lg:shadow-xl">
+            <header class="w-full bg-black px-4 py-4 flex items-center z-20 lg:w-auto lg:mx-3 lg:mt-3 lg:rounded-full
+                lg:px-6 lg:py-3 lg:shadow-xl">
                 <button type="button" data-action="${backAction}" aria-label="${backLabel}" title="Volver"
-                    class="w-[36px] h-[36px] lg:w-[64px] lg:h-[64px] lg:mr-6 lg:[&>svg]:w-11 lg:[&>svg]:h-11 rounded-full flex items-center justify-center text-white hover:bg-white/10 transition-colors mr-2 cursor-pointer active:scale-90">
+                    class="w-[36px] h-[36px] lg:w-[64px] lg:h-[64px] lg:mr-6 lg:[&>svg]:w-11 lg:[&>svg]:h-11
+                        rounded-full flex items-center justify-center text-white hover:bg-white/10 transition-colors
+                        mr-2 cursor-pointer active:scale-90">
                     ${Icons.arrowLeft('w-6 h-6', 2.5)}
                 </button>
-                <h1 class="font-bagel text-white text-[24px] tracking-wide leading-none lg:text-[44px]">${esc(title)}</h1>
+                <h1 class="font-bagel text-white text-[24px] tracking-wide leading-none
+                    lg:text-[44px]">${esc(title)}</h1>
             </header>
         `;
     },
 
     // Marco de las pantallas del personal: encabezado negro y fondo de patrón
-    AdminLayout({ title, backAction, backLabel, content, outerClass = 'flex-1 overflow-y-auto', contentClass = 'items-stretch justify-start pt-8 pb-16' }) {
+    AdminLayout({
+        title,
+        backAction,
+        backLabel,
+        content,
+        outerClass = 'flex-1 overflow-y-auto',
+        contentClass = 'items-stretch justify-start pt-8 pb-16'
+    }) {
         return `
             <div class="w-full min-h-screen flex flex-col bg-black fondo-retro-lg select-none">
                 ${title ? UI.Header({ title, backAction, backLabel }) : ''}
@@ -845,7 +1074,8 @@ const UI = {
         return `
             <div class="w-fit bg-black rounded-full border-[2px] border-black px-6 py-2 lg:px-8 lg:py-3 shadow-lg">
                 <h2 class="font-bagel text-white text-[20px] lg:text-[28px] tracking-wide leading-none">${text}</h2>
-                ${subtitle ? `<p class="font-poppins text-[#EE5622] text-[13px] lg:text-[15px] font-medium leading-tight mt-1">${subtitle}</p>` : ''}
+                ${subtitle ? `<p class="font-poppins text-[#EE5622] text-[13px] lg:text-[15px] font-medium leading-tight
+                    mt-1">${subtitle}</p>` : ''}
             </div>
         `;
     },
@@ -858,13 +1088,18 @@ const UI = {
             dark: 'bg-[#3B1513] hover:bg-[#2d100e]'
         };
         const tamanos = {
-            lg: 'h-[54px] lg:h-[78px] rounded-full border-[2.5px] font-bagel text-[20px] lg:text-[30px] tracking-wide shadow-xl',
-            md: 'h-[36px] lg:h-[42px] rounded-[12px] border-[2px] font-bagel text-[14px] tracking-wide shadow-[0_3px_6px_rgba(0,0,0,0.35)]',
-            sm: 'h-[38px] lg:h-[52px] rounded-full border-[2px] font-poppins font-bold text-[11.5px] lg:text-[16px] tracking-tight shadow-md'
+            lg: 'h-[54px] lg:h-[78px] rounded-full border-[2.5px] font-bagel text-[20px] lg:text-[30px] ' +
+                'tracking-wide shadow-xl',
+            md: 'h-[36px] lg:h-[42px] rounded-[12px] border-[2px] font-bagel text-[14px] tracking-wide ' +
+                'shadow-[0_3px_6px_rgba(0,0,0,0.35)]',
+            sm: 'h-[38px] lg:h-[52px] rounded-full border-[2px] font-poppins font-bold text-[11.5px] lg:text-[16px] ' +
+                'tracking-tight shadow-md'
         };
         return `
             <button type="button" ${attrs} ${disabled ? 'disabled' : ''}
-                class="${colores[variant]} ${tamanos[size]} text-white border-black flex items-center justify-center leading-none transition-transform active:scale-95 cursor-pointer ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${extraClasses}">
+                class="${colores[variant]} ${tamanos[size]} text-white border-black flex items-center justify-center
+                    leading-none transition-transform active:scale-95 cursor-pointer
+                    ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${extraClasses}">
                 ${label}
             </button>
         `;
@@ -873,10 +1108,13 @@ const UI = {
     // Campo de búsqueda del menú
     SearchBar({ id, value = '', placeholder = 'Buscar' }) {
         return `
-            <label for="${id}" class="flex-1 h-[54px] bg-[#EFECE8] rounded-full border border-[#E2DDD7] px-4 flex items-center shadow-sm">
+            <label for="${id}" class="flex-1 h-[54px] bg-[#EFECE8] rounded-full border border-[#E2DDD7] px-4 flex
+                items-center shadow-sm">
                 <span class="mr-3 flex-shrink-0">${Icons.searchOrange('w-7 h-7')}</span>
-                <input id="${id}" type="text" placeholder="${placeholder}" value="${esc(value)}" aria-label="Buscar productos"
-                    class="w-full bg-transparent font-bagel text-[20px] text-black placeholder-[#D6CCC2] focus:outline-none tracking-wide pt-0.5" />
+                <input id="${id}" type="text" placeholder="${placeholder}" value="${esc(value)}"
+                    aria-label="Buscar productos"
+                    class="w-full bg-transparent font-bagel text-[20px] text-black placeholder-[#D6CCC2]
+                        focus:outline-none tracking-wide pt-0.5" />
             </label>
         `;
     },
@@ -885,17 +1123,21 @@ const UI = {
     CategoryItem({ name, image = '', active = false, dimInactive = false }) {
         const borde = active
             ? 'shadow-brutal-sm scale-105'
-            : `${dimInactive ? 'opacity-85 group-hover:opacity-100' : ''} group-hover:shadow-brutal-sm group-hover:scale-105`;
+            : `${dimInactive ? 'opacity-85 group-hover:opacity-100' : ''} ` +
+                'group-hover:shadow-brutal-sm group-hover:scale-105'
         const icono = image
             ? `<img src="${image}" alt="" class="w-full h-full object-cover rounded-[17px]">`
             : Icons.getCategoryIcon(name, 'w-[32px] h-[32px]');
         return `
             <button type="button" data-select-category="${esc(name)}"
-                class="flex flex-col items-center justify-center cursor-pointer select-none group flex-shrink-0 w-[74px]">
-                <span class="w-[58px] h-[58px] bg-[#EE5622] rounded-[20px] border-[2.5px] border-black ${borde} flex items-center justify-center overflow-hidden transition-all duration-150 active:scale-95">
+                class="flex flex-col items-center justify-center cursor-pointer select-none group flex-shrink-0
+                    w-[74px]">
+                <span class="w-[58px] h-[58px] bg-[#EE5622] rounded-[20px] border-[2.5px] border-black ${borde} flex
+                    items-center justify-center overflow-hidden transition-all duration-150 active:scale-95">
                     ${icono}
                 </span>
-                <span class="font-poppins text-[15px] ${active ? 'font-bold' : 'font-medium'} text-black mt-2 text-center capitalize truncate max-w-[78px] tracking-tight">
+                <span class="font-poppins text-[15px] ${active ? 'font-bold' : 'font-medium'} text-black mt-2
+                    text-center capitalize truncate max-w-[78px] tracking-tight">
                     ${esc(name)}
                 </span>
             </button>
@@ -906,13 +1148,19 @@ const UI = {
     ProductCard({ product }) {
         return `
             <button type="button" data-product-id="${product.id}"
-                class="product-card w-full text-left bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-2.5 flex flex-col justify-between shadow-brutal-sm cursor-pointer select-none card-press hover:bg-[#FFE7DF] transition-all">
-                <span class="block w-full h-[105px] sm:h-[120px] bg-white rounded-[16px] overflow-hidden flex-shrink-0 border border-black/10">
-                    <img src="${product.image}" alt="${esc(product.title)}" class="w-full h-full object-cover" loading="lazy" />
+                class="product-card w-full text-left bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-2.5 flex
+                    flex-col justify-between shadow-brutal-sm cursor-pointer select-none card-press hover:bg-[#FFE7DF]
+                    transition-all">
+                <span class="block w-full h-[105px] sm:h-[120px] bg-white rounded-[16px] overflow-hidden flex-shrink-0
+                    border border-black/10">
+                    <img src="${product.image}" alt="${esc(product.title)}" class="w-full h-full
+                        object-cover" loading="lazy" />
                 </span>
                 <span class="block px-1 pt-2.5 pb-1">
-                    <span class="block font-poppins font-bold text-black text-[14.5px] leading-tight truncate">${esc(product.title)}</span>
-                    <span class="block font-poppins text-[#EE5622] text-[13.5px] font-bold mt-1 leading-none">${product.priceStr}</span>
+                    <span class="block font-poppins font-bold text-black text-[14.5px] leading-tight
+                        truncate">${esc(product.title)}</span>
+                    <span class="block font-poppins text-[#EE5622] text-[13.5px] font-bold mt-1
+                        leading-none">${product.priceStr}</span>
                 </span>
             </button>
         `;
@@ -921,22 +1169,29 @@ const UI = {
     // Etiqueta de adicional
     Tag({ text }) {
         return `
-            <span class="inline-flex items-center justify-center h-[22px] bg-[#D8491D] text-white text-[11.5px] font-poppins font-bold px-3 rounded-full flex-shrink-0">${esc(text)}</span>
+            <span class="inline-flex items-center justify-center h-[22px] bg-[#D8491D] text-white text-[11.5px]
+                font-poppins font-bold px-3 rounded-full flex-shrink-0">${esc(text)}</span>
         `;
     },
 
     // Selector de cantidad de un ítem del carrito
     QuantitySelector({ itemId, qty }) {
-        const circulo = 'w-[26px] h-[26px] bg-[#E85D36] text-white rounded-full flex items-center justify-center font-bold text-[15px] hover:brightness-105 active:scale-90 transition-all cursor-pointer';
+        const circulo = 'w-[26px] h-[26px] bg-[#E85D36] text-white rounded-full flex items-center justify-center ' +
+            'font-bold text-[15px] hover:brightness-105 active:scale-90 transition-all cursor-pointer';
         return `
-            <div class="inline-flex items-center gap-1.5 h-[40px] bg-[#EFECE8] border border-black/25 rounded-full px-2 py-1 select-none">
+            <div class="inline-flex items-center gap-1.5 h-[40px] bg-[#EFECE8] border border-black/25 rounded-full px-2
+                py-1 select-none">
                 <button type="button" data-cart-remove="${itemId}"
-                    class="h-[30px] bg-[#581E19] text-white text-[12px] font-poppins font-medium px-3.5 rounded-full hover:brightness-110 active:scale-95 transition-all cursor-pointer">
+                    class="h-[30px] bg-[#581E19] text-white text-[12px] font-poppins font-medium px-3.5 rounded-full
+                        hover:brightness-110 active:scale-95 transition-all cursor-pointer">
                     Devolver todo
                 </button>
-                <button type="button" data-cart-qty-dec="${itemId}" class="${circulo}" aria-label="Disminuir cantidad">-</button>
-                <span class="h-[28px] bg-[#E85D36] text-white text-[12px] font-poppins font-medium px-3 rounded-full flex items-center justify-center">Cantidad: ${qty}</span>
-                <button type="button" data-cart-qty-inc="${itemId}" class="${circulo}" aria-label="Aumentar cantidad">+</button>
+                <button type="button" data-cart-qty-dec="${itemId}" class="${circulo}"
+                    aria-label="Disminuir cantidad">-</button>
+                <span class="h-[28px] bg-[#E85D36] text-white text-[12px] font-poppins font-medium px-3 rounded-full
+                    flex items-center justify-center">Cantidad: ${qty}</span>
+                <button type="button" data-cart-qty-inc="${itemId}" class="${circulo}"
+                    aria-label="Aumentar cantidad">+</button>
             </div>
         `;
     },
@@ -945,19 +1200,24 @@ const UI = {
     CartItemCard({ item }) {
         return `
             <article data-cart-item-id="${item.id}"
-                class="w-full bg-[#FCFBF9] rounded-[24px] border-[2px] border-black p-3.5 shadow-brutal-sm flex flex-col gap-2.5 select-none">
+                class="w-full bg-[#FCFBF9] rounded-[24px] border-[2px] border-black p-3.5 shadow-brutal-sm flex flex-col
+                    gap-2.5 select-none">
                 <div class="flex items-center gap-3.5">
-                    <div class="w-[74px] h-[74px] rounded-[20px] overflow-hidden bg-white border border-black/10 flex-shrink-0 shadow-inner">
+                    <div class="w-[74px] h-[74px] rounded-[20px] overflow-hidden bg-white border border-black/10
+                        flex-shrink-0 shadow-inner">
                         <img src="${item.image}" alt="${esc(item.title)}" class="w-full h-full object-cover" />
                     </div>
                     <div class="flex flex-col flex-1">
-                        <h3 class="font-poppins font-bold text-black text-[16px] leading-tight truncate">${esc(item.title)}</h3>
-                        <span class="font-poppins text-[#EE5622] text-[13px] font-bold mt-1 leading-none">${item.priceStr}</span>
+                        <h3 class="font-poppins font-bold text-black text-[16px] leading-tight
+                            truncate">${esc(item.title)}</h3>
+                        <span class="font-poppins text-[#EE5622] text-[13px] font-bold mt-1
+                            leading-none">${item.priceStr}</span>
                     </div>
                 </div>
                 <div class="flex items-center gap-2 px-0.5">
                     ${item.tag ? UI.Tag({ text: item.tag }) : ''}
-                    <span class="font-poppins text-[13px] text-[#8E8E8E] leading-none truncate">${esc(item.details || 'Sin detalles del usuario')}</span>
+                    <span class="font-poppins text-[13px] text-[#8E8E8E] leading-none
+                        truncate">${esc(item.details || 'Sin detalles del usuario')}</span>
                 </div>
                 <div class="flex justify-end pt-0.5">
                     ${UI.QuantitySelector({ itemId: item.id, qty: item.qty })}
@@ -971,14 +1231,19 @@ const UI = {
         const etiqueta = attrs ? 'button' : 'div';
         const medidas = compact
             ? 'w-[150px] lg:w-[250px] h-[170px] lg:h-[270px] rounded-[32px] lg:rounded-[48px]'
-            : 'w-[201px] h-[182px] lg:w-[330px] lg:h-[300px] rounded-[41px] lg:rounded-[56px] cursor-pointer card-press hover:bg-[#FFE7DF] hover:scale-105';
+            : 'w-[201px] h-[182px] lg:w-[330px] lg:h-[300px] rounded-[41px] lg:rounded-[56px] cursor-pointer ' +
+                'card-press hover:bg-[#FFE7DF] hover:scale-105';
         return `
             <${etiqueta} ${attrs ? `type="button" ${attrs}` : ''}
-                class="${medidas} bg-[#F3DDD5] border-[2.5px] lg:border-[5px] border-black flex flex-col items-center justify-center shadow-xl transition-all select-none">
-                <span class="w-[72px] h-[72px] lg:w-[120px] lg:h-[120px] flex items-center justify-center flex-shrink-0">
+                class="${medidas} bg-[#F3DDD5] border-[2.5px] lg:border-[5px] border-black flex flex-col items-center
+                    justify-center shadow-xl transition-all select-none">
+                <span class="w-[72px] h-[72px] lg:w-[120px] lg:h-[120px] flex items-center justify-center
+                    flex-shrink-0">
                     <img src="${image}" alt="" class="w-full h-full object-contain pointer-events-none" />
                 </span>
-                <span class="font-bagel text-black ${compact ? 'text-[17px] lg:text-[28px]' : 'text-[22px] lg:text-[34px]'} mt-3 lg:mt-5 leading-tight text-center">${title}</span>
+                <span class="font-bagel text-black
+                    ${compact ? 'text-[17px] lg:text-[28px]' : 'text-[22px] lg:text-[34px]'} mt-3 lg:mt-5 leading-tight
+                    text-center">${title}</span>
             </${etiqueta}>
         `;
     },
@@ -1005,15 +1270,34 @@ const UI = {
             : order.tipo_pedido === 'Domicilio' ? `Domicilio: ${esc(order.direccion_entrega)}` : 'Para recoger';
         const hora = new Date(order.fecha).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
         const acciones = order.estado === 'Pendiente'
-            ? `${UI.Button({ label: 'Aceptar', size: 'md', attrs: `data-pedido-accion="aceptar" data-pedido-id="${order.id_pedido}"`, extraClasses: 'flex-1' })}
-               ${UI.Button({ label: 'Rechazar', variant: 'dark', size: 'md', attrs: `data-pedido-accion="rechazar" data-pedido-id="${order.id_pedido}"`, extraClasses: 'flex-1' })}`
-            : UI.Button({ label: 'Entregado', variant: 'burgundy', size: 'md', attrs: `data-pedido-accion="entregar" data-pedido-id="${order.id_pedido}"`, extraClasses: 'flex-1' });
+            ? `${UI.Button({
+                label: 'Aceptar',
+                size: 'md',
+                attrs: `data-pedido-accion="aceptar" data-pedido-id="${order.id_pedido}"`,
+                extraClasses: 'flex-1'
+            })}
+               ${UI.Button({
+                   label: 'Rechazar',
+                   variant: 'dark',
+                   size: 'md',
+                   attrs: `data-pedido-accion="rechazar" data-pedido-id="${order.id_pedido}"`,
+                   extraClasses: 'flex-1'
+               })}`
+            : UI.Button({
+                label: 'Entregado',
+                variant: 'burgundy',
+                size: 'md',
+                attrs: `data-pedido-accion="entregar" data-pedido-id="${order.id_pedido}"`,
+                extraClasses: 'flex-1'
+            });
         return `
             <article data-sales-order-id="${order.id_pedido}"
-                class="w-[290px] lg:w-[360px] bg-[#EFE9E7] rounded-[28px] border-[2.5px] border-black p-4 shadow-[0_8px_20px_rgba(0,0,0,0.35)] flex flex-col gap-3 select-none flex-shrink-0 snap-start">
+                class="w-[290px] lg:w-[360px] bg-[#EFE9E7] rounded-[28px] border-[2.5px] border-black p-4
+                    shadow-[0_8px_20px_rgba(0,0,0,0.35)] flex flex-col gap-3 select-none flex-shrink-0 snap-start">
                 <header class="flex items-start justify-between gap-2">
                     <div>
-                        <h3 class="font-bagel text-black text-[20px] lg:text-[24px] leading-tight">Pedido ${order.id_pedido}</h3>
+                        <h3 class="font-bagel text-black text-[20px] lg:text-[24px]
+                            leading-tight">Pedido ${order.id_pedido}</h3>
                         <p class="font-poppins text-[14px] text-black">${esc(order.nombre_cliente)} · ${hora}</p>
                     </div>
                     ${UI.Tag({ text: order.estado === 'Listo' ? 'Listo' : order.tipo_pedido })}
@@ -1031,32 +1315,57 @@ const UI = {
         const destino = order.tipo_pedido === 'Mesa' ? `Mesa ${order.mesa}` : order.tipo_pedido;
         return `
             <article data-kitchen-order-id="${order.id_pedido}"
-                class="w-[260px] lg:w-[320px] bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-4 shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col gap-3 flex-shrink-0 select-none snap-start">
+                class="w-[260px] lg:w-[320px] bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-4
+                    shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col gap-3 flex-shrink-0 select-none snap-start">
                 <header class="flex items-center justify-between">
-                    <h3 class="font-bagel text-black text-[20px] lg:text-[24px] leading-tight">Pedido ${order.id_pedido}</h3>
+                    <h3 class="font-bagel text-black text-[20px] lg:text-[24px]
+                        leading-tight">Pedido ${order.id_pedido}</h3>
                     ${UI.Tag({ text: destino })}
                 </header>
                 ${UI.LineasPedido({ lineas: order.lineas })}
-                ${UI.Button({ label: 'Marcar listo', size: 'md', attrs: `data-pedido-accion="listo" data-pedido-id="${order.id_pedido}"`, extraClasses: 'w-full' })}
+                ${UI.Button({
+                    label: 'Marcar listo',
+                    size: 'md',
+                    attrs: `data-pedido-accion="listo" data-pedido-id="${order.id_pedido}"`,
+                    extraClasses: 'w-full'
+                })}
             </article>
         `;
     },
 
     // Tarjeta de mesa para Ventas según su estado
     MesaCard({ mesa }) {
-        const colores = { Libre: 'bg-[#EFE9E7]', Solicitada: 'bg-[#FFD8C7]', Ocupada: 'bg-[#F3DDD5]', Bloqueada: 'bg-[#BDBDBD]' };
+        const colores = {
+            Libre: 'bg-[#EFE9E7]',
+            Solicitada: 'bg-[#FFD8C7]',
+            Ocupada: 'bg-[#F3DDD5]',
+            Bloqueada: 'bg-[#BDBDBD]'
+        };
         const boton = (label, accion, variant = 'orange') =>
-            UI.Button({ label, variant, size: 'sm', attrs: `data-mesa-accion="${accion}" data-mesa-numero="${mesa.numero}"`, extraClasses: 'w-full' });
+            UI.Button({
+                label,
+                variant,
+                size: 'sm',
+                attrs: `data-mesa-accion="${accion}" data-mesa-numero="${mesa.numero}"`,
+                extraClasses: 'w-full'
+            });
         let acciones = '';
-        if (mesa.estado === 'Solicitada') acciones = boton('Aprobar', 'aprobar') + boton('Rechazar', 'rechazar', 'dark');
-        if (mesa.estado === 'Ocupada') acciones = boton('Liberar mesa', 'liberar', 'burgundy') + boton('Bloquear', 'bloquear', 'dark');
+        if (mesa.estado === 'Solicitada') {
+            acciones = boton('Aprobar', 'aprobar') + boton('Rechazar', 'rechazar', 'dark');
+        }
+        if (mesa.estado === 'Ocupada') {
+            acciones = boton('Liberar mesa', 'liberar', 'burgundy') + boton('Bloquear', 'bloquear', 'dark');
+        }
         if (mesa.estado === 'Libre') acciones = boton('Bloquear', 'bloquear', 'dark');
         if (mesa.estado === 'Bloqueada') acciones = boton('Desbloquear', 'desbloquear');
         return `
-            <article class="w-[150px] lg:w-[190px] ${colores[mesa.estado]} rounded-[22px] border-[2.5px] border-black p-3 flex flex-col gap-2 shadow-md select-none flex-shrink-0">
+            <article class="w-[150px] lg:w-[190px] ${colores[mesa.estado]} rounded-[22px] border-[2.5px] border-black
+                p-3 flex flex-col gap-2 shadow-md select-none flex-shrink-0">
                 <h3 class="font-bagel text-black text-[22px] leading-none">Mesa ${mesa.numero}</h3>
-                <p class="font-poppins font-semibold text-[13px] text-black">${mesa.estado === 'Solicitada' ? 'Quiere pedir' : mesa.estado}</p>
-                ${mesa.estado === 'Ocupada' ? `<p class="font-poppins text-[12px] text-black">Código: <strong>${esc(mesa.codigo_acceso)}</strong></p>` : ''}
+                <p class="font-poppins font-semibold text-[13px]
+                    text-black">${mesa.estado === 'Solicitada' ? 'Quiere pedir' : mesa.estado}</p>
+                ${mesa.estado === 'Ocupada' ? `<p class="font-poppins text-[12px]
+                    text-black">Código: <strong>${esc(mesa.codigo_acceso)}</strong></p>` : ''}
                 ${acciones}
             </article>
         `;
@@ -1066,7 +1375,9 @@ const UI = {
     BotonEscanear() {
         return `
             <button type="button" id="btn-abrir-escaner" aria-label="Escanear el QR de tu mesa"
-                class="fixed bottom-[104px] right-5 z-40 w-[62px] h-[62px] rounded-full bg-black text-white border-[2.5px] border-white shadow-brutal flex flex-col items-center justify-center gap-0.5 active:scale-90 transition-transform cursor-pointer">
+                class="fixed bottom-[104px] right-5 z-40 w-[62px] h-[62px] rounded-full bg-black text-white
+                    border-[2.5px] border-white shadow-brutal flex flex-col items-center justify-center gap-0.5
+                    active:scale-90 transition-transform cursor-pointer">
                 ${Icons.qr('w-7 h-7')}
                 <span class="font-poppins font-bold text-[9px] leading-none">MESA</span>
             </button>
@@ -1077,11 +1388,13 @@ const UI = {
     AvisoMesa({ mesa }) {
         if (!mesa) return '';
         const texto = mesa.estado === 'Aprobada'
-            ? `Pedido para la mesa ${mesa.numero} · código para tus acompañantes: <strong>${mesa.codigoAcceso}</strong>`
+            ? `Pedido para la mesa ${mesa.numero} · código para tus acompañantes: ` +
+                `<strong>${mesa.codigoAcceso}</strong>`
             : `Mesa ${mesa.numero}: esperando que Ventas abra tu mesa`;
         return `
             <p role="status" class="w-full max-w-2xl mx-auto px-4 mb-2">
-                <span class="block bg-black text-white font-poppins text-[13px] rounded-full px-4 py-2 text-center">${texto}</span>
+                <span class="block bg-black text-white font-poppins text-[13px] rounded-full px-4 py-2
+                    text-center">${texto}</span>
             </p>
         `;
     },
@@ -1089,24 +1402,36 @@ const UI = {
     // Tarjeta de producto en el inventario, con control de existencias
     InventoryCard({ product, deleteMode = false, stockCritico }) {
         const critico = (product.stock ?? 0) <= stockCritico;
-        const mas = 'w-[22px] h-[22px] rounded-full bg-[#EE5622] border border-white text-white text-[13px] font-bold leading-none flex items-center justify-center active:scale-90';
+        const mas = 'w-[22px] h-[22px] rounded-full bg-[#EE5622] border border-white text-white text-[13px] ' +
+            'font-bold leading-none flex items-center justify-center active:scale-90';
         return `
             <article data-inventory-prod-id="${product.id}"
-                class="w-full max-w-[200px] lg:max-w-[240px] bg-[#EFE9E7] rounded-[18px] border-[2.5px] border-black overflow-hidden shadow-md relative flex flex-col select-none">
-                <div class="w-full h-[100px] lg:h-[130px] bg-white border-b border-black/10 overflow-hidden flex-shrink-0">
+                class="w-full max-w-[200px] lg:max-w-[240px] bg-[#EFE9E7] rounded-[18px] border-[2.5px] border-black
+                    overflow-hidden shadow-md relative flex flex-col select-none">
+                <div class="w-full h-[100px] lg:h-[130px] bg-white border-b border-black/10 overflow-hidden
+                    flex-shrink-0">
                     <img src="${product.image}" alt="${esc(product.title)}" class="w-full h-full object-cover" />
                 </div>
                 <div class="p-2.5 flex flex-col justify-between flex-1 relative">
-                    <h3 class="text-[14px] lg:text-[16px] font-bold font-poppins text-black truncate leading-snug">${esc(product.title)}</h3>
-                    <p class="text-[12.5px] lg:text-[14px] font-bold font-poppins text-[#EE5622] mt-0.5 leading-none">${product.priceStr}</p>
-                    <div class="mt-2 self-start inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-white px-1 py-0.5 ${critico ? 'bg-[#DC2626]' : 'bg-black'}" title="${critico ? 'Stock crítico' : 'Existencias'}">
-                        <button type="button" data-stock-id="${product.id}" data-stock-delta="-1" class="${mas}" aria-label="Restar una unidad">−</button>
-                        <span class="font-poppins font-semibold text-white text-[11.5px] whitespace-nowrap">Stock: ${product.stock ?? 0}</span>
-                        <button type="button" data-stock-id="${product.id}" data-stock-delta="1" class="${mas}" aria-label="Sumar una unidad">+</button>
+                    <h3 class="text-[14px] lg:text-[16px] font-bold font-poppins text-black truncate
+                        leading-snug">${esc(product.title)}</h3>
+                    <p class="text-[12.5px] lg:text-[14px] font-bold font-poppins text-[#EE5622] mt-0.5
+                        leading-none">${product.priceStr}</p>
+                    <div class="mt-2 self-start inline-flex items-center gap-1.5 rounded-full border-[1.5px]
+                        border-white px-1 py-0.5 ${critico ? 'bg-[#DC2626]' : 'bg-black'}"
+                            title="${critico ? 'Stock crítico' : 'Existencias'}">
+                        <button type="button" data-stock-id="${product.id}" data-stock-delta="-1" class="${mas}"
+                            aria-label="Restar una unidad">−</button>
+                        <span class="font-poppins font-semibold text-white text-[11.5px]
+                            whitespace-nowrap">Stock: ${product.stock ?? 0}</span>
+                        <button type="button" data-stock-id="${product.id}" data-stock-delta="1" class="${mas}"
+                            aria-label="Sumar una unidad">+</button>
                     </div>
                     ${deleteMode ? `
                         <button type="button" data-delete-product-id="${product.id}" title="Eliminar producto"
-                            class="absolute bottom-2 right-2 w-[30px] h-[26px] bg-[#581E19] hover:bg-[#431612] text-white rounded-[8px] border-[1.5px] border-black flex items-center justify-center cursor-pointer transition-transform active:scale-90 shadow-sm z-10">
+                            class="absolute bottom-2 right-2 w-[30px] h-[26px] bg-[#581E19] hover:bg-[#431612]
+                                text-white rounded-[8px] border-[1.5px] border-black flex items-center justify-center
+                                cursor-pointer transition-transform active:scale-90 shadow-sm z-10">
                             <span class="text-[18px] font-bold font-poppins leading-none mb-0.5">-</span>
                         </button>
                     ` : ''}
@@ -1121,10 +1446,12 @@ const UI = {
             ? 'font-bagel text-[18px] sm:text-[20px] lg:text-[32px]'
             : 'font-poppins font-bold text-[13px] sm:text-[14px] lg:text-[17px]';
         return `
-            <div class="min-h-[135px] lg:min-h-[190px] bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-4 lg:p-6 shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col justify-start select-none">
+            <div class="min-h-[135px] lg:min-h-[190px] bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-4
+                lg:p-6 shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col justify-start select-none">
                 <span class="font-bagel text-black text-[14px] lg:text-[18px] leading-tight">${label}</span>
                 <span class="${fuente} text-black mt-1 leading-tight">${value}</span>
-                <span class="font-poppins text-black text-[12px] sm:text-[13px] lg:text-[16px] mt-1 font-normal leading-tight">${detail}</span>
+                <span class="font-poppins text-black text-[12px] sm:text-[13px] lg:text-[16px] mt-1 font-normal
+                    leading-tight">${detail}</span>
             </div>
         `;
     },
@@ -1134,15 +1461,22 @@ const UI = {
         return `
             <div class="relative">
                 <button type="button" id="${id}" aria-expanded="${open}"
-                    class="w-[220px] h-[44px] bg-white rounded-full border-[2px] border-black px-2 flex items-center justify-between shadow-md cursor-pointer select-none transition-transform active:scale-95">
-                    <span class="flex-1 h-[32px] bg-[#581E19] hover:bg-[#451612] rounded-full flex items-center justify-center px-4 transition-colors font-poppins font-bold text-white text-[13px] leading-none">${selected}</span>
-                    <span class="text-black ml-2 mr-1 transition-transform ${open ? 'rotate-180' : ''}">${Icons.chevronDown('w-5 h-5')}</span>
+                    class="w-[220px] h-[44px] bg-white rounded-full border-[2px] border-black px-2 flex items-center
+                        justify-between shadow-md cursor-pointer select-none transition-transform active:scale-95">
+                    <span class="flex-1 h-[32px] bg-[#581E19] hover:bg-[#451612] rounded-full flex items-center
+                        justify-center px-4 transition-colors font-poppins font-bold text-white text-[13px]
+                            leading-none">${selected}</span>
+                    <span class="text-black ml-2 mr-1 transition-transform
+                        ${open ? 'rotate-180' : ''}">${Icons.chevronDown('w-5 h-5')}</span>
                 </button>
                 ${open ? `
-                    <div class="absolute top-[48px] left-0 w-[220px] bg-white rounded-[18px] border-[2px] border-black shadow-xl py-1 z-30 overflow-hidden">
+                    <div class="absolute top-[48px] left-0 w-[220px] bg-white rounded-[18px] border-[2px] border-black
+                        shadow-xl py-1 z-30 overflow-hidden">
                         ${options.map(opt => `
                             <button type="button" ${optionAttr}="${opt}"
-                                class="w-full px-4 py-2 text-left font-poppins text-[13px] font-bold transition-colors cursor-pointer flex items-center justify-between ${selected === opt ? 'bg-[#581E19] text-white' : 'text-black hover:bg-black/5'}">
+                                class="w-full px-4 py-2 text-left font-poppins text-[13px] font-bold transition-colors
+                                    cursor-pointer flex items-center justify-between
+                                    ${selected === opt ? 'bg-[#581E19] text-white' : 'text-black hover:bg-black/5'}">
                                 <span>${opt}</span>
                                 ${selected === opt ? Icons.check('w-3.5 h-3.5') : ''}
                             </button>
@@ -1159,9 +1493,12 @@ const UI = {
             <div ${extraAttributes} role="checkbox" aria-checked="${checked}" tabindex="0" data-checked="${checked}"
                 class="custom-checkbox-wrapper inline-flex items-center gap-2.5 cursor-pointer select-none group">
                 <div class="check-icon-container transition-transform duration-150 group-active:scale-90 flex-shrink-0">
-                    ${checked ? Icons.checkboxChecked('w-[26px] h-[26px]') : Icons.checkboxUnchecked('w-[26px] h-[26px]')}
+                    ${checked
+                        ? Icons.checkboxChecked('w-[26px] h-[26px]')
+                        : Icons.checkboxUnchecked('w-[26px] h-[26px]')}
                 </div>
-                ${label ? `<span class="font-poppins text-[15px] font-medium text-black leading-snug">${label}</span>` : ''}
+                ${label ? `<span class="font-poppins text-[15px] font-medium text-black
+                    leading-snug">${label}</span>` : ''}
             </div>
         `;
     }
@@ -1177,36 +1514,41 @@ function floatingNav(activeTab = 'home', cartCount = 1, isEmbedded = false) {
     const isCart = activeTab === 'cart';
 
     const content = `
-        <div class="w-[280px] h-[64px] bg-[#EFE9E7] rounded-full p-1.5 flex items-center justify-between border-[2.5px] border-black shadow-brutal select-none">
+        <div class="w-[280px] h-[64px] bg-[#EFE9E7] rounded-full p-1.5 flex items-center justify-between border-[2.5px]
+            border-black shadow-brutal select-none">
             <button
                 type="button"
                 data-nav="home"
-                class="flex-1 h-full rounded-full flex flex-col items-center justify-center cursor-pointer transition-all duration-150 ${
+                class="flex-1 h-full rounded-full flex flex-col items-center justify-center cursor-pointer
+                    transition-all duration-150 ${
                     isHome
                         ? 'bg-[#EE5622] text-white shadow-sm'
                         : 'text-[#3A3A3A] hover:text-black'
                 }"
                 aria-label="Inicio"
             >
-                ${Icons.homeHouse("w-6 h-5", isHome ? "#FFFFFF" : "#3A3A3A")}
+                ${Icons.homeHouse('w-6 h-5', isHome ? '#FFFFFF' : '#3A3A3A')}
                 <span class="font-poppins font-bold text-[10.5px] mt-0.5 leading-none">HOME</span>
             </button>
 
             <button
                 type="button"
                 data-nav="cart"
-                class="relative flex-1 h-full rounded-full flex flex-col items-center justify-center cursor-pointer transition-all duration-150 ${
+                class="relative flex-1 h-full rounded-full flex flex-col items-center justify-center cursor-pointer
+                    transition-all duration-150 ${
                     isCart
                         ? 'bg-[#EE5622] text-white shadow-sm'
                         : 'text-[#3A3A3A] hover:text-black'
                 }"
                 aria-label="Carrito de compras"
             >
-                ${Icons.cartShopping("w-6 h-5", isCart ? "#FFFFFF" : "#3A3A3A")}
+                ${Icons.cartShopping('w-6 h-5', isCart ? '#FFFFFF' : '#3A3A3A')}
                 <span class="font-poppins font-bold text-[10.5px] mt-0.5 leading-none">CARRITO</span>
                 ${
                     cartCount > 0
-                        ? `<span class="absolute top-1 right-3 bg-[#EE5622] text-white text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center border-[1.5px] border-black leading-none ${isCart ? 'bg-black text-white border-white' : ''}">
+                        ? `<span class="absolute top-1 right-3 bg-[#EE5622] text-white text-[10px] font-bold
+                            min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center border-[1.5px]
+                            border-black leading-none ${isCart ? 'bg-black text-white border-white' : ''}">
                                 ${cartCount}
                             </span>`
                         : ''
@@ -1238,9 +1580,11 @@ function renderModals() {
 
     // Marco común de los avisos de mesa y pedido
     const ventana = (contenido) => `
-        <div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 select-none" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4
+            select-none" role="dialog" aria-modal="true">
             <div class="absolute inset-0" data-modal-close="true"></div>
-            <div class="relative w-full max-w-[360px] bg-[#F7F7F7] rounded-[32px] border-[2.5px] border-black p-6 shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col gap-4 z-10">
+            <div class="relative w-full max-w-[360px] bg-[#F7F7F7] rounded-[32px] border-[2.5px] border-black p-6
+                shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col gap-4 z-10">
                 ${contenido}
             </div>
         </div>
@@ -1256,8 +1600,19 @@ function renderModals() {
         return ventana(`
             ${titulo('¿Cómo quieres pedir?')}
             ${parrafo('Puedes ver el menú sin registrarte. Para enviar el pedido elige una opción:')}
-            ${UI.Button({ label: 'Estoy en el restaurante: escanear mi mesa', size: 'sm', attrs: 'data-abrir-escaner="true"', extraClasses: 'w-full px-4 py-3 h-auto' })}
-            ${UI.Button({ label: 'Pedir a domicilio o para recoger', variant: 'burgundy', size: 'sm', attrs: 'data-nav="cliente_auth"', extraClasses: 'w-full px-4 py-3 h-auto' })}
+            ${UI.Button({
+                label: 'Estoy en el restaurante: escanear mi mesa',
+                size: 'sm',
+                attrs: 'data-abrir-escaner="true"',
+                extraClasses: 'w-full px-4 py-3 h-auto'
+            })}
+            ${UI.Button({
+                label: 'Pedir a domicilio o para recoger',
+                variant: 'burgundy',
+                size: 'sm',
+                attrs: 'data-nav="cliente_auth"',
+                extraClasses: 'w-full px-4 py-3 h-auto'
+            })}
         `);
     }
 
@@ -1267,7 +1622,13 @@ function renderModals() {
             ${titulo('Escanea el QR de tu mesa')}
             <div id="lector-qr" class="w-full aspect-square bg-black rounded-[20px] overflow-hidden"></div>
             <p id="escaner-error" role="alert" class="hidden font-poppins text-[13px] text-[#B23A12] font-semibold"></p>
-            ${UI.Button({ label: 'Cancelar', variant: 'dark', size: 'sm', attrs: 'data-cerrar-escaner="true"', extraClasses: 'w-full' })}
+            ${UI.Button({
+                label: 'Cancelar',
+                variant: 'dark',
+                size: 'sm',
+                attrs: 'data-cerrar-escaner="true"',
+                extraClasses: 'w-full'
+            })}
         `);
     }
 
@@ -1278,7 +1639,8 @@ function renderModals() {
             <form class="flex gap-2" onsubmit="return false">
                 <label for="input-codigo-mesa" class="sr-only">Código de 4 dígitos</label>
                 <input id="input-codigo-mesa" type="text" inputmode="numeric" maxlength="4" placeholder="0000"
-                    class="flex-1 h-[50px] bg-white rounded-[16px] border-[2.5px] border-black px-4 font-bagel text-[24px] tracking-[0.4em] text-center focus:outline-none focus:border-[#EE5622]" />
+                    class="flex-1 h-[50px] bg-white rounded-[16px] border-[2.5px] border-black px-4 font-bagel
+                        text-[24px] tracking-[0.4em] text-center focus:outline-none focus:border-[#EE5622]" />
                 ${UI.Button({ label: 'Unirme', size: 'sm', attrs: 'id="btn-unirse-mesa"', extraClasses: 'px-5' })}
             </form>
             <p id="mesa-error" role="alert" class="hidden font-poppins text-[13px] text-[#B23A12] font-semibold"></p>
@@ -1286,25 +1648,53 @@ function renderModals() {
         const estados = {
             Pendiente: `
                 ${titulo(`Mesa ${m.numero}`)}
-                ${parrafo('Le avisamos a Ventas que llegaste. En cuanto abran tu mesa podrás pedir. Mientras tanto puedes mirar el menú.')}
-                <p class="font-poppins font-bold text-[14px] text-[#EE5622] animate-pulse" role="status">Esperando aprobación...</p>
-                ${UI.Button({ label: 'Ver el menú mientras espero', size: 'sm', attrs: 'data-modal-close="true"', extraClasses: 'w-full' })}
+                ${parrafo(
+                    'Le avisamos a Ventas que llegaste. En cuanto abran tu mesa podrás pedir. ' +
+                    'Mientras tanto puedes mirar el menú.'
+                )}
+                <p class="font-poppins font-bold text-[14px] text-[#EE5622]
+                    animate-pulse" role="status">Esperando aprobación...</p>
+                ${UI.Button({
+                    label: 'Ver el menú mientras espero',
+                    size: 'sm',
+                    attrs: 'data-modal-close="true"',
+                    extraClasses: 'w-full'
+                })}
             `,
             Aprobada: `
                 ${titulo(`Mesa ${m.numero} abierta`)}
-                ${parrafo('Ya puedes pedir desde tu celular. Si tus acompañantes también quieren pedir, compárteles este código:')}
+                ${parrafo(
+                    'Ya puedes pedir desde tu celular. Si tus acompañantes también quieren pedir, ' +
+                    'compárteles este código:'
+                )}
                 <p class="font-bagel text-[40px] text-center tracking-[0.3em] text-black">${m.codigoAcceso}</p>
-                ${UI.Button({ label: 'Ver el menú', size: 'sm', attrs: 'data-modal-close="true"', extraClasses: 'w-full' })}
+                ${UI.Button({
+                    label: 'Ver el menú',
+                    size: 'sm',
+                    attrs: 'data-modal-close="true"',
+                    extraClasses: 'w-full'
+                })}
             `,
             Unirse: `
                 ${titulo(`Mesa ${m.numero}`)}
-                ${parrafo(esc(m.mensaje || 'Esta mesa ya está abierta. Escribe el código de 4 dígitos que tiene tu acompañante.'))}
+                ${parrafo(esc(
+                    m.mensaje || 'Esta mesa ya está abierta. ' +
+                        'Escribe el código de 4 dígitos que tiene tu acompañante.'
+                ))}
                 ${campoCodigo}
             `,
             Cerrada: `
                 ${titulo('Tu mesa se cerró')}
-                ${parrafo(esc(m.mensaje || 'La atención de esta mesa terminó. Si sigues en el restaurante, escanea de nuevo el QR.'))}
-                ${UI.Button({ label: 'Entendido', size: 'sm', attrs: 'data-olvidar-mesa="true"', extraClasses: 'w-full' })}
+                ${parrafo(esc(
+                    m.mensaje || 'La atención de esta mesa terminó. ' +
+                        'Si sigues en el restaurante, escanea de nuevo el QR.'
+                ))}
+                ${UI.Button({
+                    label: 'Entendido',
+                    size: 'sm',
+                    attrs: 'data-olvidar-mesa="true"',
+                    extraClasses: 'w-full'
+                })}
             `
         };
         return ventana(estados[m.estado] || estados.Cerrada);
@@ -1313,40 +1703,62 @@ function renderModals() {
     // Modal 1: personalización de producto
     if (Store.activeModal === 'product_options') {
         const p = Store.selectedProduct || Store.products[0];
-        const state = Store.productModal || { quantity: 1, addons: { queso: false, carne: false }, tipo: 'Aliñada', tamano: 'Mediano', note: '' };
+        const state = Store.productModal || {
+            quantity: 1,
+            addons: { queso: false, carne: false },
+            tipo: 'Aliñada',
+            tamano: 'Mediano',
+            note: ''
+        };
         const { precio, etiquetas } = Store.calcularOpciones(p, state);
         const totalFormatted = `${(precio * state.quantity).toLocaleString('en-US')} COP`;
-        const chip = (activo) => `h-[34px] px-4 rounded-full border-[2px] border-black font-poppins font-semibold text-[13px] cursor-pointer transition-all active:scale-95 ${activo ? 'bg-[#EE5622] text-white' : 'bg-white text-black'}`;
+        const chip = (activo) => 'h-[34px] px-4 rounded-full border-[2px] border-black font-poppins font-semibold ' +
+            'text-[13px] cursor-pointer transition-all active:scale-95 ' +
+            (activo ? 'bg-[#EE5622] text-white' : 'bg-white text-black');
 
         return `
-            <div id="modal-product-options-overlay" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 select-none">
+            <div id="modal-product-options-overlay" class="fixed inset-0 bg-black/60 z-50 flex items-center
+                justify-center p-4 select-none">
                 <div class="absolute inset-0" data-modal-close="true"></div>
-                <div class="relative w-full max-w-[362px] max-h-[92vh] overflow-y-auto no-scrollbar bg-[#EFE9E7] rounded-[28px] border-[2px] border-black p-5 pt-6 pb-5 shadow-2xl flex flex-col z-10">
+                <div class="relative w-full max-w-[362px] max-h-[92vh] overflow-y-auto no-scrollbar bg-[#EFE9E7]
+                    rounded-[28px] border-[2px] border-black p-5 pt-6 pb-5 shadow-2xl flex flex-col z-10">
 
-                    <h2 class="font-poppins font-bold text-[25px] text-[#EE5622] leading-tight mb-1">¿Cómo lo quieres?</h2>
+                    <h2 class="font-poppins font-bold text-[25px] text-[#EE5622] leading-tight
+                        mb-1">¿Cómo lo quieres?</h2>
                     <p class="font-poppins font-semibold text-[15px] text-black mb-2.5">${esc(p.title)}</p>
 
                     <h3 class="font-poppins font-bold text-[17px] text-black mb-1.5">Ahora tienes:</h3>
                     <div class="flex flex-wrap items-center gap-1.5 mb-3">
-                        ${etiquetas.map(t => `<span class="inline-flex items-center h-[22px] bg-[#EE5622] text-white text-[11.5px] font-poppins font-semibold px-2.5 rounded-full">${t}</span>`).join('')}
-                        <span class="inline-flex items-center h-[22px] bg-[#EE5622] text-white text-[11.5px] font-poppins font-semibold px-2.5 rounded-full">x${state.quantity}</span>
+                        ${etiquetas.map(t => `<span class="inline-flex items-center h-[22px] bg-[#EE5622] text-white
+                            text-[11.5px] font-poppins font-semibold px-2.5 rounded-full">${t}</span>`).join('')}
+                        <span class="inline-flex items-center h-[22px] bg-[#EE5622] text-white text-[11.5px]
+                            font-poppins font-semibold px-2.5 rounded-full">x${state.quantity}</span>
                     </div>
 
                     ${p.tipo === 'arepa' ? `
                         <h3 class="font-poppins font-bold text-[17px] text-black mb-1.5">Tipo de arepa</h3>
                         <div class="flex gap-2 mb-3">
-                            ${Store.TIPOS_AREPA.map(t => `<button type="button" data-set-option="tipo" data-value="${t.nombre}" class="${chip(state.tipo === t.nombre)}">${t.nombre}${t.ajuste ? ` (${t.ajuste.toLocaleString('en-US')})` : ''}</button>`).join('')}
+                            ${Store.TIPOS_AREPA.map(t => `<button type="button" data-set-option="tipo"
+                                data-value="${t.nombre}" class="${chip(state.tipo === t.nombre)}">${t.nombre}${
+                                    t.ajuste ? ` (${t.ajuste.toLocaleString('en-US')})` : ''
+                                }</button>`).join('')}
                         </div>
                         <h3 class="font-poppins font-bold text-[17px] text-black mb-2">Añadidos</h3>
                         <div class="flex flex-col space-y-2.5 mb-3">
-                            ${Store.ANADIDOS.map(a => UI.Checkbox({ checked: state.addons[a.clave], label: `${a.nombre} (+${a.precio.toLocaleString('en-US')} COP)`, extraAttributes: `data-toggle-addon="${a.clave}"` })).join('')}
+                            ${Store.ANADIDOS.map(a => UI.Checkbox({
+                                checked: state.addons[a.clave],
+                                label: `${a.nombre} (+${a.precio.toLocaleString('en-US')} COP)`,
+                                extraAttributes: `data-toggle-addon="${a.clave}"`
+                            })).join('')}
                         </div>
                     ` : ''}
 
                     ${p.tipo === 'bebida' ? `
                         <h3 class="font-poppins font-bold text-[17px] text-black mb-1.5">Tamaño</h3>
                         <div class="flex flex-wrap gap-2 mb-3">
-                            ${Store.TAMANOS.map(t => `<button type="button" data-set-option="tamano" data-value="${t.nombre}" class="${chip(state.tamano === t.nombre)}">${t.nombre}</button>`).join('')}
+                            ${Store.TAMANOS.map(t => `<button type="button" data-set-option="tamano"
+                                data-value="${t.nombre}"
+                                class="${chip(state.tamano === t.nombre)}">${t.nombre}</button>`).join('')}
                         </div>
                     ` : ''}
 
@@ -1354,11 +1766,14 @@ function renderModals() {
                         Cantidad
                     </h3>
 
-                    <div class="inline-flex items-center gap-1.5 h-[42px] border-[1.5px] border-black rounded-[14px] px-1 py-0.5 select-none self-start mb-3">
+                    <div class="inline-flex items-center gap-1.5 h-[42px] border-[1.5px] border-black rounded-[14px]
+                        px-1 py-0.5 select-none self-start mb-3">
                         <button
                             type="button"
                             data-modal-qty-return="true"
-                            class="h-[32px] bg-[#581E19] hover:bg-[#431612] text-white text-[11.5px] font-poppins px-3 rounded-full flex items-center justify-center cursor-pointer transition-all active:scale-95"
+                            class="h-[32px] bg-[#581E19] hover:bg-[#431612] text-white text-[11.5px] font-poppins px-3
+                                rounded-full flex items-center justify-center cursor-pointer transition-all
+                                active:scale-95"
                         >
                             Devolver todo
                         </button>
@@ -1366,19 +1781,24 @@ function renderModals() {
                         <button
                             type="button"
                             data-modal-qty-delta="-1"
-                            class="w-[28px] h-[32px] bg-[#EE5622] hover:bg-[#d94716] text-white text-[16px] font-poppins font-bold rounded-full flex items-center justify-center cursor-pointer transition-all active:scale-95"
+                            class="w-[28px] h-[32px] bg-[#EE5622] hover:bg-[#d94716] text-white text-[16px] font-poppins
+                                font-bold rounded-full flex items-center justify-center cursor-pointer transition-all
+                                active:scale-95"
                         >
                             -
                         </button>
 
-                        <div class="h-[32px] bg-[#EE5622] text-white text-[11.5px] font-poppins font-semibold px-3 rounded-full flex items-center justify-center">
+                        <div class="h-[32px] bg-[#EE5622] text-white text-[11.5px] font-poppins font-semibold px-3
+                            rounded-full flex items-center justify-center">
                             Cantidad: ${state.quantity}
                         </div>
 
                         <button
                             type="button"
                             data-modal-qty-delta="1"
-                            class="w-[28px] h-[32px] bg-[#EE5622] hover:bg-[#d94716] text-white text-[16px] font-poppins font-bold rounded-full flex items-center justify-center cursor-pointer transition-all active:scale-95"
+                            class="w-[28px] h-[32px] bg-[#EE5622] hover:bg-[#d94716] text-white text-[16px] font-poppins
+                                font-bold rounded-full flex items-center justify-center cursor-pointer transition-all
+                                active:scale-95"
                         >
                             +
                         </button>
@@ -1393,10 +1813,13 @@ function renderModals() {
                         type="text"
                         value="${esc(state.note || '')}"
                         placeholder="Mensaje para cocina"
-                        class="w-full h-[44px] bg-white border-[1.5px] border-black rounded-full px-4 font-poppins text-[14px] text-black placeholder-[#9E9E9E] outline-none shadow-sm focus:border-[#EE5622] mb-4"
+                        class="w-full h-[44px] bg-white border-[1.5px] border-black rounded-full px-4 font-poppins
+                            text-[14px] text-black placeholder-[#9E9E9E] outline-none shadow-sm focus:border-[#EE5622]
+                            mb-4"
                     />
 
-                    <div class="w-full bg-[#1A1A1A] text-white rounded-[24px] p-3.5 pl-5 pr-3 flex items-center justify-between shadow-xl select-none">
+                    <div class="w-full bg-[#1A1A1A] text-white rounded-[24px] p-3.5 pl-5 pr-3 flex items-center
+                        justify-between shadow-xl select-none">
                         <div class="flex flex-col">
                             <span class="font-poppins text-[12px] text-[#A0A0A0] block leading-tight">total:</span>
                             <span class="font-poppins font-bold text-[18px] text-white block leading-tight mt-0.5">
@@ -1407,7 +1830,9 @@ function renderModals() {
                         <button
                             type="button"
                             id="btn-modal-confirm-add"
-                            class="h-[46px] bg-[#EE5622] hover:bg-[#d94716] text-white font-poppins font-bold text-[14px] px-5 rounded-full flex items-center justify-center cursor-pointer transition-all active:scale-95 shadow"
+                            class="h-[46px] bg-[#EE5622] hover:bg-[#d94716] text-white font-poppins font-bold
+                                text-[14px] px-5 rounded-full flex items-center justify-center cursor-pointer
+                                transition-all active:scale-95 shadow"
                         >
                             Agregar al carrito
                         </button>
@@ -1424,8 +1849,10 @@ function renderModals() {
             <div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 select-none">
                 <div class="absolute inset-0" data-modal-close="true"></div>
 
-                <div class="relative w-full max-w-[340px] sm:max-w-[360px] bg-[#F7F7F7] rounded-[38px] p-7 pt-8 pb-9 shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col items-start z-10">
-                    <h2 class="font-poppins font-extrabold text-black text-[28px] sm:text-[30px] tracking-tight leading-none text-left">
+                <div class="relative w-full max-w-[340px] sm:max-w-[360px] bg-[#F7F7F7] rounded-[38px] p-7 pt-8 pb-9
+                    shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col items-start z-10">
+                    <h2 class="font-poppins font-extrabold text-black text-[28px] sm:text-[30px] tracking-tight
+                        leading-none text-left">
                         ¿Será domicilio?
                     </h2>
           
@@ -1435,7 +1862,10 @@ function renderModals() {
                         <button
                             type="button"
                             id="btn-delivery-yes"
-                            class="w-[100px] sm:w-[110px] h-[64px] bg-[#EE5622] hover:bg-[#d94716] text-white font-poppins font-bold text-[22px] rounded-[22px] border-[2.5px] border-black shadow-[0_6px_16px_rgba(0,0,0,0.25)] flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
+                            class="w-[100px] sm:w-[110px] h-[64px] bg-[#EE5622] hover:bg-[#d94716] text-white
+                                font-poppins font-bold text-[22px] rounded-[22px] border-[2.5px] border-black
+                                shadow-[0_6px_16px_rgba(0,0,0,0.25)] flex items-center justify-center
+                                transition-transform active:scale-95 cursor-pointer"
                         >
                             Sí
                         </button>
@@ -1443,7 +1873,10 @@ function renderModals() {
                         <button
                             type="button"
                             id="btn-delivery-no"
-                            class="w-[100px] sm:w-[110px] h-[64px] bg-[#752814] hover:bg-[#5e1f0e] text-white font-poppins font-bold text-[22px] rounded-[22px] border-[2.5px] border-black shadow-[0_6px_16px_rgba(0,0,0,0.25)] flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
+                            class="w-[100px] sm:w-[110px] h-[64px] bg-[#752814] hover:bg-[#5e1f0e] text-white
+                                font-poppins font-bold text-[22px] rounded-[22px] border-[2.5px] border-black
+                                shadow-[0_6px_16px_rgba(0,0,0,0.25)] flex items-center justify-center
+                                transition-transform active:scale-95 cursor-pointer"
                         >
                             No
                         </button>
@@ -1459,29 +1892,36 @@ function renderModals() {
             <div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 select-none">
                 <div class="absolute inset-0" data-modal-close="true"></div>
 
-                <div class="relative w-full max-w-[360px] sm:max-w-[400px] bg-[#F7F7F7] rounded-[38px] p-7 pt-8 pb-9 shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col items-start z-10">
-                    <h2 class="font-poppins font-extrabold text-black text-[26px] sm:text-[28px] tracking-tight leading-none text-left">
+                <div class="relative w-full max-w-[360px] sm:max-w-[400px] bg-[#F7F7F7] rounded-[38px] p-7 pt-8 pb-9
+                    shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col items-start z-10">
+                    <h2 class="font-poppins font-extrabold text-black text-[26px] sm:text-[28px] tracking-tight
+                        leading-none text-left">
                         Ingresa tu domicilio
                     </h2>
           
                     <div class="w-[210px] h-[5px] bg-[#EE5622] rounded-full mt-2 mb-8"></div>
 
                     <div class="flex items-center gap-3 w-full mt-1">
-                        <div class="flex-1 h-[54px] bg-white rounded-[20px] border-[2.5px] border-black px-4 flex items-center shadow-sm">
+                        <div class="flex-1 h-[54px] bg-white rounded-[20px] border-[2.5px] border-black px-4 flex
+                            items-center shadow-sm">
                             <input
                                 id="input-delivery-address"
                                 type="text"
                                 placeholder="Calle, número y barrio"
                                 maxlength="200"
                                 value="${esc(Store.deliveryAddress || '')}"
-                                class="w-full bg-transparent font-poppins text-[16px] text-black placeholder:text-[#888888] placeholder:font-normal focus:outline-none text-center"
+                                class="w-full bg-transparent font-poppins text-[16px] text-black
+                                    placeholder:text-[#888888] placeholder:font-normal focus:outline-none text-center"
                             />
                         </div>
 
                         <button
                             type="button"
                             id="btn-submit-delivery-address"
-                            class="h-[54px] px-6 sm:px-7 bg-[#EE5622] hover:bg-[#d94716] text-white font-poppins font-bold text-[18px] rounded-[20px] border-[2.5px] border-black shadow-[0_6px_16px_rgba(0,0,0,0.25)] flex items-center justify-center transition-transform active:scale-95 cursor-pointer flex-shrink-0"
+                            class="h-[54px] px-6 sm:px-7 bg-[#EE5622] hover:bg-[#d94716] text-white font-poppins
+                                font-bold text-[18px] rounded-[20px] border-[2.5px] border-black
+                                shadow-[0_6px_16px_rgba(0,0,0,0.25)] flex items-center justify-center
+                                transition-transform active:scale-95 cursor-pointer flex-shrink-0"
                         >
                             Enviar
                         </button>
@@ -1502,9 +1942,12 @@ function renderModals() {
             <div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 select-none">
                 <div class="absolute inset-0" data-modal-close="true"></div>
 
-                <div class="relative w-full max-w-[360px] sm:max-w-[390px] bg-[#F7F7F7] rounded-[38px] p-6 sm:p-7 pt-7 pb-8 shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col items-start z-10 max-h-[92vh] overflow-y-auto no-scrollbar">
+                <div class="relative w-full max-w-[360px] sm:max-w-[390px] bg-[#F7F7F7] rounded-[38px] p-6 sm:p-7 pt-7
+                    pb-8 shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col items-start z-10 max-h-[92vh]
+                    overflow-y-auto no-scrollbar">
           
-                    <h2 class="font-poppins font-extrabold text-black text-[25px] sm:text-[27px] tracking-tight leading-tight text-left">
+                    <h2 class="font-poppins font-extrabold text-black text-[25px] sm:text-[27px] tracking-tight
+                        leading-tight text-left">
                         Estos son tus productos
                     </h2>
 
@@ -1522,39 +1965,56 @@ function renderModals() {
                     </div>
 
                     ${enMesa ? `
-                        <p class="font-poppins font-bold text-[15px] text-[#EE5622] mb-2">Pedido para la mesa ${Store.mesa.numero}</p>
-                        <label for="input-customer-name" class="font-poppins font-semibold text-[13px] text-black mb-1">Tu nombre, para entregarte el pedido</label>
-                        <div class="w-full h-[46px] bg-white rounded-[16px] border-[2px] border-black px-4 flex items-center mb-5 shadow-sm">
+                        <p class="font-poppins font-bold text-[15px] text-[#EE5622]
+                            mb-2">Pedido para la mesa ${Store.mesa.numero}</p>
+                        <label for="input-customer-name" class="font-poppins font-semibold text-[13px] text-black
+                            mb-1">Tu nombre, para entregarte el pedido</label>
+                        <div class="w-full h-[46px] bg-white rounded-[16px] border-[2px] border-black px-4 flex
+                            items-center mb-5 shadow-sm">
                             <input id="input-customer-name" type="text" maxlength="60" autocomplete="given-name"
                                 placeholder="Ingresa tu nombre" value="${esc(Store.customerName || '')}"
-                                class="w-full bg-transparent font-poppins text-[15px] text-black placeholder:text-[#888888] placeholder:font-normal focus:outline-none" />
+                                class="w-full bg-transparent font-poppins text-[15px] text-black
+                                    placeholder:text-[#888888] placeholder:font-normal focus:outline-none" />
                         </div>
                     ` : `
-                        <p class="font-poppins font-bold text-[15px] text-[#EE5622] mb-4">${conEnvio ? 'A domicilio' : 'Para recoger'} · ${esc(Store.sesion ? Store.sesion.nombre : '')}</p>
+                        <p class="font-poppins
+                            font-bold
+                            text-[15px]
+                            text-[#EE5622]
+                            mb-4">${conEnvio ? 'A domicilio' : 'Para recoger'} · ${
+                                esc(Store.sesion ? Store.sesion.nombre : '')
+                            }</p>
                     `}
 
                     <div class="w-full space-y-3 mb-2">
                         ${Store.cartItems.map(item => `
                             <div class="flex flex-col w-full select-none">
-                                <div class="flex items-center justify-between font-poppins text-[15px] sm:text-[16px] text-black font-medium leading-tight">
-                                    <span class="truncate pr-2">${esc(item.title)} &nbsp; <span class="font-normal text-[14px]">x${item.qty}</span></span>
-                                    <span class="font-normal flex-shrink-0">${(item.price * item.qty).toLocaleString('en-US')}</span>
+                                <div class="flex items-center justify-between font-poppins text-[15px] sm:text-[16px]
+                                    text-black font-medium leading-tight">
+                                    <span class="truncate pr-2">${esc(item.title)} &nbsp; <span class="font-normal
+                                        text-[14px]">x${item.qty}</span></span>
+                                    <span class="font-normal
+                                        flex-shrink-0">${(item.price * item.qty).toLocaleString('en-US')}</span>
                                 </div>
                                 <div class="h-[4.5px] w-[70%] max-w-[220px] bg-[#9CA3AF] rounded-full mt-1 mb-1"></div>
 
                                 ${item.tag && !item.tag.startsWith('x') ? `
-                                    <div class="font-poppins text-[13px] text-[#888888] font-medium leading-tight pl-0.5 mt-0.5">
+                                    <div class="font-poppins text-[13px] text-[#888888] font-medium leading-tight pl-0.5
+                                        mt-0.5">
                                         ${esc(item.tag)}
                                     </div>
-                                    <div class="h-[4px] w-[55%] max-w-[170px] bg-[#9CA3AF] rounded-full mt-1 mb-1"></div>
+                                    <div class="h-[4px] w-[55%] max-w-[170px] bg-[#9CA3AF] rounded-full mt-1
+                                        mb-1"></div>
                                 ` : ''}
                             </div>
                         `).join('')}
 
                         ${conEnvio ? `
                             <div class="flex flex-col w-full select-none pt-1">
-                                <div class="flex items-center justify-between font-poppins text-[15px] sm:text-[16px] text-black font-medium leading-tight">
-                                    <span class="truncate pr-2">Envío: &nbsp; <span class="font-normal text-[14px] text-gray-700">${esc(Store.deliveryAddress)}</span></span>
+                                <div class="flex items-center justify-between font-poppins text-[15px] sm:text-[16px]
+                                    text-black font-medium leading-tight">
+                                    <span class="truncate pr-2">Envío: &nbsp; <span class="font-normal text-[14px]
+                                        text-gray-700">${esc(Store.deliveryAddress)}</span></span>
                                     <span class="font-normal flex-shrink-0">2,000</span>
                                 </div>
                                 <div class="h-[4.5px] w-[70%] max-w-[220px] bg-[#9CA3AF] rounded-full mt-1 mb-1"></div>
@@ -1568,12 +2028,15 @@ function renderModals() {
                         </span>
                     </div>
 
-                    <p id="pedido-error" role="alert" class="hidden font-poppins text-[13px] text-[#B23A12] font-semibold mb-2"></p>
+                    <p id="pedido-error" role="alert" class="hidden font-poppins text-[13px] text-[#B23A12]
+                        font-semibold mb-2"></p>
 
                     <button
                         type="button"
                         id="btn-enviar-pedido"
-                        class="h-[52px] px-8 bg-[#EE5622] hover:bg-[#d94716] text-white font-poppins font-bold text-[18px] rounded-[18px] border-[2.5px] border-black shadow-[0_6px_16px_rgba(0,0,0,0.25)] flex items-center justify-center transition-transform active:scale-95 cursor-pointer mt-1"
+                        class="h-[52px] px-8 bg-[#EE5622] hover:bg-[#d94716] text-white font-poppins font-bold
+                            text-[18px] rounded-[18px] border-[2.5px] border-black shadow-[0_6px_16px_rgba(0,0,0,0.25)]
+                            flex items-center justify-center transition-transform active:scale-95 cursor-pointer mt-1"
                     >
                         Enviar pedido
                     </button>
@@ -1599,12 +2062,16 @@ function renderModals() {
         const currentCategory = f.category || (Store.categories[0] || 'Arepas');
 
         return `
-            <div id="modal-new-product-overlay" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 select-none">
+            <div id="modal-new-product-overlay" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center
+                p-4 select-none">
                 <div class="absolute inset-0" data-modal-close="true"></div>
 
-                <div class="relative w-full max-w-[340px] sm:max-w-[360px] bg-[#EFE9E7] rounded-[36px] border-[2.5px] border-black p-6 pt-6 pb-6 shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col z-10 max-h-[92vh] overflow-y-auto no-scrollbar animate-fade-in">
+                <div class="relative w-full max-w-[340px] sm:max-w-[360px] bg-[#EFE9E7] rounded-[36px] border-[2.5px]
+                    border-black p-6 pt-6 pb-6 shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col z-10 max-h-[92vh]
+                    overflow-y-auto no-scrollbar animate-fade-in">
           
-                    <h2 class="font-poppins font-extrabold text-[#EE5622] text-[28px] sm:text-[30px] tracking-tight leading-none mb-4">
+                    <h2 class="font-poppins font-extrabold text-[#EE5622] text-[28px] sm:text-[30px] tracking-tight
+                        leading-none mb-4">
                         Nuevo producto
                     </h2>
 
@@ -1617,7 +2084,9 @@ function renderModals() {
                             <button
                                 type="button"
                                 id="btn-cat-add"
-                                class="w-[36px] h-[36px] bg-[#EE5622] hover:bg-[#d94716] text-white rounded-[11px] border-[2px] border-black flex items-center justify-center font-bold text-[22px] leading-none shadow-sm cursor-pointer active:scale-95 transition-transform"
+                                class="w-[36px] h-[36px] bg-[#EE5622] hover:bg-[#d94716] text-white rounded-[11px]
+                                    border-[2px] border-black flex items-center justify-center font-bold text-[22px]
+                                    leading-none shadow-sm cursor-pointer active:scale-95 transition-transform"
                                 title="Agregar nueva categoría"
                             >
                                 +
@@ -1626,7 +2095,9 @@ function renderModals() {
                             <button
                                 type="button"
                                 id="btn-cat-delete"
-                                class="w-[36px] h-[36px] bg-[#541B17] hover:bg-[#3d1310] text-white rounded-[11px] border-[2px] border-black flex items-center justify-center font-bold text-[22px] leading-none shadow-sm cursor-pointer active:scale-95 transition-transform"
+                                class="w-[36px] h-[36px] bg-[#541B17] hover:bg-[#3d1310] text-white rounded-[11px]
+                                    border-[2px] border-black flex items-center justify-center font-bold text-[22px]
+                                    leading-none shadow-sm cursor-pointer active:scale-95 transition-transform"
                                 title="Eliminar categoría actual"
                             >
                                 -
@@ -1635,40 +2106,51 @@ function renderModals() {
                             <button
                                 type="button"
                                 id="btn-cat-edit"
-                                class="w-[36px] h-[36px] bg-[#E87A54] hover:bg-[#d46742] text-white rounded-[11px] border-[2px] border-black flex items-center justify-center shadow-sm cursor-pointer active:scale-95 transition-transform"
+                                class="w-[36px] h-[36px] bg-[#E87A54] hover:bg-[#d46742] text-white rounded-[11px]
+                                    border-[2px] border-black flex items-center justify-center shadow-sm cursor-pointer
+                                    active:scale-95 transition-transform"
                                 title="Renombrar categoría actual"
                             >
-                                ${Icons.pencil("w-4 h-4 text-white")}
+                                ${Icons.pencil('w-4 h-4 text-white')}
                             </button>
                         </div>
 
                         <div class="relative w-full">
                             <div
                                 id="btn-toggle-cat-dropdown"
-                                class="w-full h-[48px] bg-white border-[2px] border-black rounded-full p-1.5 flex items-center justify-between shadow-sm cursor-pointer select-none"
+                                class="w-full h-[48px] bg-white border-[2px] border-black rounded-full p-1.5 flex
+                                    items-center justify-between shadow-sm cursor-pointer select-none"
                             >
-                                <div class="bg-[#541B17] text-white font-poppins font-bold text-[14.5px] px-5 py-1.5 rounded-full flex items-center shadow-sm">
+                                <div class="bg-[#541B17] text-white font-poppins font-bold text-[14.5px] px-5 py-1.5
+                                    rounded-full flex items-center shadow-sm">
                                     ${currentCategory}
                                 </div>
 
-                                <div class="w-[30px] h-[30px] bg-[#541B17] text-white rounded-full flex items-center justify-center mr-0.5">
-                                    ${Icons.triangleDown("w-3 h-3 text-white fill-white")}
+                                <div class="w-[30px] h-[30px] bg-[#541B17] text-white rounded-full flex items-center
+                                    justify-center mr-0.5">
+                                    ${Icons.triangleDown('w-3 h-3 text-white fill-white')}
                                 </div>
                             </div>
 
                             ${f.showCategoryDropdown ? `
-                                <div class="absolute top-[54px] left-0 right-0 bg-white border-[2px] border-black rounded-[20px] p-2 shadow-2xl z-30 space-y-1 animate-fade-in">
+                                <div class="absolute top-[54px] left-0 right-0 bg-white border-[2px] border-black
+                                    rounded-[20px] p-2 shadow-2xl z-30 space-y-1 animate-fade-in">
                                     ${Store.categories.map(cat => `
                                         <div
                                             data-select-new-cat="${cat}"
-                                            class="px-4 py-2 rounded-[14px] font-poppins font-bold text-[13.5px] cursor-pointer flex items-center justify-between transition-colors ${
+                                            class="px-4 py-2 rounded-[14px] font-poppins font-bold text-[13.5px]
+                                                cursor-pointer flex items-center justify-between transition-colors ${
                                                 cat.toLowerCase() === currentCategory.toLowerCase()
                                                     ? 'bg-[#541B17] text-white'
                                                     : 'text-black hover:bg-[#FCE5DC]'
                                             }"
                                         >
                                             <span>${cat}</span>
-                                            ${cat.toLowerCase() === currentCategory.toLowerCase() ? Icons.check('w-4 h-4') : ''}
+                                            ${
+                                                cat.toLowerCase() === currentCategory.toLowerCase()
+                                                    ? Icons.check('w-4 h-4')
+                                                    : ''
+                                            }
                                         </div>
                                     `).join('')}
                                 </div>
@@ -1684,13 +2166,16 @@ function renderModals() {
                         <div class="flex items-center gap-3 w-full">
                             <div
                                 id="btn-select-prod-icon"
-                                class="w-[84px] h-[84px] bg-[#FCE5DC] border-[2px] border-black rounded-[22px] flex flex-col items-center justify-center cursor-pointer shadow-sm relative group active:scale-95 transition-all flex-shrink-0 overflow-hidden"
+                                class="w-[84px] h-[84px] bg-[#FCE5DC] border-[2px] border-black rounded-[22px] flex
+                                    flex-col items-center justify-center cursor-pointer shadow-sm relative group
+                                    active:scale-95 transition-all flex-shrink-0 overflow-hidden"
                                 title="Cambiar imagen o ícono"
                             >
                                 ${f.image && f.image !== './assets/img_arepa_queso.jpg' ? `
-                                    <img src="${f.image}" alt="Icono" class="w-10 h-10 object-cover rounded-full border border-black/20" />
+                                    <img src="${f.image}" alt="Icono" class="w-10 h-10 object-cover rounded-full border
+                                        border-black/20" />
                                 ` : `
-                                    ${Icons.foodOutline("w-8 h-8 text-[#541B17]")}
+                                    ${Icons.foodOutline('w-8 h-8 text-[#541B17]')}
                                 `}
                                 <span class="font-poppins font-bold text-[12px] text-black leading-none mt-1">
                                     ${f.iconLabel || 'Icono'}
@@ -1703,7 +2188,9 @@ function renderModals() {
                                     type="text"
                                     placeholder="Ingrese nombre"
                                     value="${f.name || ''}"
-                                    class="w-full h-[38px] bg-white border-[2px] border-black rounded-full px-4 font-poppins text-[13px] text-black placeholder:text-[#9E9E9E] placeholder:font-normal focus:outline-none shadow-sm"
+                                    class="w-full h-[38px] bg-white border-[2px] border-black rounded-full px-4
+                                        font-poppins text-[13px] text-black placeholder:text-[#9E9E9E]
+                                        placeholder:font-normal focus:outline-none shadow-sm"
                                 />
 
                                 <input
@@ -1711,29 +2198,44 @@ function renderModals() {
                                     type="text"
                                     placeholder="0000-COP"
                                     value="${f.price || ''}"
-                                    class="w-full h-[38px] bg-white border-[2px] border-black rounded-full px-4 font-poppins text-[13px] text-black placeholder:text-[#9E9E9E] placeholder:font-normal focus:outline-none shadow-sm"
+                                    class="w-full h-[38px] bg-white border-[2px] border-black rounded-full px-4
+                                        font-poppins text-[13px] text-black placeholder:text-[#9E9E9E]
+                                        placeholder:font-normal focus:outline-none shadow-sm"
                                 />
                             </div>
                         </div>
 
                         ${f.showIconPicker ? `
-                            <div class="w-full bg-white border-[2px] border-black rounded-[20px] p-3 mt-2 shadow-xl z-20 space-y-2 animate-fade-in">
+                            <div class="w-full bg-white border-[2px] border-black rounded-[20px] p-3 mt-2 shadow-xl z-20
+                                space-y-2 animate-fade-in">
                                 <p class="font-poppins font-bold text-xs text-black mb-1">Selecciona una imagen:</p>
                                 <div class="grid grid-cols-4 gap-2">
-                                    <div data-pick-icon="./assets/img_arepa_queso.jpg" data-icon-label="Arepa" class="cursor-pointer p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
-                                        <img src="./assets/img_arepa_queso.jpg" alt="Ícono arepa" class="w-9 h-9 object-cover rounded-[8px]" />
+                                    <div data-pick-icon="./assets/img_arepa_queso.jpg"
+                                        data-icon-label="Arepa" class="cursor-pointer
+                                        p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
+                                        <img src="./assets/img_arepa_queso.jpg" alt="Ícono arepa" class="w-9 h-9
+                                            object-cover rounded-[8px]" />
                                         <span class="text-[10px] font-poppins mt-0.5">Arepa</span>
                                     </div>
-                                    <div data-pick-icon="./assets/img_cafe.jpg" data-icon-label="Café" class="cursor-pointer p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
-                                        <img src="./assets/img_cafe.jpg" alt="Ícono café" class="w-9 h-9 object-cover rounded-[8px]" />
+                                    <div data-pick-icon="./assets/img_cafe.jpg"
+                                        data-icon-label="Café" class="cursor-pointer
+                                        p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
+                                        <img src="./assets/img_cafe.jpg" alt="Ícono café" class="w-9 h-9 object-cover
+                                            rounded-[8px]" />
                                         <span class="text-[10px] font-poppins mt-0.5">Café</span>
                                     </div>
-                                    <div data-pick-icon="./assets/img_empanada.jpg" data-icon-label="Empanada" class="cursor-pointer p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
-                                        <img src="./assets/img_empanada.jpg" alt="Ícono empanada" class="w-9 h-9 object-cover rounded-[8px]" />
+                                    <div data-pick-icon="./assets/img_empanada.jpg"
+                                        data-icon-label="Empanada" class="cursor-pointer
+                                        p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
+                                        <img src="./assets/img_empanada.jpg" alt="Ícono empanada" class="w-9 h-9
+                                            object-cover rounded-[8px]" />
                                         <span class="text-[10px] font-poppins mt-0.5">Empanada</span>
                                     </div>
-                                    <div data-pick-icon="./assets/img_bebida.jpg" data-icon-label="Bebida" class="cursor-pointer p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
-                                        <img src="./assets/img_bebida.jpg" alt="Ícono bebida" class="w-9 h-9 object-cover rounded-[8px]" />
+                                    <div data-pick-icon="./assets/img_bebida.jpg"
+                                        data-icon-label="Bebida" class="cursor-pointer
+                                        p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
+                                        <img src="./assets/img_bebida.jpg" alt="Ícono bebida" class="w-9 h-9
+                                            object-cover rounded-[8px]" />
                                         <span class="text-[10px] font-poppins mt-0.5">Bebida</span>
                                     </div>
                                 </div>
@@ -1749,7 +2251,9 @@ function renderModals() {
                         <button
                             type="button"
                             id="btn-add-checklist-item"
-                            class="h-[36px] px-4 bg-[#EE5622] hover:bg-[#d94716] text-white font-poppins font-bold text-[13px] rounded-full border-[2px] border-black shadow-sm flex items-center justify-center cursor-pointer active:scale-95 transition-transform self-start"
+                            class="h-[36px] px-4 bg-[#EE5622] hover:bg-[#d94716] text-white font-poppins font-bold
+                                text-[13px] rounded-full border-[2px] border-black shadow-sm flex items-center
+                                justify-center cursor-pointer active:scale-95 transition-transform self-start"
                         >
                             + Agregar Adicional
                         </button>
@@ -1757,9 +2261,12 @@ function renderModals() {
                         ${(f.addons && f.addons.length > 0) ? `
                             <div class="flex flex-wrap gap-1.5 mt-2.5">
                                 ${f.addons.map((add, idx) => `
-                                    <span class="inline-flex items-center gap-1.5 bg-[#FCE5DC] border-[1.5px] border-black rounded-full px-3 py-0.5 font-poppins text-xs font-semibold text-black">
+                                    <span class="inline-flex items-center gap-1.5 bg-[#FCE5DC] border-[1.5px]
+                                        border-black rounded-full px-3 py-0.5 font-poppins text-xs font-semibold
+                                        text-black">
                                         ${add}
-                                        <button type="button" data-remove-addon-idx="${idx}" class="text-[#541B17] font-bold hover:text-red-600 cursor-pointer">×</button>
+                                        <button type="button" data-remove-addon-idx="${idx}" class="text-[#541B17]
+                                            font-bold hover:text-red-600 cursor-pointer">×</button>
                                     </span>
                                 `).join('')}
                             </div>
@@ -1770,7 +2277,8 @@ function renderModals() {
                                 type="checkbox"
                                 id="chk-new-prod-dropdown"
                                 ${f.includeDropdown ? 'checked' : ''}
-                                class="w-4 h-4 rounded-[4px] border-[1.5px] border-black accent-[#EE5622] cursor-pointer"
+                                class="w-4 h-4 rounded-[4px] border-[1.5px] border-black accent-[#EE5622]
+                                    cursor-pointer"
                             />
                             <span class="font-poppins font-semibold text-[13.5px] text-black leading-tight">
                                 Incluir menú desplegable (ej. Tamaños)
@@ -1781,7 +2289,9 @@ function renderModals() {
                     <button
                         type="button"
                         id="btn-save-new-product"
-                        class="w-full h-[52px] bg-[#EE5622] hover:bg-[#d94716] text-white font-poppins font-extrabold text-[18px] rounded-full border-[2.5px] border-black shadow-[0_4px_14px_rgba(0,0,0,0.2)] flex items-center justify-center cursor-pointer active:scale-98 transition-transform mt-3"
+                        class="w-full h-[52px] bg-[#EE5622] hover:bg-[#d94716] text-white font-poppins font-extrabold
+                            text-[18px] rounded-full border-[2.5px] border-black shadow-[0_4px_14px_rgba(0,0,0,0.2)]
+                            flex items-center justify-center cursor-pointer active:scale-98 transition-transform mt-3"
                     >
                         Agregar producto
                     </button>
@@ -1815,8 +2325,11 @@ function renderHome() {
                 ${UI.SearchBar({ id: 'home-search-input', value: Store.searchQuery })}
 
                 <button type="button" id="btn-go-admin" title="Acceso Administración" aria-label="Acceso del personal"
-                    class="w-[54px] h-[54px] rounded-[18px] border-[2.5px] border-black bg-[#F5F2F0] flex items-center justify-center shadow-sm transition-transform active:scale-90 cursor-pointer flex-shrink-0 overflow-hidden relative">
-                    <img src="./assets/ic_perfil1.png" alt="" class="w-full h-full object-cover scale-[1.38] pointer-events-none" />
+                    class="w-[54px] h-[54px] rounded-[18px] border-[2.5px] border-black bg-[#F5F2F0] flex items-center
+                        justify-center shadow-sm transition-transform active:scale-90 cursor-pointer flex-shrink-0
+                        overflow-hidden relative">
+                    <img src="./assets/ic_perfil1.png" alt="" class="w-full h-full object-cover scale-[1.38]
+                        pointer-events-none" />
                 </button>
             </header>
 
@@ -1855,7 +2368,9 @@ function renderHome() {
 // Pantalla de detalle de categoría
 function renderCategory() {
     const currentCategory = Store.selectedCategory || 'Arepas';
-    const categoryProducts = Store.products.filter(p => (p.category || '').toLowerCase() === currentCategory.toLowerCase());
+    const categoryProducts = Store.products.filter(
+        p => (p.category || '').toLowerCase() === currentCategory.toLowerCase()
+    );
 
     // Agrupación de productos por subcategoría
     const subcategories = [...new Set(categoryProducts.map(p => p.subcategory || 'General'))];
@@ -1863,7 +2378,12 @@ function renderCategory() {
     return `
         <div class="w-full min-h-screen bg-[#F2EDEC] flex flex-col select-none pb-32">
 
-            ${UI.Header({ title: currentCategory, backAction: 'back-to-home', backLabel: 'Volver al inicio', variant: 'client' })}
+            ${UI.Header({
+                title: currentCategory,
+                backAction: 'back-to-home',
+                backLabel: 'Volver al inicio',
+                variant: 'client'
+            })}
 
             <nav class="w-full max-w-2xl mx-auto px-4 my-3 overflow-x-auto no-scrollbar" aria-label="Categorías">
                 <div class="flex items-center gap-5 sm:gap-6 py-1">
@@ -1891,7 +2411,8 @@ function renderCategory() {
                 }).join('')}
 
                 ${categoryProducts.length === 0 ? `
-                    <p class="text-center py-20 font-bagel text-black text-[22px]">No hay productos en esta categoría</p>
+                    <p class="text-center py-20 font-bagel text-black
+                        text-[22px]">No hay productos en esta categoría</p>
                 ` : ''}
             </main>
 
@@ -1913,10 +2434,16 @@ function renderCart() {
     return `
         <div class="w-full min-h-screen bg-[#F2EDEC] flex flex-col justify-between select-none">
 
-            ${UI.Header({ title: 'Carrito', backAction: 'back-to-home', backLabel: 'Volver al inicio', variant: 'client' })}
+            ${UI.Header({
+                title: 'Carrito',
+                backAction: 'back-to-home',
+                backLabel: 'Volver al inicio',
+                variant: 'client'
+            })}
 
             ${Store.sesion && Store.sesion.rol === 'Cliente' ? `
-                <p class="w-full max-w-md mx-auto px-4 pt-3 font-poppins text-[13px] text-black flex items-center justify-between">
+                <p class="w-full max-w-md mx-auto px-4 pt-3 font-poppins text-[13px] text-black flex items-center
+                    justify-between">
                     <span>Sesión de <strong>${esc(Store.sesion.nombre)}</strong></span>
                     <button type="button" data-action="logout" class="underline font-semibold">Salir</button>
                 </p>
@@ -1928,20 +2455,28 @@ function renderCart() {
                 ${Store.cartItems.length === 0 ? `
                     <div class="text-center py-20">
                         <p class="font-bagel text-black text-[22px]">Tu carrito está vacío</p>
-                        <p class="font-poppins text-sm text-gray-500 mt-1">Agrega unas ricas arepas para comenzar tu pedido.</p>
+                        <p class="font-poppins text-sm text-gray-500
+                            mt-1">Agrega unas ricas arepas para comenzar tu pedido.</p>
                     </div>
                 ` : ''}
             </main>
 
             <footer class="w-full max-w-md mx-auto px-4 pb-4 pt-1 z-30">
-                <div class="w-full bg-black rounded-[28px] p-4 flex flex-col items-center gap-3.5 border-2 border-black shadow-brutal select-none">
+                <div class="w-full bg-black rounded-[28px] p-4 flex flex-col items-center gap-3.5 border-2 border-black
+                    shadow-brutal select-none">
                     <div class="w-full flex items-center justify-between px-1">
                         <div class="flex flex-col">
                             <span class="font-poppins text-[13px] text-white/80 leading-tight">total:</span>
-                            <span class="font-poppins font-bold text-[20px] text-white leading-tight">${totalAmount.toLocaleString('en-US')} COP</span>
+                            <span class="font-poppins font-bold text-[20px] text-white
+                                leading-tight">${totalAmount.toLocaleString('en-US')} COP</span>
                         </div>
 
-                        ${UI.Button({ label: 'Hacer pedido', size: 'md', attrs: 'id="btn-hacer-pedido"', extraClasses: 'px-5 h-[48px] text-[16px]' })}
+                        ${UI.Button({
+                            label: 'Hacer pedido',
+                            size: 'md',
+                            attrs: 'id="btn-hacer-pedido"',
+                            extraClasses: 'px-5 h-[48px] text-[16px]'
+                        })}
                     </div>
 
                     ${floatingNav('cart', cartCount, true)}
@@ -1958,24 +2493,36 @@ function renderCart() {
 
 // Pantalla de inicio de sesión del personal
 function renderAdminAuth() {
-    const campo = 'w-full h-[48px] lg:h-[60px] bg-white rounded-full border-[2.5px] border-black px-4 shadow-sm font-poppins text-center text-[15px] lg:text-[18px] text-black placeholder:text-[#888888] focus:outline-none';
+    const campo = 'w-full h-[48px] lg:h-[60px] bg-white rounded-full border-[2.5px] border-black px-4 shadow-sm ' +
+        'font-poppins text-center text-[15px] lg:text-[18px] text-black placeholder:text-[#888888] ' +
+        'focus:outline-none';
 
     const content = `
         <form id="admin-auth-form" class="flex flex-col items-center select-none" onsubmit="return false">
 
-            <div class="w-[300px] sm:w-[320px] lg:w-[520px] bg-[#F3DDD5] rounded-[38px] lg:rounded-[56px] border-[3.5px] lg:border-[5px] border-black p-6 sm:p-7 lg:p-12 shadow-brutal flex flex-col items-center gap-3">
-                <img src="./assets/ic_perfil1.png" alt="" class="w-[96px] h-[96px] lg:w-[130px] lg:h-[130px] object-contain pointer-events-none drop-shadow-sm mb-3" />
+            <div class="w-[300px] sm:w-[320px] lg:w-[520px] bg-[#F3DDD5] rounded-[38px] lg:rounded-[56px] border-[3.5px]
+                lg:border-[5px] border-black p-6 sm:p-7 lg:p-12 shadow-brutal flex flex-col items-center gap-3">
+                <img src="./assets/ic_perfil1.png" alt="" class="w-[96px] h-[96px] lg:w-[130px] lg:h-[130px]
+                    object-contain pointer-events-none drop-shadow-sm mb-3" />
 
                 <label for="admin-auth-email" class="sr-only">Correo</label>
-                <input id="admin-auth-email" type="email" placeholder="correo" autocomplete="username" class="${campo}" />
+                <input id="admin-auth-email" type="email" placeholder="correo" autocomplete="username"
+                    class="${campo}" />
 
                 <label for="admin-auth-password" class="sr-only">Contraseña</label>
-                <input id="admin-auth-password" type="password" placeholder="contraseña" autocomplete="current-password" class="${campo}" />
+                <input id="admin-auth-password" type="password" placeholder="contraseña"
+                    autocomplete="current-password"
+                    class="${campo}" />
             </div>
 
-            ${UI.Button({ label: 'Ingresar', attrs: 'id="btn-admin-auth-submit"', extraClasses: 'w-[180px] lg:w-[260px] mt-5' })}
+            ${UI.Button({
+                label: 'Ingresar',
+                attrs: 'id="btn-admin-auth-submit"',
+                extraClasses: 'w-[180px] lg:w-[260px] mt-5'
+            })}
 
-            <p id="admin-auth-error" role="alert" class="hidden max-w-[300px] font-poppins text-xs text-white bg-black/70 px-3 py-1 rounded-full font-bold mt-3 text-center"></p>
+            <p id="admin-auth-error" role="alert" class="hidden max-w-[300px] font-poppins text-xs text-white
+                bg-black/70 px-3 py-1 rounded-full font-bold mt-3 text-center"></p>
         </form>
     `;
 
@@ -2002,8 +2549,13 @@ function renderAdminProfiles() {
     ];
 
     const content = `
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-7 lg:gap-14 w-full max-w-4xl lg:max-w-6xl mx-auto my-auto py-4">
-            ${profiles.map(p => UI.ProfileCard({ title: p.title, image: p.image, attrs: `data-select-profile="${p.id}"` })).join('')}
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-7 lg:gap-14 w-full max-w-4xl
+            lg:max-w-6xl mx-auto my-auto py-4">
+            ${profiles.map(p => UI.ProfileCard({
+                title: p.title,
+                image: p.image,
+                attrs: `data-select-profile="${p.id}"`
+            })).join('')}
         </div>
     `;
 
@@ -2029,8 +2581,14 @@ function renderAdminDashboard() {
     ];
 
     const content = `
-        <nav class="w-full max-w-[320px] lg:max-w-[520px] flex flex-col items-center space-y-5 lg:space-y-7 my-auto py-8" aria-label="Opciones del administrador">
-            ${opciones.map(o => UI.Button({ label: o.label, variant: 'burgundy', attrs: `data-admin-dest="${o.dest}"`, extraClasses: 'w-full' })).join('')}
+        <nav class="w-full max-w-[320px] lg:max-w-[520px] flex flex-col items-center space-y-5 lg:space-y-7 my-auto
+            py-8" aria-label="Opciones del administrador">
+            ${opciones.map(o => UI.Button({
+                label: o.label,
+                variant: 'burgundy',
+                attrs: `data-admin-dest="${o.dest}"`,
+                extraClasses: 'w-full'
+            })).join('')}
         </nav>
     `;
 
@@ -2072,34 +2630,46 @@ function renderAdminInventory() {
         items: Store.products.filter(p => (p.category || '').toLowerCase() === cat.toLowerCase())
     }));
 
-    const botonCuadrado = 'w-[52px] h-[52px] lg:w-[64px] lg:h-[64px] text-white rounded-[18px] border-[2.5px] border-black flex items-center justify-center shadow-md cursor-pointer transition-all active:scale-90 flex-shrink-0 font-poppins font-bold leading-none';
+    const botonCuadrado = 'w-[52px] h-[52px] lg:w-[64px] lg:h-[64px] text-white rounded-[18px] border-[2.5px] ' +
+        'border-black flex items-center justify-center shadow-md cursor-pointer transition-all active:scale-90 ' +
+        'flex-shrink-0 font-poppins font-bold leading-none';
 
     const content = `
         <div class="w-full max-w-5xl lg:max-w-none mx-auto flex flex-col">
 
             <div class="flex items-center justify-between gap-3 w-full mb-4">
-                <h2 class="flex-1 lg:flex-none lg:w-[460px] h-[52px] lg:h-[64px] bg-black rounded-full border-[2px] border-black px-6 flex items-center shadow-lg font-bagel text-white text-[22px] lg:text-[30px] tracking-wide leading-none pt-0.5">
+                <h2 class="flex-1 lg:flex-none lg:w-[460px] h-[52px] lg:h-[64px] bg-black rounded-full border-[2px]
+                    border-black px-6 flex items-center shadow-lg font-bagel text-white text-[22px] lg:text-[30px]
+                    tracking-wide leading-none pt-0.5">
                     Productos
                 </h2>
 
                 <button type="button" id="btn-inventory-toggle-delete" aria-pressed="${isDeleteMode}"
                     title="${isDeleteMode ? 'Desactivar modo eliminar' : 'Activar modo eliminar'}"
-                    class="${botonCuadrado} text-[28px] bg-[#581E19] hover:bg-[#451612] ${isDeleteMode ? 'ring-4 ring-[#EE5622] scale-105' : ''}">-</button>
+                    class="${botonCuadrado} text-[28px] bg-[#581E19] hover:bg-[#451612]
+                        ${isDeleteMode ? 'ring-4 ring-[#EE5622] scale-105' : ''}">-</button>
 
                 <button type="button" id="btn-inventory-new-product" title="Nuevo Producto"
                     class="${botonCuadrado} text-[26px] bg-[#EE5622] hover:bg-[#d94716]">+</button>
             </div>
 
-            <p class="inline-block bg-black text-white font-poppins font-medium text-[13px] rounded-full px-4 py-2 mb-4">
+            <p class="inline-block bg-black text-white font-poppins font-medium text-[13px] rounded-full px-4 py-2
+                mb-4">
                 Usa − y + para actualizar las existencias. En rojo: stock crítico, ${STOCK_CRITICO} unidades o menos.
             </p>
 
             <div class="space-y-6 mt-1 pb-16">
                 ${sections.map(sec => `
                     <section class="flex flex-col">
-                        <h2 class="font-bagel text-white text-[24px] lg:text-[30px] tracking-wide mb-3 leading-none">${sec.category}</h2>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-5 justify-items-center">
-                            ${sec.items.map(prod => UI.InventoryCard({ product: prod, deleteMode: isDeleteMode, stockCritico: STOCK_CRITICO })).join('')}
+                        <h2 class="font-bagel text-white text-[24px] lg:text-[30px] tracking-wide mb-3
+                            leading-none">${sec.category}</h2>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-5
+                            justify-items-center">
+                            ${sec.items.map(prod => UI.InventoryCard({
+                                product: prod,
+                                deleteMode: isDeleteMode,
+                                stockCritico: STOCK_CRITICO
+                            })).join('')}
                         </div>
                     </section>
                 `).join('')}
@@ -2131,12 +2701,16 @@ function renderSales() {
     const mesas = [...Store.personal.mesas].sort((x, y) => orden[x.estado] - orden[y.estado] || x.numero - y.numero);
     const pendientes = pedidos.filter(p => p.estado === 'Pendiente');
     const listos = pedidos.filter(p => p.estado === 'Listo');
-    const fila = 'w-full flex flex-nowrap sm:flex-wrap items-start gap-4 overflow-x-auto sm:overflow-visible px-6 py-2 snap-x no-scrollbar';
+    const fila = 'w-full flex flex-nowrap sm:flex-wrap items-start gap-4 overflow-x-auto sm:overflow-visible px-6 ' +
+        'py-2 snap-x no-scrollbar';
     const vacio = (texto) => `<p class="font-poppins text-white text-[15px] px-6">${texto}</p>`;
 
     const content = `
         <section class="mb-6">
-            <div class="px-6 mb-3">${UI.SectionTitle({ text: 'Mesas', subtitle: 'Aprueba la mesa solo si ves a alguien sentado' })}</div>
+            <div class="px-6 mb-3">${UI.SectionTitle({
+                text: 'Mesas',
+                subtitle: 'Aprueba la mesa solo si ves a alguien sentado'
+            })}</div>
             <div class="${fila}">
                 ${mesas.map(mesa => UI.MesaCard({ mesa })).join('')}
             </div>
@@ -2145,7 +2719,8 @@ function renderSales() {
         <section class="mb-6">
             <div class="px-6 mb-3">${UI.SectionTitle({ text: 'Pedidos por aceptar' })}</div>
             <div class="${fila}">
-                ${pendientes.map(order => UI.SalesOrderCard({ order })).join('') || vacio(cargado ? 'No hay pedidos pendientes' : 'Cargando pedidos...')}
+                ${pendientes.map(order => UI.SalesOrderCard({ order })).join('')
+                    || vacio(cargado ? 'No hay pedidos pendientes' : 'Cargando pedidos...')}
             </div>
         </section>
 
@@ -2171,19 +2746,29 @@ function renderKitchen() {
 
     const content = `
         <div class="w-full px-6 mb-4">
-            ${UI.SectionTitle({ text: 'Pedidos en preparación', subtitle: 'El primero de la izquierda es el más antiguo' })}
+            ${UI.SectionTitle({
+                text: 'Pedidos en preparación',
+                subtitle: 'El primero de la izquierda es el más antiguo'
+            })}
         </div>
 
-        <div class="w-full flex flex-nowrap sm:flex-wrap items-start justify-start gap-4 overflow-x-auto sm:overflow-visible px-6 py-2 snap-x snap-mandatory no-scrollbar">
+        <div class="w-full flex flex-nowrap sm:flex-wrap items-start justify-start gap-4 overflow-x-auto
+            sm:overflow-visible px-6 py-2 snap-x snap-mandatory no-scrollbar">
             ${pedidos.map(order => UI.KitchenCard({ order })).join('')}
 
             ${pedidos.length === 0 ? `
-                <p class="w-full text-center py-12 font-bagel text-white text-[20px] drop-shadow-md">${cargado ? 'No hay pedidos en preparación' : 'Cargando pedidos...'}</p>
+                <p class="w-full text-center py-12 font-bagel text-white text-[20px]
+                    drop-shadow-md">${cargado ? 'No hay pedidos en preparación' : 'Cargando pedidos...'}</p>
             ` : ''}
         </div>
     `;
 
-    return UI.AdminLayout({ title: 'Cocina', ...salidaDelPersonal(), content, contentClass: 'items-stretch justify-start pt-7 pb-16' });
+    return UI.AdminLayout({
+        title: 'Cocina',
+        ...salidaDelPersonal(),
+        content,
+        contentClass: 'items-stretch justify-start pt-7 pb-16'
+    });
 }
 
 
@@ -2215,7 +2800,12 @@ function renderAdminReports() {
                 ${UI.SectionTitle({ text: 'Ventas del día' })}
                 <div class="${grilla}">
                     ${UI.StatCard({ label: 'TOTAL', value: '300,000-COP', detail: '67 productos vendidos' })}
-                    ${UI.StatCard({ label: 'Producto más vendido', value: 'Arepa con queso', detail: '12 unidades', valueFont: 'poppins' })}
+                    ${UI.StatCard({
+                        label: 'Producto más vendido',
+                        value: 'Arepa con queso',
+                        detail: '12 unidades',
+                        valueFont: 'poppins'
+                    })}
                 </div>
             </section>
 
@@ -2232,14 +2822,25 @@ function renderAdminReports() {
                 </div>
                 <div class="${grilla}">
                     ${UI.StatCard({ label: 'TOTAL', value: currentStats.total, detail: currentStats.units })}
-                    ${UI.StatCard({ label: 'Producto más vendido', value: currentStats.topProduct, detail: currentStats.topUnits, valueFont: 'poppins' })}
+                    ${UI.StatCard({
+                        label: 'Producto más vendido',
+                        value: currentStats.topProduct,
+                        detail: currentStats.topUnits,
+                        valueFont: 'poppins'
+                    })}
                 </div>
             </section>
 
         </div>
     `;
 
-    return UI.AdminLayout({ title: 'Reportes', backAction: 'back-to-dashboard', backLabel: 'Volver al panel', content, contentClass: 'items-stretch justify-start pt-7 pb-16' });
+    return UI.AdminLayout({
+        title: 'Reportes',
+        backAction: 'back-to-dashboard',
+        backLabel: 'Volver al panel',
+        content,
+        contentClass: 'items-stretch justify-start pt-7 pb-16'
+    });
 }
 
 
@@ -2257,7 +2858,13 @@ function renderAdminRoles() {
     const tarjetaRol = (rol) => `
         <div class="flex flex-col items-center gap-2 lg:gap-3 w-[150px] lg:w-[250px]">
             ${UI.ProfileCard({ title: rol.title, image: rol.image, compact: true })}
-            ${UI.Button({ label: 'Ver usuarios', variant: 'orange', size: 'sm', attrs: `data-toast="Usuarios con rol ${rol.title}"`, extraClasses: 'w-full' })}
+            ${UI.Button({
+                label: 'Ver usuarios',
+                variant: 'orange',
+                size: 'sm',
+                attrs: `data-toast="Usuarios con rol ${rol.title}"`,
+                extraClasses: 'w-full'
+            })}
         </div>
     `;
 
@@ -2270,7 +2877,13 @@ function renderAdminRoles() {
         </div>
     `;
 
-    return UI.AdminLayout({ title: 'Roles', backAction: 'back-to-dashboard', backLabel: 'Volver al panel', content, contentClass: 'items-center justify-start pt-6 pb-16' });
+    return UI.AdminLayout({
+        title: 'Roles',
+        backAction: 'back-to-dashboard',
+        backLabel: 'Volver al panel',
+        content,
+        contentClass: 'items-center justify-start pt-6 pb-16'
+    });
 }
 
 
@@ -2281,41 +2894,61 @@ function renderAdminRoles() {
 // Pantalla de cuenta del cliente: iniciar sesión o crear una cuenta para pedir a domicilio o para recoger
 function renderClienteAuth() {
     const registro = Store.modoCuenta === 'registro';
-    const campo = 'w-full h-[48px] bg-white rounded-full border-[2.5px] border-black px-4 font-poppins text-[15px] text-black placeholder:text-[#888888] focus:outline-none focus:border-[#EE5622]';
+    const campo = 'w-full h-[48px] bg-white rounded-full border-[2.5px] border-black px-4 font-poppins text-[15px] ' +
+        'text-black placeholder:text-[#888888] focus:outline-none focus:border-[#EE5622]';
     const etiqueta = 'font-poppins font-semibold text-[13px] text-black pl-2';
-    const pestana = (activa) => `flex-1 h-[40px] rounded-full font-poppins font-bold text-[14px] transition-colors ${activa ? 'bg-[#EE5622] text-white' : 'text-black'}`;
+    const pestana = (activa) => 'flex-1 h-[40px] rounded-full font-poppins font-bold text-[14px] transition-colors ' +
+        (activa ? 'bg-[#EE5622] text-white' : 'text-black');
 
     return `
         <div class="w-full min-h-screen bg-[#F2EDEC] flex flex-col select-none">
-            ${UI.Header({ title: 'Mi cuenta', backAction: 'back-to-cart', backLabel: 'Volver al carrito', variant: 'client' })}
+            ${UI.Header({
+                title: 'Mi cuenta',
+                backAction: 'back-to-cart',
+                backLabel: 'Volver al carrito',
+                variant: 'client'
+            })}
 
             <main class="w-full max-w-md mx-auto px-5 py-6 flex flex-col gap-5">
                 <p class="font-poppins text-[14px] text-black">
-                    Para pedir a domicilio o para recoger necesitas una cuenta. Si estás en el restaurante, mejor escanea el QR de tu mesa.
+                    Para pedir a domicilio o para recoger necesitas una cuenta.
+                    Si estás en el restaurante, mejor escanea el QR de tu mesa.
                 </p>
 
                 <div class="flex gap-1 bg-white rounded-full border-[2px] border-black p-1" role="tablist">
-                    <button type="button" role="tab" aria-selected="${!registro}" data-modo-cuenta="ingresar" class="${pestana(!registro)}">Ingresar</button>
-                    <button type="button" role="tab" aria-selected="${registro}" data-modo-cuenta="registro" class="${pestana(registro)}">Crear cuenta</button>
+                    <button type="button" role="tab" aria-selected="${!registro}" data-modo-cuenta="ingresar"
+                        class="${pestana(!registro)}">Ingresar</button>
+                    <button type="button" role="tab" aria-selected="${registro}" data-modo-cuenta="registro"
+                        class="${pestana(registro)}">Crear cuenta</button>
                 </div>
 
                 <form id="form-cuenta-cliente" class="flex flex-col gap-3" onsubmit="return false" novalidate>
                     ${registro ? `
                         <label for="cliente-nombres" class="${etiqueta}">Nombres</label>
-                        <input id="cliente-nombres" type="text" autocomplete="given-name" maxlength="50" class="${campo}" />
+                        <input id="cliente-nombres" type="text" autocomplete="given-name" maxlength="50"
+                            class="${campo}" />
                         <label for="cliente-apellidos" class="${etiqueta}">Apellidos</label>
-                        <input id="cliente-apellidos" type="text" autocomplete="family-name" maxlength="50" class="${campo}" />
+                        <input id="cliente-apellidos" type="text" autocomplete="family-name" maxlength="50"
+                            class="${campo}" />
                         <label for="cliente-telefono" class="${etiqueta}">Celular</label>
-                        <input id="cliente-telefono" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="3001234567" class="${campo}" />
+                        <input id="cliente-telefono" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10"
+                            placeholder="3001234567" class="${campo}" />
                     ` : ''}
                     <label for="cliente-email" class="${etiqueta}">Correo</label>
                     <input id="cliente-email" type="email" autocomplete="email" maxlength="150" class="${campo}" />
-                    <label for="cliente-password" class="${etiqueta}">Contraseña${registro ? ', mínimo 8 caracteres' : ''}</label>
-                    <input id="cliente-password" type="password" autocomplete="${registro ? 'new-password' : 'current-password'}" class="${campo}" />
+                    <label for="cliente-password"
+                        class="${etiqueta}">Contraseña${registro ? ', mínimo 8 caracteres' : ''}</label>
+                    <input id="cliente-password" type="password"
+                        autocomplete="${registro ? 'new-password' : 'current-password'}" class="${campo}" />
 
-                    <p id="cliente-error" role="alert" class="hidden font-poppins text-[13px] text-white bg-black/80 px-3 py-2 rounded-[14px] font-semibold text-center"></p>
+                    <p id="cliente-error" role="alert" class="hidden font-poppins text-[13px] text-white bg-black/80
+                        px-3 py-2 rounded-[14px] font-semibold text-center"></p>
 
-                    ${UI.Button({ label: registro ? 'Crear cuenta' : 'Ingresar', attrs: 'id="btn-cuenta-cliente"', extraClasses: 'w-full mt-2' })}
+                    ${UI.Button({
+                        label: registro ? 'Crear cuenta' : 'Ingresar',
+                        attrs: 'id="btn-cuenta-cliente"',
+                        extraClasses: 'w-full mt-2'
+                    })}
                 </form>
             </main>
         </div>
@@ -2604,7 +3237,13 @@ function setupEvents() {
             }
             unirseAMesa(Store.mesa.codigoQr, codigo)
                 .then(r => {
-                    Store.guardarMesa({ ...Store.mesa, token: r.token, estado: 'Aprobada', codigoAcceso: r.codigoAcceso, mensaje: null });
+                    Store.guardarMesa({
+                        ...Store.mesa,
+                        token: r.token,
+                        estado: 'Aprobada',
+                        codigoAcceso: r.codigoAcceso,
+                        mensaje: null
+                    });
                     Store.setModal('mesa_estado');
                     vigilarMesa();
                 })
@@ -2638,11 +3277,25 @@ function setupEvents() {
                 errorMsg.classList.remove('hidden');
             };
             const registro = Store.modoCuenta === 'registro';
-            const datos = { email: valor('cliente-email'), password: document.getElementById('cliente-password').value };
+            const datos = {
+                email: valor('cliente-email'),
+                password: document.getElementById('cliente-password').value
+            };
             if (registro) {
-                Object.assign(datos, { nombres: valor('cliente-nombres'), apellidos: valor('cliente-apellidos'), telefono: valor('cliente-telefono') });
-                if (datos.nombres.length < 2 || datos.apellidos.length < 2) return mostrarError('Escribe tus nombres y apellidos');
-                if (!/^3[0-9]{9}$/.test(datos.telefono)) return mostrarError('El celular debe tener 10 dígitos y empezar por 3');
+                Object.assign(
+                    datos,
+                    {
+                        nombres: valor('cliente-nombres'),
+                        apellidos: valor('cliente-apellidos'),
+                        telefono: valor('cliente-telefono')
+                    }
+                );
+                if (datos.nombres.length < 2 || datos.apellidos.length < 2) {
+                    return mostrarError('Escribe tus nombres y apellidos');
+                }
+                if (!/^3[0-9]{9}$/.test(datos.telefono)) {
+                    return mostrarError('El celular debe tener 10 dígitos y empezar por 3');
+                }
                 if (datos.password.length < 8) return mostrarError('La contraseña debe tener al menos 8 caracteres');
             }
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(datos.email)) return mostrarError('El correo no es válido');
@@ -2693,7 +3346,10 @@ function setupEvents() {
         const pedidoBtn = e.target.closest('[data-pedido-accion]');
         if (pedidoBtn) {
             pedidoBtn.disabled = true;
-            cambiarEstadoPedido(Number(pedidoBtn.getAttribute('data-pedido-id')), pedidoBtn.getAttribute('data-pedido-accion'))
+            cambiarEstadoPedido(
+                Number(pedidoBtn.getAttribute('data-pedido-id')),
+                pedidoBtn.getAttribute('data-pedido-accion')
+            )
                 .then(r => showGlobalToast(r.mensaje))
                 .catch(error => showGlobalToast(error.message))
                 .finally(cargarDatosPersonal);
@@ -2761,7 +3417,10 @@ function setupEvents() {
         // Inventario: ajustar stock con los botones − y +
         const stockBtn = e.target.closest('[data-stock-delta]');
         if (stockBtn) {
-            Store.ajustarStock(stockBtn.getAttribute('data-stock-id'), Number(stockBtn.getAttribute('data-stock-delta')));
+            Store.ajustarStock(
+                stockBtn.getAttribute('data-stock-id'),
+                Number(stockBtn.getAttribute('data-stock-delta'))
+            );
             return;
         }
 
@@ -2837,7 +3496,9 @@ function setupEvents() {
             if (noteInput && Store.productModal) {
                 Store.productModal.note = noteInput.value;
             }
-            const prodName = Store.selectedProduct ? (Store.selectedProduct.title || Store.selectedProduct.name) : 'Producto';
+            const prodName = Store.selectedProduct
+                ? (Store.selectedProduct.title || Store.selectedProduct.name)
+                : 'Producto';
             Store.confirmAddProductModal();
             showGlobalToast(`¡${prodName} agregado al carrito!`);
             return;
@@ -3098,10 +3759,20 @@ async function procesarCodigoMesa(codigo) {
     try {
         const respuesta = await solicitarMesa(codigo);
         if (respuesta.estado === 'Pendiente') {
-            Store.guardarMesa({ codigoQr: codigo, numero: respuesta.numero, token: respuesta.token, estado: 'Pendiente' });
+            Store.guardarMesa({
+                codigoQr: codigo,
+                numero: respuesta.numero,
+                token: respuesta.token,
+                estado: 'Pendiente'
+            });
             vigilarMesa();
         } else {
-            Store.guardarMesa({ codigoQr: codigo, numero: respuesta.numero, estado: 'Unirse', mensaje: respuesta.mensaje });
+            Store.guardarMesa({
+                codigoQr: codigo,
+                numero: respuesta.numero,
+                estado: 'Unirse',
+                mensaje: respuesta.mensaje
+            });
         }
         Store.setModal('mesa_estado');
     } catch (error) {
@@ -3239,7 +3910,11 @@ function armarPedido() {
     if (Store.mesa && Store.mesa.estado === 'Aprobada') {
         return { lineas, tokenMesa: Store.mesa.token, nombre: (Store.customerName || '').trim() };
     }
-    return { lineas, tipo: Store.isDelivery ? 'Domicilio' : 'Recoger', direccion: Store.isDelivery ? Store.deliveryAddress : null };
+    return {
+        lineas,
+        tipo: Store.isDelivery ? 'Domicilio' : 'Recoger',
+        direccion: Store.isDelivery ? Store.deliveryAddress : null
+    };
 }
 
 // Notificaciones globales toast
@@ -3249,7 +3924,8 @@ function showGlobalToast(msg) {
 
     const toast = document.createElement('div');
     toast.id = 'global-toast-notification';
-    toast.className = 'fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-black text-white px-5 py-2.5 rounded-full border border-white/20 shadow-2xl animate-fade-in text-center select-none';
+    toast.className = 'fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-black text-white px-5 py-2.5 rounded-full ' +
+        'border border-white/20 shadow-2xl animate-fade-in text-center select-none';
     const texto = document.createElement('span');
     texto.className = 'font-poppins font-bold text-xs';
     texto.textContent = msg;

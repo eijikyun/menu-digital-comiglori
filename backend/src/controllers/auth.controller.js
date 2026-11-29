@@ -23,6 +23,7 @@ function crearSesion(usuario) {
  * Inicia sesión con correo y contraseña y devuelve un token con el rol del usuario.
  * @param {import('express').Request} req Petición con email y password en el cuerpo
  * @param {import('express').Response} res Respuesta con el token o el error
+ * @param {Function} next Función de Express que recibe el error para el manejador común
  */
 export async function login(req, res, next) {
     const { email, password } = req.body || {};
@@ -51,6 +52,7 @@ export async function login(req, res, next) {
  * Registra una cuenta de cliente para pedir a domicilio o para recoger.
  * @param {import('express').Request} req Petición con nombres, apellidos, email, telefono y password
  * @param {import('express').Response} res Respuesta con la sesión ya iniciada
+ * @param {Function} next Función de Express que recibe el error para el manejador común
  */
 export async function registro(req, res, next) {
     const datos = req.body || {};
@@ -64,8 +66,12 @@ export async function registro(req, res, next) {
     if (!NOMBRE.test(nombres)) return res.status(400).json({ mensaje: 'Escribe tus nombres, solo letras' });
     if (!NOMBRE.test(apellidos)) return res.status(400).json({ mensaje: 'Escribe tus apellidos, solo letras' });
     if (!CORREO.test(email) || email.length > 150) return res.status(400).json({ mensaje: 'El correo no es válido' });
-    if (!TELEFONO.test(telefono)) return res.status(400).json({ mensaje: 'El celular debe tener 10 dígitos y empezar por 3' });
-    if (password.length < 8) return res.status(400).json({ mensaje: 'La contraseña debe tener al menos 8 caracteres' });
+    if (!TELEFONO.test(telefono)) {
+        return res.status(400).json({ mensaje: 'El celular debe tener 10 dígitos y empezar por 3' });
+    }
+    if (password.length < 8) {
+        return res.status(400).json({ mensaje: 'La contraseña debe tener al menos 8 caracteres' });
+    }
 
     try {
         if (await usuarios.buscarPorEmail(email)) {

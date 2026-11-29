@@ -1,7 +1,8 @@
 // Contenedor con fondo retro de patrón
 export function retroPatternBg(contentHtml, className = '', contentClassName = '') {
     return `
-        <div class="relative w-full h-full min-h-[600px] bg-[#C6471E] lg:bg-transparent overflow-hidden flex flex-col ${className}">
+        <div class="relative w-full h-full min-h-[600px] bg-[#C6471E] lg:bg-transparent overflow-hidden flex flex-col
+            ${className}">
             <svg
                 class="absolute inset-0 w-full h-full pointer-events-none lg:hidden"
                 xmlns="http://www.w3.org/2000/svg"
@@ -31,7 +32,8 @@ export function retroPatternBg(contentHtml, className = '', contentClassName = '
                 <path fill="#D85828" d="M240,740 A30,40 0 1 0 300,740 A30,40 0 1 0 240,740 Z" />
             </svg>
 
-            <div class="relative z-10 w-full h-full lg:flex-1 flex flex-col ${contentClassName || 'items-center justify-center'}">
+            <div class="relative z-10 w-full h-full lg:flex-1 flex flex-col
+                ${contentClassName || 'items-center justify-center'}">
                 ${contentHtml}
             </div>
         </div>

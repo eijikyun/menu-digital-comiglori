@@ -3,7 +3,8 @@
 export const Icons = {
     // Código QR para el botón de escanear la mesa
     qr: (className = 'w-6 h-6') => `
-        <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="7" height="7" rx="1"></rect>
             <rect x="14" y="3" width="7" height="7" rx="1"></rect>
             <rect x="3" y="14" width="7" height="7" rx="1"></rect>
@@ -13,7 +14,8 @@ export const Icons = {
 
     // Flecha hacia la izquierda
     arrowLeft: (className = 'w-6 h-6', strokeWidth = 2.5) => `
-        <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">
+        <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">
             <path d="m12 19-7-7 7-7"/>
             <path d="M19 12H5"/>
         </svg>
@@ -109,8 +111,12 @@ export const Icons = {
     getCategoryIcon: (catName = 'Arepas', className = 'w-7 h-7') => {
         const norm = (catName || '').toLowerCase().trim();
         if (norm.includes('arepa')) return Icons.categoryArepa(className);
-        if (norm.includes('bebida') || norm.includes('drink') || norm.includes('cafe')) return Icons.categoryBebida(className);
-        if (norm.includes('frito') || norm.includes('empanada') || norm.includes('snack')) return Icons.categoryFritos(className);
+        if (norm.includes('bebida') || norm.includes('drink') || norm.includes('cafe')) {
+            return Icons.categoryBebida(className);
+        }
+        if (norm.includes('frito') || norm.includes('empanada') || norm.includes('snack')) {
+            return Icons.categoryFritos(className);
+        }
         return Icons.categoryArepa(className);
     },
 
@@ -143,7 +149,8 @@ export const Icons = {
         </svg>
     `,
     chevronDown: (className = 'w-5 h-5') => `
-        <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="m6 9 6 6 6-6"/>
         </svg>
     `,
@@ -155,29 +162,34 @@ export const Icons = {
 
     // Símbolos de acción
     plus: (className = 'w-4 h-4') => `
-        <svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="M5 12h14"/>
             <path d="M12 5v14"/>
         </svg>
     `,
     minus: (className = 'w-4 h-4') => `
-        <svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="M5 12h14"/>
         </svg>
     `,
     close: (className = 'w-5 h-5') => `
-        <svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 6 6 18"/>
             <path d="m6 6 12 12"/>
         </svg>
     `,
     check: (className = 'w-5 h-5') => `
-        <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg xmlns="http://www.w3.org/2000/svg" class="${className}" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 6 9 17l-5-5"/>
         </svg>
     `,
     pencil: (className = 'w-4 h-4', strokeColor = 'currentColor') => `
-        <svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="${strokeColor}" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
         </svg>
     `,

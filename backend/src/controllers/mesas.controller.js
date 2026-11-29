@@ -19,6 +19,7 @@ function numeroDeMesa(valor) {
  * El cliente escanea el QR: crea la solicitud de una mesa libre o informa su estado.
  * @param {import('express').Request} req Petición con el código del QR en la ruta
  * @param {import('express').Response} res Respuesta con el estado de la mesa
+ * @param {Function} next Función de Express que recibe el error para el manejador común
  */
 export async function solicitarMesa(req, res, next) {
     const { codigo } = req.params;
@@ -35,10 +36,19 @@ export async function solicitarMesa(req, res, next) {
             return res.status(423).json({ mensaje: 'Esta mesa no está disponible. Pide ayuda al personal.' });
         }
         if (mesa.estado === 'Ocupada') {
-            return res.json({ numero: mesa.numero, estado: 'Ocupada', mensaje: 'Esta mesa ya está abierta. Escribe el código que tiene tu acompañante.' });
+            return res.json({
+                numero: mesa.numero,
+                estado: 'Ocupada',
+                mensaje: 'Esta mesa ya está abierta. Escribe el código que tiene tu acompañante.'
+            });
         }
         if (mesa.estado === 'Solicitada') {
-            return res.json({ numero: mesa.numero, estado: 'Solicitada', mensaje: 'Esta mesa ya pidió apertura. Espera a que Ventas la abra y pide el código a tu acompañante.' });
+            return res.json({
+                numero: mesa.numero,
+                estado: 'Solicitada',
+                mensaje: 'Esta mesa ya pidió apertura. Espera a que Ventas la abra ' +
+                    'y pide el código a tu acompañante.'
+            });
         }
         if (mesa.en_espera) {
             return res.status(429).json({ mensaje: 'Espera unos minutos antes de volver a pedir la mesa.' });
@@ -57,6 +67,7 @@ export async function solicitarMesa(req, res, next) {
  * El celular consulta en qué va su solicitud o si su mesa sigue abierta.
  * @param {import('express').Request} req Petición con el token en la ruta
  * @param {import('express').Response} res Respuesta con el estado de la atención
+ * @param {Function} next Función de Express que recibe el error para el manejador común
  */
 export async function consultarAtencion(req, res, next) {
     const { token } = req.params;
@@ -81,6 +92,7 @@ export async function consultarAtencion(req, res, next) {
  * Un acompañante se une a una mesa ocupada escribiendo el código de 4 dígitos.
  * @param {import('express').Request} req Petición con el código del QR y el código de acceso
  * @param {import('express').Response} res Respuesta con el token de la mesa
+ * @param {Function} next Función de Express que recibe el error para el manejador común
  */
 export async function unirseAMesa(req, res, next) {
     const { codigo } = req.params;
@@ -109,6 +121,7 @@ export async function unirseAMesa(req, res, next) {
  * Lista las mesas con su estado para la pantalla de ventas.
  * @param {import('express').Request} req Petición de un usuario de ventas
  * @param {import('express').Response} res Respuesta con las mesas
+ * @param {Function} next Función de Express que recibe el error para el manejador común
  */
 export async function listarMesas(req, res, next) {
     try {
@@ -123,6 +136,7 @@ export async function listarMesas(req, res, next) {
  * Ventas aprueba la solicitud de una mesa.
  * @param {import('express').Request} req Petición con el número de mesa
  * @param {import('express').Response} res Respuesta con el código de acceso
+ * @param {Function} next Función de Express que recibe el error para el manejador común
  */
 export async function aprobarMesa(req, res, next) {
     const numero = numeroDeMesa(req.params.numero);
@@ -140,6 +154,7 @@ export async function aprobarMesa(req, res, next) {
  * Ventas rechaza la solicitud de una mesa.
  * @param {import('express').Request} req Petición con el número de mesa
  * @param {import('express').Response} res Respuesta con el resultado
+ * @param {Function} next Función de Express que recibe el error para el manejador común
  */
 export async function rechazarMesa(req, res, next) {
     const numero = numeroDeMesa(req.params.numero);
@@ -160,6 +175,7 @@ export async function rechazarMesa(req, res, next) {
  * Ventas libera una mesa cuando el cliente se va.
  * @param {import('express').Request} req Petición con el número de mesa
  * @param {import('express').Response} res Respuesta con el resultado
+ * @param {Function} next Función de Express que recibe el error para el manejador común
  */
 export async function liberarMesa(req, res, next) {
     const numero = numeroDeMesa(req.params.numero);
@@ -177,6 +193,7 @@ export async function liberarMesa(req, res, next) {
  * Ventas bloquea o desbloquea una mesa, por ejemplo si recibe peticiones falsas.
  * @param {import('express').Request} req Petición con el número de mesa y bloquear en el cuerpo
  * @param {import('express').Response} res Respuesta con el resultado
+ * @param {Function} next Función de Express que recibe el error para el manejador común
  */
 export async function bloquearMesa(req, res, next) {
     const numero = numeroDeMesa(req.params.numero);

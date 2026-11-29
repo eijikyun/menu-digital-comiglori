@@ -11,7 +11,13 @@ export function renderAdminRoles() {
     const tarjetaRol = (rol) => `
         <div class="flex flex-col items-center gap-2 lg:gap-3 w-[150px] lg:w-[250px]">
             ${UI.ProfileCard({ title: rol.title, image: rol.image, compact: true })}
-            ${UI.Button({ label: 'Ver usuarios', variant: 'orange', size: 'sm', attrs: `data-toast="Usuarios con rol ${rol.title}"`, extraClasses: 'w-full' })}
+            ${UI.Button({
+                label: 'Ver usuarios',
+                variant: 'orange',
+                size: 'sm',
+                attrs: `data-toast="Usuarios con rol ${rol.title}"`,
+                extraClasses: 'w-full'
+            })}
         </div>
     `;
 
@@ -24,5 +30,11 @@ export function renderAdminRoles() {
         </div>
     `;
 
-    return UI.AdminLayout({ title: 'Roles', backAction: 'back-to-dashboard', backLabel: 'Volver al panel', content, contentClass: 'items-center justify-start pt-6 pb-16' });
+    return UI.AdminLayout({
+        title: 'Roles',
+        backAction: 'back-to-dashboard',
+        backLabel: 'Volver al panel',
+        content,
+        contentClass: 'items-center justify-start pt-6 pb-16'
+    });
 }

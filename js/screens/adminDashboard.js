@@ -9,8 +9,14 @@ export function renderAdminDashboard() {
     ];
 
     const content = `
-        <nav class="w-full max-w-[320px] lg:max-w-[520px] flex flex-col items-center space-y-5 lg:space-y-7 my-auto py-8" aria-label="Opciones del administrador">
-            ${opciones.map(o => UI.Button({ label: o.label, variant: 'burgundy', attrs: `data-admin-dest="${o.dest}"`, extraClasses: 'w-full' })).join('')}
+        <nav class="w-full max-w-[320px] lg:max-w-[520px] flex flex-col items-center space-y-5 lg:space-y-7 my-auto
+            py-8" aria-label="Opciones del administrador">
+            ${opciones.map(o => UI.Button({
+                label: o.label,
+                variant: 'burgundy',
+                attrs: `data-admin-dest="${o.dest}"`,
+                extraClasses: 'w-full'
+            })).join('')}
         </nav>
     `;
 

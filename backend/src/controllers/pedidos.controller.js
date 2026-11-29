@@ -62,6 +62,7 @@ function usuarioDelToken(req) {
  * Crea un pedido desde una mesa aprobada o desde la cuenta de un cliente.
  * @param {import('express').Request} req Petición con las líneas y el tipo de pedido
  * @param {import('express').Response} res Respuesta con el número del pedido
+ * @param {Function} next Función de Express que recibe el error para el manejador común
  */
 export async function crearPedido(req, res, next) {
     const datos = req.body || {};
@@ -70,7 +71,13 @@ export async function crearPedido(req, res, next) {
         return res.status(400).json({ mensaje: 'El pedido debe tener entre 1 y 20 productos' });
     }
     for (const linea of lineas) {
-        if (!linea || typeof linea !== 'object' || !Number.isInteger(linea.cantidad) || linea.cantidad < 1 || linea.cantidad > 20) {
+        if (
+            !linea
+            || typeof linea !== 'object'
+            || !Number.isInteger(linea.cantidad)
+            || linea.cantidad < 1
+            || linea.cantidad > 20
+        ) {
             return res.status(400).json({ mensaje: 'Cada cantidad debe estar entre 1 y 20' });
         }
         if (linea.nota && String(linea.nota).length > 150) {
@@ -84,7 +91,9 @@ export async function crearPedido(req, res, next) {
         // Pedido desde la mesa: el token debe ser de una atención aprobada
         if (datos.tokenMesa) {
             await mesas.vencerSolicitudes();
-            const atencion = /^[a-f0-9]{32}$/.test(datos.tokenMesa) ? await mesas.buscarAtencion(datos.tokenMesa) : null;
+            const atencion = /^[a-f0-9]{32}$/.test(datos.tokenMesa)
+                ? await mesas.buscarAtencion(datos.tokenMesa)
+                : null;
             if (!atencion || atencion.estado !== 'Aprobada') {
                 return res.status(403).json({ mensaje: 'Tu mesa no está abierta. Escanea el QR de nuevo.' });
             }
@@ -151,7 +160,11 @@ export async function crearPedido(req, res, next) {
         pedido.total = calculadas.reduce((suma, l) => suma + l.subtotal, 0) + pedido.costoEnvio;
 
         const numero = await pedidos.crear(pedido);
-        res.status(201).json({ numero, total: pedido.total, mensaje: 'Pedido enviado. Ventas lo revisará en un momento.' });
+        res.status(201).json({
+            numero,
+            total: pedido.total,
+            mensaje: 'Pedido enviado. Ventas lo revisará en un momento.'
+        });
     } catch (error) {
         next(error);
     }
@@ -161,6 +174,7 @@ export async function crearPedido(req, res, next) {
  * Lista pedidos por estado para Ventas o Cocina.
  * @param {import('express').Request} req Petición con ?estado=Pendiente,Listo
  * @param {import('express').Response} res Respuesta con los pedidos
+ * @param {Function} next Función de Express que recibe el error para el manejador común
  */
 export async function listarPedidos(req, res, next) {
     const validos = ['Pendiente', 'En preparacion', 'Listo', 'Entregado', 'Rechazado'];
@@ -185,6 +199,7 @@ const ACCIONES = {
  * Cambia el estado de un pedido según la acción y el rol del usuario.
  * @param {import('express').Request} req Petición con el número y la acción
  * @param {import('express').Response} res Respuesta con el resultado
+ * @param {Function} next Función de Express que recibe el error para el manejador común
  */
 export async function cambiarEstadoPedido(req, res, next) {
     const id = Number(req.params.id);
@@ -198,7 +213,12 @@ export async function cambiarEstadoPedido(req, res, next) {
     try {
         const cambiado = await pedidos.cambiarEstado(id, accion.desde, accion.hacia, req.usuario.id);
         if (!cambiado) return res.status(409).json({ mensaje: 'El pedido ya cambió de estado' });
-        const textos = { 'En preparacion': 'enviado a cocina', Rechazado: 'rechazado', Listo: 'listo para entregar', Entregado: 'entregado' };
+        const textos = {
+            'En preparacion': 'enviado a cocina',
+            Rechazado: 'rechazado',
+            Listo: 'listo para entregar',
+            Entregado: 'entregado'
+        };
         res.json({ mensaje: `Pedido ${id} ${textos[accion.hacia]}` });
     } catch (error) {
         if (error.code === 'ER_CHECK_CONSTRAINT_VIOLATED') {

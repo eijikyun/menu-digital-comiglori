@@ -14,7 +14,11 @@ try {
     const lista = await new MesaRepository().listarCodigos();
     for (const mesa of lista) {
         const enlace = `${urlApp}?mesa=${mesa.codigo}`;
-        await QRCode.toFile(fileURLToPath(new URL(`mesa-${mesa.numero}.png`, carpeta)), enlace, { width: 400, margin: 2 });
+        await QRCode.toFile(
+            fileURLToPath(new URL(`mesa-${mesa.numero}.png`, carpeta)),
+            enlace,
+            { width: 400, margin: 2 }
+        );
     }
     console.log(`${lista.length} códigos QR generados en backend/qr-mesas`);
 } catch (error) {

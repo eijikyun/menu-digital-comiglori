@@ -9,8 +9,13 @@ export function renderAdminProfiles() {
     ];
 
     const content = `
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-7 lg:gap-14 w-full max-w-4xl lg:max-w-6xl mx-auto my-auto py-4">
-            ${profiles.map(p => UI.ProfileCard({ title: p.title, image: p.image, attrs: `data-select-profile="${p.id}"` })).join('')}
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-7 lg:gap-14 w-full max-w-4xl
+            lg:max-w-6xl mx-auto my-auto py-4">
+            ${profiles.map(p => UI.ProfileCard({
+                title: p.title,
+                image: p.image,
+                attrs: `data-select-profile="${p.id}"`
+            })).join('')}
         </div>
     `;
 

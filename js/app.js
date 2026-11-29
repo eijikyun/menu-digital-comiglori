@@ -281,7 +281,13 @@ function setupEvents() {
             }
             unirseAMesa(Store.mesa.codigoQr, codigo)
                 .then(r => {
-                    Store.guardarMesa({ ...Store.mesa, token: r.token, estado: 'Aprobada', codigoAcceso: r.codigoAcceso, mensaje: null });
+                    Store.guardarMesa({
+                        ...Store.mesa,
+                        token: r.token,
+                        estado: 'Aprobada',
+                        codigoAcceso: r.codigoAcceso,
+                        mensaje: null
+                    });
                     Store.setModal('mesa_estado');
                     vigilarMesa();
                 })
@@ -315,11 +321,25 @@ function setupEvents() {
                 errorMsg.classList.remove('hidden');
             };
             const registro = Store.modoCuenta === 'registro';
-            const datos = { email: valor('cliente-email'), password: document.getElementById('cliente-password').value };
+            const datos = {
+                email: valor('cliente-email'),
+                password: document.getElementById('cliente-password').value
+            };
             if (registro) {
-                Object.assign(datos, { nombres: valor('cliente-nombres'), apellidos: valor('cliente-apellidos'), telefono: valor('cliente-telefono') });
-                if (datos.nombres.length < 2 || datos.apellidos.length < 2) return mostrarError('Escribe tus nombres y apellidos');
-                if (!/^3[0-9]{9}$/.test(datos.telefono)) return mostrarError('El celular debe tener 10 dígitos y empezar por 3');
+                Object.assign(
+                    datos,
+                    {
+                        nombres: valor('cliente-nombres'),
+                        apellidos: valor('cliente-apellidos'),
+                        telefono: valor('cliente-telefono')
+                    }
+                );
+                if (datos.nombres.length < 2 || datos.apellidos.length < 2) {
+                    return mostrarError('Escribe tus nombres y apellidos');
+                }
+                if (!/^3[0-9]{9}$/.test(datos.telefono)) {
+                    return mostrarError('El celular debe tener 10 dígitos y empezar por 3');
+                }
                 if (datos.password.length < 8) return mostrarError('La contraseña debe tener al menos 8 caracteres');
             }
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(datos.email)) return mostrarError('El correo no es válido');
@@ -370,7 +390,10 @@ function setupEvents() {
         const pedidoBtn = e.target.closest('[data-pedido-accion]');
         if (pedidoBtn) {
             pedidoBtn.disabled = true;
-            cambiarEstadoPedido(Number(pedidoBtn.getAttribute('data-pedido-id')), pedidoBtn.getAttribute('data-pedido-accion'))
+            cambiarEstadoPedido(
+                Number(pedidoBtn.getAttribute('data-pedido-id')),
+                pedidoBtn.getAttribute('data-pedido-accion')
+            )
                 .then(r => showGlobalToast(r.mensaje))
                 .catch(error => showGlobalToast(error.message))
                 .finally(cargarDatosPersonal);
@@ -438,7 +461,10 @@ function setupEvents() {
         // Inventario: ajustar stock con los botones − y +
         const stockBtn = e.target.closest('[data-stock-delta]');
         if (stockBtn) {
-            Store.ajustarStock(stockBtn.getAttribute('data-stock-id'), Number(stockBtn.getAttribute('data-stock-delta')));
+            Store.ajustarStock(
+                stockBtn.getAttribute('data-stock-id'),
+                Number(stockBtn.getAttribute('data-stock-delta'))
+            );
             return;
         }
 
@@ -514,7 +540,9 @@ function setupEvents() {
             if (noteInput && Store.productModal) {
                 Store.productModal.note = noteInput.value;
             }
-            const prodName = Store.selectedProduct ? (Store.selectedProduct.title || Store.selectedProduct.name) : 'Producto';
+            const prodName = Store.selectedProduct
+                ? (Store.selectedProduct.title || Store.selectedProduct.name)
+                : 'Producto';
             Store.confirmAddProductModal();
             showGlobalToast(`¡${prodName} agregado al carrito!`);
             return;
@@ -775,10 +803,20 @@ async function procesarCodigoMesa(codigo) {
     try {
         const respuesta = await solicitarMesa(codigo);
         if (respuesta.estado === 'Pendiente') {
-            Store.guardarMesa({ codigoQr: codigo, numero: respuesta.numero, token: respuesta.token, estado: 'Pendiente' });
+            Store.guardarMesa({
+                codigoQr: codigo,
+                numero: respuesta.numero,
+                token: respuesta.token,
+                estado: 'Pendiente'
+            });
             vigilarMesa();
         } else {
-            Store.guardarMesa({ codigoQr: codigo, numero: respuesta.numero, estado: 'Unirse', mensaje: respuesta.mensaje });
+            Store.guardarMesa({
+                codigoQr: codigo,
+                numero: respuesta.numero,
+                estado: 'Unirse',
+                mensaje: respuesta.mensaje
+            });
         }
         Store.setModal('mesa_estado');
     } catch (error) {
@@ -916,7 +954,11 @@ function armarPedido() {
     if (Store.mesa && Store.mesa.estado === 'Aprobada') {
         return { lineas, tokenMesa: Store.mesa.token, nombre: (Store.customerName || '').trim() };
     }
-    return { lineas, tipo: Store.isDelivery ? 'Domicilio' : 'Recoger', direccion: Store.isDelivery ? Store.deliveryAddress : null };
+    return {
+        lineas,
+        tipo: Store.isDelivery ? 'Domicilio' : 'Recoger',
+        direccion: Store.isDelivery ? Store.deliveryAddress : null
+    };
 }
 
 // Notificaciones globales toast
@@ -926,7 +968,8 @@ function showGlobalToast(msg) {
 
     const toast = document.createElement('div');
     toast.id = 'global-toast-notification';
-    toast.className = 'fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-black text-white px-5 py-2.5 rounded-full border border-white/20 shadow-2xl animate-fade-in text-center select-none';
+    toast.className = 'fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-black text-white px-5 py-2.5 rounded-full ' +
+        'border border-white/20 shadow-2xl animate-fade-in text-center select-none';
     const texto = document.createElement('span');
     texto.className = 'font-poppins font-bold text-xs';
     texto.textContent = msg;
