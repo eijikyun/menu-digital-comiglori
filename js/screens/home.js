@@ -17,8 +17,11 @@ export function renderHome() {
                 ${UI.SearchBar({ id: 'home-search-input', value: Store.searchQuery })}
 
                 <button type="button" id="btn-go-admin" title="Acceso Administración" aria-label="Acceso del personal"
-                    class="w-[54px] h-[54px] rounded-[18px] border-[2.5px] border-black bg-[#F5F2F0] flex items-center justify-center shadow-sm transition-transform active:scale-90 cursor-pointer flex-shrink-0 overflow-hidden relative">
-                    <img src="./assets/ic_perfil1.png" alt="" class="w-full h-full object-cover scale-[1.38] pointer-events-none" />
+                    class="w-[54px] h-[54px] rounded-[18px] border-[2.5px] border-black bg-[#F5F2F0] flex items-center
+                        justify-center shadow-sm transition-transform active:scale-90 cursor-pointer flex-shrink-0
+                        overflow-hidden relative">
+                    <img src="./assets/ic_perfil1.png" alt="" class="w-full h-full object-cover scale-[1.38]
+                        pointer-events-none" />
                 </button>
             </header>
 

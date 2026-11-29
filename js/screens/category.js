@@ -4,7 +4,9 @@ import { Store, CATEGORY_IMAGES } from '../store.js';
 // Pantalla de detalle de categoría
 export function renderCategory() {
     const currentCategory = Store.selectedCategory || 'Arepas';
-    const categoryProducts = Store.products.filter(p => (p.category || '').toLowerCase() === currentCategory.toLowerCase());
+    const categoryProducts = Store.products.filter(
+        p => (p.category || '').toLowerCase() === currentCategory.toLowerCase()
+    );
 
     // Agrupación de productos por subcategoría
     const subcategories = [...new Set(categoryProducts.map(p => p.subcategory || 'General'))];
@@ -12,7 +14,12 @@ export function renderCategory() {
     return `
         <div class="w-full min-h-screen bg-[#F2EDEC] flex flex-col select-none pb-32">
 
-            ${UI.Header({ title: currentCategory, backAction: 'back-to-home', backLabel: 'Volver al inicio', variant: 'client' })}
+            ${UI.Header({
+                title: currentCategory,
+                backAction: 'back-to-home',
+                backLabel: 'Volver al inicio',
+                variant: 'client'
+            })}
 
             <nav class="w-full max-w-2xl mx-auto px-4 my-3 overflow-x-auto no-scrollbar" aria-label="Categorías">
                 <div class="flex items-center gap-5 sm:gap-6 py-1">
@@ -40,7 +47,8 @@ export function renderCategory() {
                 }).join('')}
 
                 ${categoryProducts.length === 0 ? `
-                    <p class="text-center py-20 font-bagel text-black text-[22px]">No hay productos en esta categoría</p>
+                    <p class="text-center py-20 font-bagel text-black
+                        text-[22px]">No hay productos en esta categoría</p>
                 ` : ''}
             </main>
 

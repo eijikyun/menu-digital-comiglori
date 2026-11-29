@@ -25,7 +25,12 @@ export function renderAdminReports() {
                 ${UI.SectionTitle({ text: 'Ventas del día' })}
                 <div class="${grilla}">
                     ${UI.StatCard({ label: 'TOTAL', value: '300,000-COP', detail: '67 productos vendidos' })}
-                    ${UI.StatCard({ label: 'Producto más vendido', value: 'Arepa con queso', detail: '12 unidades', valueFont: 'poppins' })}
+                    ${UI.StatCard({
+                        label: 'Producto más vendido',
+                        value: 'Arepa con queso',
+                        detail: '12 unidades',
+                        valueFont: 'poppins'
+                    })}
                 </div>
             </section>
 
@@ -42,12 +47,23 @@ export function renderAdminReports() {
                 </div>
                 <div class="${grilla}">
                     ${UI.StatCard({ label: 'TOTAL', value: currentStats.total, detail: currentStats.units })}
-                    ${UI.StatCard({ label: 'Producto más vendido', value: currentStats.topProduct, detail: currentStats.topUnits, valueFont: 'poppins' })}
+                    ${UI.StatCard({
+                        label: 'Producto más vendido',
+                        value: currentStats.topProduct,
+                        detail: currentStats.topUnits,
+                        valueFont: 'poppins'
+                    })}
                 </div>
             </section>
 
         </div>
     `;
 
-    return UI.AdminLayout({ title: 'Reportes', backAction: 'back-to-dashboard', backLabel: 'Volver al panel', content, contentClass: 'items-stretch justify-start pt-7 pb-16' });
+    return UI.AdminLayout({
+        title: 'Reportes',
+        backAction: 'back-to-dashboard',
+        backLabel: 'Volver al panel',
+        content,
+        contentClass: 'items-stretch justify-start pt-7 pb-16'
+    });
 }

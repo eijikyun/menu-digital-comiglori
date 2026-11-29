@@ -4,7 +4,13 @@
 export const precioCOP = (v) => `${Number(v).toLocaleString('en-US')}-COP`;
 
 // Escapa texto escrito por el usuario antes de insertarlo en el HTML
-export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+}[c]));
 
 export const STOCK_CRITICO = 5;
 
@@ -13,7 +19,18 @@ export const API_URL = 'http://localhost:3000/api/v1';
 
 // Pantalla inicial y pantallas permitidas de cada rol del personal
 export const ROLES = {
-    Administrador: { inicio: 'admin_profiles', pantallas: ['admin_profiles', 'admin_dashboard', 'admin_inventory', 'admin_reports', 'admin_roles', 'sales', 'kitchen'] },
+    Administrador: {
+        inicio: 'admin_profiles',
+        pantallas: [
+            'admin_profiles',
+            'admin_dashboard',
+            'admin_inventory',
+            'admin_reports',
+            'admin_roles',
+            'sales',
+            'kitchen'
+        ]
+    },
     Ventas: { inicio: 'sales', pantallas: ['sales'] },
     Cocina: { inicio: 'kitchen', pantallas: ['kitchen'] },
     Cliente: { inicio: 'home', pantallas: [] }
@@ -21,36 +38,196 @@ export const ROLES = {
 
 // Catálogo inicial de productos
 export const INITIAL_PRODUCTS = [
-    { id: '1', name: 'Arepa con carne', title: 'Arepa con carne', category: 'Arepas', subcategory: 'Rellenas', price: 5000, priceStr: precioCOP(5000), image: './assets/productos/arepa-carne.jpg', stock: 3, tipo: 'arepa', popular: true,
-        description: 'Arepa de maíz asada rellena de carne desmechada, queso costeño y salsa de la casa.' },
-    { id: '2', name: 'Arepa con queso', title: 'Arepa con queso', category: 'Arepas', subcategory: 'Rellenas', price: 3000, priceStr: precioCOP(3000), image: './assets/productos/arepa-queso.jpg', stock: 18, tipo: 'arepa', popular: true,
-        description: 'Arepa asada rellena de queso mozzarella derretido y mantequilla.' },
-    { id: '3', name: 'Arepa con pollo', title: 'Arepa con pollo', category: 'Arepas', subcategory: 'Rellenas', price: 5000, priceStr: precioCOP(5000), image: './assets/productos/arepa-pollo.jpg', stock: 12, tipo: 'arepa', popular: true,
-        description: 'Arepa rellena de pollo desmechado en salsa criolla con ensalada fresca.' },
-    { id: '4', name: 'Arepa trifásica', title: 'Arepa trifásica', category: 'Arepas', subcategory: 'Rellenas', price: 6000, priceStr: precioCOP(6000), image: './assets/productos/arepa-pollo.jpg', stock: 9, tipo: 'arepa', popular: false,
-        description: 'Arepa con carne, pollo y queso para los de buen apetito.' },
-    { id: '5', name: 'Simple', title: 'Simple', category: 'Arepas', subcategory: 'Sin relleno', price: 500, priceStr: precioCOP(500), image: './assets/productos/arepa-simple.jpg', stock: 40, tipo: 'simple', popular: false,
-        description: 'Tradicional arepa de maíz blanco asada al punto.' },
-    { id: '6', name: 'Aliñada', title: 'Aliñada', category: 'Arepas', subcategory: 'Sin relleno', price: 1300, priceStr: precioCOP(1300), image: './assets/productos/arepa-alinada.jpg', stock: 24, tipo: 'simple', popular: false,
-        description: 'Arepa asada con aliños tradicionales y queso campesino.' },
-    { id: '7', name: 'Jugo Hit', title: 'Jugo Hit', category: 'Bebidas', subcategory: 'Frías', price: 1000, priceStr: precioCOP(1000), image: './assets/productos/jugo-hit.jpg', stock: 30, tipo: 'simple', popular: false,
-        description: 'Jugo Hit personal bien frío.' },
-    { id: '8', name: 'Jugo natural', title: 'Jugo natural', category: 'Bebidas', subcategory: 'Frías', price: 3000, priceStr: precioCOP(3000), image: './assets/productos/jugo-natural.jpg', stock: 15, tipo: 'bebida', popular: false,
-        description: 'Jugo de fruta natural preparado al momento.' },
-    { id: '9', name: 'Café negro', title: 'Café negro', category: 'Bebidas', subcategory: 'Calientes', price: 700, priceStr: precioCOP(700), image: './assets/productos/cafe-negro.jpg', stock: 60, tipo: 'bebida', popular: true,
-        description: 'Café 100% colombiano recién colado.' },
-    { id: '10', name: 'Café con leche', title: 'Café con leche', category: 'Bebidas', subcategory: 'Calientes', price: 1000, priceStr: precioCOP(1000), image: './assets/productos/cafe-leche.jpg', stock: 45, tipo: 'bebida', popular: false,
-        description: 'Café colombiano con leche espumada.' },
-    { id: '11', name: 'Chocolate', title: 'Chocolate', category: 'Bebidas', subcategory: 'Calientes', price: 1700, priceStr: precioCOP(1700), image: './assets/productos/chocolate.jpg', stock: 35, tipo: 'bebida', popular: true,
-        description: 'Chocolate caliente espumoso preparado con leche.' },
-    { id: '12', name: 'Empanada criolla', title: 'Empanada criolla', category: 'Fritos', subcategory: 'Empanadas', price: 2500, priceStr: precioCOP(2500), image: './assets/img_empanada.jpg', stock: 20, tipo: 'simple', popular: false,
-        description: 'Empanada frita rellena de carne, papa criolla y guiso.' },
-    { id: '13', name: 'Empanada de pollo', title: 'Empanada de pollo', category: 'Fritos', subcategory: 'Empanadas', price: 2500, priceStr: precioCOP(2500), image: './assets/img_empanada.jpg', stock: 20, tipo: 'simple', popular: false,
-        description: 'Empanada dorada rellena de pollo y finas hierbas.' },
+    {
+        id: '1',
+        name: 'Arepa con carne',
+        title: 'Arepa con carne',
+        category: 'Arepas',
+        subcategory: 'Rellenas',
+        price: 5000,
+        priceStr: precioCOP(5000),
+        image: './assets/productos/arepa-carne.jpg',
+        stock: 3,
+        tipo: 'arepa',
+        popular: true,
+        description: 'Arepa de maíz asada rellena de carne desmechada, queso costeño y salsa de la casa.'
+    },
+    {
+        id: '2',
+        name: 'Arepa con queso',
+        title: 'Arepa con queso',
+        category: 'Arepas',
+        subcategory: 'Rellenas',
+        price: 3000,
+        priceStr: precioCOP(3000),
+        image: './assets/productos/arepa-queso.jpg',
+        stock: 18,
+        tipo: 'arepa',
+        popular: true,
+        description: 'Arepa asada rellena de queso mozzarella derretido y mantequilla.'
+    },
+    {
+        id: '3',
+        name: 'Arepa con pollo',
+        title: 'Arepa con pollo',
+        category: 'Arepas',
+        subcategory: 'Rellenas',
+        price: 5000,
+        priceStr: precioCOP(5000),
+        image: './assets/productos/arepa-pollo.jpg',
+        stock: 12,
+        tipo: 'arepa',
+        popular: true,
+        description: 'Arepa rellena de pollo desmechado en salsa criolla con ensalada fresca.'
+    },
+    {
+        id: '4',
+        name: 'Arepa trifásica',
+        title: 'Arepa trifásica',
+        category: 'Arepas',
+        subcategory: 'Rellenas',
+        price: 6000,
+        priceStr: precioCOP(6000),
+        image: './assets/productos/arepa-pollo.jpg',
+        stock: 9,
+        tipo: 'arepa',
+        popular: false,
+        description: 'Arepa con carne, pollo y queso para los de buen apetito.'
+    },
+    {
+        id: '5',
+        name: 'Simple',
+        title: 'Simple',
+        category: 'Arepas',
+        subcategory: 'Sin relleno',
+        price: 500,
+        priceStr: precioCOP(500),
+        image: './assets/productos/arepa-simple.jpg',
+        stock: 40,
+        tipo: 'simple',
+        popular: false,
+        description: 'Tradicional arepa de maíz blanco asada al punto.'
+    },
+    {
+        id: '6',
+        name: 'Aliñada',
+        title: 'Aliñada',
+        category: 'Arepas',
+        subcategory: 'Sin relleno',
+        price: 1300,
+        priceStr: precioCOP(1300),
+        image: './assets/productos/arepa-alinada.jpg',
+        stock: 24,
+        tipo: 'simple',
+        popular: false,
+        description: 'Arepa asada con aliños tradicionales y queso campesino.'
+    },
+    {
+        id: '7',
+        name: 'Jugo Hit',
+        title: 'Jugo Hit',
+        category: 'Bebidas',
+        subcategory: 'Frías',
+        price: 1000,
+        priceStr: precioCOP(1000),
+        image: './assets/productos/jugo-hit.jpg',
+        stock: 30,
+        tipo: 'simple',
+        popular: false,
+        description: 'Jugo Hit personal bien frío.'
+    },
+    {
+        id: '8',
+        name: 'Jugo natural',
+        title: 'Jugo natural',
+        category: 'Bebidas',
+        subcategory: 'Frías',
+        price: 3000,
+        priceStr: precioCOP(3000),
+        image: './assets/productos/jugo-natural.jpg',
+        stock: 15,
+        tipo: 'bebida',
+        popular: false,
+        description: 'Jugo de fruta natural preparado al momento.'
+    },
+    {
+        id: '9',
+        name: 'Café negro',
+        title: 'Café negro',
+        category: 'Bebidas',
+        subcategory: 'Calientes',
+        price: 700,
+        priceStr: precioCOP(700),
+        image: './assets/productos/cafe-negro.jpg',
+        stock: 60,
+        tipo: 'bebida',
+        popular: true,
+        description: 'Café 100% colombiano recién colado.'
+    },
+    {
+        id: '10',
+        name: 'Café con leche',
+        title: 'Café con leche',
+        category: 'Bebidas',
+        subcategory: 'Calientes',
+        price: 1000,
+        priceStr: precioCOP(1000),
+        image: './assets/productos/cafe-leche.jpg',
+        stock: 45,
+        tipo: 'bebida',
+        popular: false,
+        description: 'Café colombiano con leche espumada.'
+    },
+    {
+        id: '11',
+        name: 'Chocolate',
+        title: 'Chocolate',
+        category: 'Bebidas',
+        subcategory: 'Calientes',
+        price: 1700,
+        priceStr: precioCOP(1700),
+        image: './assets/productos/chocolate.jpg',
+        stock: 35,
+        tipo: 'bebida',
+        popular: true,
+        description: 'Chocolate caliente espumoso preparado con leche.'
+    },
+    {
+        id: '12',
+        name: 'Empanada criolla',
+        title: 'Empanada criolla',
+        category: 'Fritos',
+        subcategory: 'Empanadas',
+        price: 2500,
+        priceStr: precioCOP(2500),
+        image: './assets/img_empanada.jpg',
+        stock: 20,
+        tipo: 'simple',
+        popular: false,
+        description: 'Empanada frita rellena de carne, papa criolla y guiso.'
+    },
+    {
+        id: '13',
+        name: 'Empanada de pollo',
+        title: 'Empanada de pollo',
+        category: 'Fritos',
+        subcategory: 'Empanadas',
+        price: 2500,
+        priceStr: precioCOP(2500),
+        image: './assets/img_empanada.jpg',
+        stock: 20,
+        tipo: 'simple',
+        popular: false,
+        description: 'Empanada dorada rellena de pollo y finas hierbas.'
+    },
 ];
 
 // Fotos de las categorías
-export const CATEGORY_IMAGES = { Arepas: './assets/productos/cat-arepas.jpg', Bebidas: './assets/productos/cat-bebidas.jpg', Fritos: './assets/productos/cat-fritos.jpg' };
+export const CATEGORY_IMAGES = {
+    Arepas: './assets/productos/cat-arepas.jpg',
+    Bebidas: './assets/productos/cat-bebidas.jpg',
+    Fritos: './assets/productos/cat-fritos.jpg'
+};
 
 export const CATEGORIES = ['Arepas', 'Bebidas', 'Fritos'];
 
@@ -297,7 +474,13 @@ export const Store = {
     // Alternar adicional de producto
     toggleProductAddon(addon) {
         if (!this.productModal) {
-            this.productModal = { quantity: 1, addons: { queso: false, carne: false }, tipo: 'Aliñada', tamano: 'Mediano', note: '' };
+            this.productModal = {
+                quantity: 1,
+                addons: { queso: false, carne: false },
+                tipo: 'Aliñada',
+                tamano: 'Mediano',
+                note: ''
+            };
         }
         if (this.productModal.addons[addon] !== undefined) {
             this.productModal.addons[addon] = !this.productModal.addons[addon];
@@ -308,7 +491,13 @@ export const Store = {
     // Incrementar o decrementar la cantidad en el modal de producto
     updateProductModalQty(delta) {
         if (!this.productModal) {
-            this.productModal = { quantity: 1, addons: { queso: false, carne: false }, tipo: 'Aliñada', tamano: 'Mediano', note: '' };
+            this.productModal = {
+                quantity: 1,
+                addons: { queso: false, carne: false },
+                tipo: 'Aliñada',
+                tamano: 'Mediano',
+                note: ''
+            };
         }
         this.productModal.quantity = Math.max(1, this.productModal.quantity + delta);
         this.notify();
@@ -317,7 +506,13 @@ export const Store = {
     // Reiniciar la cantidad y adicionales en el modal
     resetProductModalQty() {
         if (!this.productModal) {
-            this.productModal = { quantity: 1, addons: { queso: false, carne: false }, tipo: 'Aliñada', tamano: 'Mediano', note: '' };
+            this.productModal = {
+                quantity: 1,
+                addons: { queso: false, carne: false },
+                tipo: 'Aliñada',
+                tamano: 'Mediano',
+                note: ''
+            };
         }
         this.productModal.quantity = 1;
         this.productModal.addons = { queso: false, carne: false };
@@ -326,8 +521,15 @@ export const Store = {
 
     // Opciones de "¿Cómo lo quieres?" según el tipo de producto
     TIPOS_AREPA: [{ nombre: 'Aliñada', ajuste: 0 }, { nombre: 'Simple', ajuste: -200 }],
-    ANADIDOS: [{ clave: 'carne', nombre: 'Carne extra', precio: 1000, etiqueta: '+Carne' }, { clave: 'queso', nombre: 'Queso extra', precio: 500, etiqueta: '+Queso' }],
-    TAMANOS: [{ nombre: 'Pequeño', ajuste: -300 }, { nombre: 'Mediano', ajuste: 0 }, { nombre: 'Grande', ajuste: 500 }],
+    ANADIDOS: [
+        { clave: 'carne', nombre: 'Carne extra', precio: 1000, etiqueta: '+Carne' },
+        { clave: 'queso', nombre: 'Queso extra', precio: 500, etiqueta: '+Queso' }
+    ],
+    TAMANOS: [
+        { nombre: 'Pequeño', ajuste: -300 },
+        { nombre: 'Mediano', ajuste: 0 },
+        { nombre: 'Grande', ajuste: 500 }
+    ],
 
     // Precio unitario y etiquetas del producto con las opciones elegidas
     calcularOpciones(p = this.selectedProduct, m = this.productModal) {

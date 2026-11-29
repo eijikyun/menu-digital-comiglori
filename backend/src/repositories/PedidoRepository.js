@@ -53,7 +53,8 @@ export class PedidoRepository {
             );
             for (const linea of pedido.lineas) {
                 await conexion.execute(
-                    `INSERT INTO detalle_pedidos (id_pedido, id_producto, cantidad, precio_unitario, subtotal, opciones, nota)
+                    `INSERT INTO detalle_pedidos
+                        (id_pedido, id_producto, cantidad, precio_unitario, subtotal, opciones, nota)
                      VALUES (?, ?, ?, ?, ?, ?, ?)`,
                     [resultado.insertId, linea.idProducto, linea.cantidad, linea.precioUnitario,
                         linea.subtotal, linea.opciones, linea.nota]
