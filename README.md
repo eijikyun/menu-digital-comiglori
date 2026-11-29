@@ -13,9 +13,12 @@ Proyecto formativo del Tecnólogo en Análisis y Desarrollo de Software del SENA
 
 ## Cómo ejecutarlo
 
-1. Crear la base de datos: copiar `backend/.env.example` como `backend/.env` con los datos de MySQL y, en la carpeta `backend`, ejecutar `npm install` y `npm run crear-bd`.
-2. Encender el servidor: en la carpeta `backend`, ejecutar `npm install` y luego `npm start`. Queda en http://localhost:3000.
-3. Abrir `index.html` en el navegador.
+Se necesita Node.js 24 o superior y MySQL 8 con su servicio encendido.
+
+1. Instalar las dependencias: en la carpeta `backend`, ejecutar `npm install`.
+2. Crear la base de datos: copiar `backend/.env.example` como `backend/.env` con los datos de MySQL y ejecutar `npm run crear-bd`. Para imprimir los códigos QR de las mesas, ejecutar después `npm run qr-mesas`.
+3. Encender el servidor: ejecutar `npm start`. Queda en http://localhost:3000.
+4. Abrir `index.html` en el navegador.
 
 El menú del cliente funciona sin servidor. El ingreso del personal necesita el servidor encendido.
 
