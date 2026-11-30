@@ -1,5 +1,5 @@
-import { UI } from '../components/uiComponents.js';
 import { Store } from '../store.js';
+import { UI } from '../components/uiComponents.js';
 
 // Pantalla de reportes y estadísticas
 

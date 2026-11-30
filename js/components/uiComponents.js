@@ -1,6 +1,6 @@
+import { esc, precioCOP } from '../store.js';
 import { Icons } from './icons.js';
 import { retroPatternBg } from './retroPatternBg.js';
-import { esc, precioCOP } from '../store.js';
 
 // Componentes reutilizables de la interfaz de Comiglori
 export const UI = {
@@ -106,7 +106,7 @@ export const UI = {
         const borde = active
             ? 'shadow-brutal-sm scale-105'
             : `${dimInactive ? 'opacity-85 group-hover:opacity-100' : ''} ` +
-                'group-hover:shadow-brutal-sm group-hover:scale-105'
+                'group-hover:shadow-brutal-sm group-hover:scale-105';
         const icono = image
             ? `<img src="${image}" alt="" class="w-full h-full object-cover rounded-[17px]">`
             : Icons.getCategoryIcon(name, 'w-[32px] h-[32px]');
@@ -472,16 +472,18 @@ export const UI = {
     // Casilla de verificación personalizada
     Checkbox({ checked = false, label = '', extraAttributes = '' }) {
         return `
-            <div ${extraAttributes} role="checkbox" aria-checked="${checked}" tabindex="0" data-checked="${checked}"
-                class="custom-checkbox-wrapper inline-flex items-center gap-2.5 cursor-pointer select-none group">
-                <div class="check-icon-container transition-transform duration-150 group-active:scale-90 flex-shrink-0">
+            <button type="button" ${extraAttributes} role="checkbox" aria-checked="${checked}"
+                data-checked="${checked}" class="custom-checkbox-wrapper inline-flex items-center gap-2.5 text-left
+                    cursor-pointer select-none group">
+                <span class="check-icon-container block transition-transform duration-150 group-active:scale-90
+                    flex-shrink-0">
                     ${checked
                         ? Icons.checkboxChecked('w-[26px] h-[26px]')
                         : Icons.checkboxUnchecked('w-[26px] h-[26px]')}
-                </div>
+                </span>
                 ${label ? `<span class="font-poppins text-[15px] font-medium text-black
                     leading-snug">${label}</span>` : ''}
-            </div>
+            </button>
         `;
     }
 };

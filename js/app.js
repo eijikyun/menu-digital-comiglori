@@ -448,7 +448,6 @@ function setupEvents() {
             return;
         }
 
-        // Pantalla de Cocina
         // Opciones de "¿Cómo lo quieres?": tipo de arepa o tamaño de bebida
         const optBtn = e.target.closest('[data-set-option]');
         if (optBtn) {
@@ -705,7 +704,7 @@ function setupEvents() {
             const priceInput = document.getElementById('input-new-prod-price');
 
             const name = nameInput ? nameInput.value.trim() : (Store.newProductForm.name || '');
-            let priceRaw = priceInput ? priceInput.value.trim() : (Store.newProductForm.price || '');
+            const priceRaw = priceInput ? priceInput.value.trim() : (Store.newProductForm.price || '');
             const numericPrice = parseInt(String(priceRaw).replace(/[^0-9]/g, ''), 10) || 5000;
 
             if (!name) {
@@ -725,7 +724,8 @@ function setupEvents() {
                 price: numericPrice,
                 priceStr: `${numericPrice.toLocaleString('en-US')}-COP`,
                 image: img,
-                stock: 10,           // existencias iniciales del producto nuevo (se ajustan con − / +)
+                // Existencias iniciales del producto nuevo (se ajustan con − / +)
+                stock: 10,
                 tipo: 'simple',
                 popular: false
             });

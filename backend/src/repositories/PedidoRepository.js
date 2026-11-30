@@ -1,6 +1,6 @@
 import { ConexionBD } from '../config/ConexionBD.js';
 
-// Consultas de las tablas pedidos y detalle_pedidos
+/** Consultas de las tablas pedidos y detalle_pedidos. */
 export class PedidoRepository {
     db = ConexionBD.obtenerPool();
 

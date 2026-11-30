@@ -1,5 +1,5 @@
-import { UI } from '../components/uiComponents.js';
 import { Store, salidaDelPersonal } from '../store.js';
+import { UI } from '../components/uiComponents.js';
 
 // Pantalla de Cocina: pedidos aceptados por Ventas, del más antiguo al más nuevo
 export function renderKitchen() {

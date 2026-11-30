@@ -37,7 +37,7 @@ export const ROLES = {
 };
 
 // Catálogo inicial de productos
-export const INITIAL_PRODUCTS = [
+const INITIAL_PRODUCTS = [
     {
         id: '1',
         name: 'Arepa con carne',
@@ -254,7 +254,7 @@ export const Store = {
     personal: { mesas: [], pedidos: [], cargado: false },
 
     // Lista dinámica de categorías
-    categories: ['Arepas', 'Bebidas', 'Fritos'],
+    categories: [...CATEGORIES],
 
     // Estado del formulario de "Nuevo Producto"
     newProductForm: {
@@ -318,6 +318,7 @@ export const Store = {
     subscribe(fn) {
         this.listeners.push(fn);
     },
+
     notify() {
         this.listeners.forEach(fn => fn());
     },
@@ -533,14 +534,22 @@ export const Store = {
 
     // Precio unitario y etiquetas del producto con las opciones elegidas
     calcularOpciones(p = this.selectedProduct, m = this.productModal) {
-        let precio = p.price; const etiquetas = [];
+        let precio = p.price;
+        const etiquetas = [];
         if (p.tipo === 'arepa') {
             const t = this.TIPOS_AREPA.find(x => x.nombre === m.tipo) || this.TIPOS_AREPA[0];
-            precio += t.ajuste; if (t.ajuste) etiquetas.push(t.nombre);
-            this.ANADIDOS.forEach(a => { if (m.addons[a.clave]) { precio += a.precio; etiquetas.push(a.etiqueta); } });
+            precio += t.ajuste;
+            if (t.ajuste) etiquetas.push(t.nombre);
+            this.ANADIDOS.forEach(a => {
+                if (m.addons[a.clave]) {
+                    precio += a.precio;
+                    etiquetas.push(a.etiqueta);
+                }
+            });
         } else if (p.tipo === 'bebida') {
             const t = this.TAMANOS.find(x => x.nombre === m.tamano) || this.TAMANOS[1];
-            precio += t.ajuste; etiquetas.push(t.nombre);
+            precio += t.ajuste;
+            etiquetas.push(t.nombre);
         }
         return { precio, etiquetas };
     },
@@ -597,7 +606,10 @@ export const Store = {
     // Inventario: sumar o restar existencias
     ajustarStock(id, delta) {
         const p = this.products.find(x => x.id === id);
-        if (p) { p.stock = Math.max(0, (p.stock || 0) + delta); this.notify(); }
+        if (p) {
+            p.stock = Math.max(0, (p.stock || 0) + delta);
+            this.notify();
+        }
     }
 };
 

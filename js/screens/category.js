@@ -1,5 +1,5 @@
+import { Store, CATEGORIES, CATEGORY_IMAGES, esc } from '../store.js';
 import { UI } from '../components/uiComponents.js';
-import { Store, CATEGORY_IMAGES } from '../store.js';
 
 // Pantalla de detalle de categoría
 export function renderCategory() {
@@ -23,7 +23,7 @@ export function renderCategory() {
 
             <nav class="w-full max-w-2xl mx-auto px-4 my-3 overflow-x-auto no-scrollbar" aria-label="Categorías">
                 <div class="flex items-center gap-5 sm:gap-6 py-1">
-                    ${(Store.categories || ['Arepas', 'Bebidas', 'Fritos']).map(cat => UI.CategoryItem({
+                    ${(Store.categories || CATEGORIES).map(cat => UI.CategoryItem({
                         name: cat,
                         image: CATEGORY_IMAGES[cat],
                         active: currentCategory.toLowerCase() === cat.toLowerCase(),
@@ -38,7 +38,8 @@ export function renderCategory() {
                     if (prods.length === 0) return '';
                     return `
                         <section>
-                            <h2 class="font-poppins text-black text-[22px] font-medium mb-3 capitalize">${subcat}</h2>
+                            <h2 class="font-poppins text-black text-[22px] font-medium mb-3
+                                capitalize">${esc(subcat)}</h2>
                             <div class="grid grid-cols-2 gap-3.5 sm:gap-5">
                                 ${prods.map(p => UI.ProductCard({ product: p })).join('')}
                             </div>
