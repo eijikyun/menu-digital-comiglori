@@ -1,6 +1,6 @@
+import { Store, esc } from '../store.js';
 import { UI } from '../components/uiComponents.js';
 import { floatingNav } from '../components/floatingNav.js';
-import { Store, esc } from '../store.js';
 
 // Pantalla del carrito de compras
 export function renderCart() {

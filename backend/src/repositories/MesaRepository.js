@@ -13,7 +13,7 @@ const MINUTOS_BLOQUEO_CODIGO = 5;
 const MAX_RECHAZOS = 3;
 const MINUTOS_RECHAZOS = 30;
 
-// Consultas de las tablas mesas y atenciones_mesa
+/** Consultas de las tablas mesas y atenciones_mesa. */
 export class MesaRepository {
     db = ConexionBD.obtenerPool();
 

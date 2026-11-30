@@ -1,9 +1,9 @@
+import { Store, CATEGORIES, CATEGORY_IMAGES, esc } from '../store.js';
 import { UI } from '../components/uiComponents.js';
-import { Store, CATEGORY_IMAGES } from '../store.js';
 
 // Pantalla principal del menú
 export function renderHome() {
-    const categories = Store.categories || ['Arepas', 'Bebidas', 'Fritos'];
+    const categories = Store.categories || CATEGORIES;
 
     // Filtrar productos según el término de búsqueda actual
     const filteredProducts = Store.searchQuery
@@ -39,7 +39,7 @@ export function renderHome() {
                     if (items.length === 0) return '';
                     return `
                         <section>
-                            <h2 class="font-bagel text-black text-[24px] tracking-wide mb-3 capitalize">${cat}</h2>
+                            <h2 class="font-bagel text-black text-[24px] tracking-wide mb-3 capitalize">${esc(cat)}</h2>
                             <div class="grid grid-cols-2 gap-3.5 sm:gap-5">
                                 ${items.map(p => UI.ProductCard({ product: p })).join('')}
                             </div>

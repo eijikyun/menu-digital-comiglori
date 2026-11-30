@@ -1,6 +1,6 @@
 import { ConexionBD } from '../config/ConexionBD.js';
 
-// Consultas de la tabla usuarios
+/** Consultas de la tabla usuarios. */
 export class UsuarioRepository {
     db = ConexionBD.obtenerPool();
 

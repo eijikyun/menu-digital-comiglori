@@ -1,5 +1,5 @@
-import { UI } from '../components/uiComponents.js';
 import { Store, salidaDelPersonal } from '../store.js';
+import { UI } from '../components/uiComponents.js';
 
 // Pantalla de Ventas: mesas por abrir, pedidos por aceptar y pedidos listos para entregar
 export function renderSales() {

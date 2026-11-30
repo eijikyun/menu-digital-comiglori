@@ -1,5 +1,5 @@
-import { UI } from '../components/uiComponents.js';
 import { Store } from '../store.js';
+import { UI } from '../components/uiComponents.js';
 
 // Pantalla de cuenta del cliente: iniciar sesión o crear una cuenta para pedir a domicilio o para recoger
 export function renderClienteAuth() {

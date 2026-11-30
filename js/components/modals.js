@@ -1,6 +1,6 @@
+import { Store, esc } from '../store.js';
 import { Icons } from './icons.js';
 import { UI } from './uiComponents.js';
-import { Store, esc } from '../store.js';
 
 // Renderizador de ventanas modales y diálogos flotantes
 export function renderModals() {
@@ -10,7 +10,8 @@ export function renderModals() {
     const ventana = (contenido) => `
         <div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4
             select-none" role="dialog" aria-modal="true">
-            <div class="absolute inset-0" data-modal-close="true"></div>
+            <button type="button" class="absolute inset-0 w-full h-full cursor-default" tabindex="-1"
+                aria-label="Cerrar" data-modal-close="true"></button>
             <div class="relative w-full max-w-[360px] bg-[#F7F7F7] rounded-[32px] border-[2.5px] border-black p-6
                 shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col gap-4 z-10">
                 ${contenido}
@@ -147,7 +148,8 @@ export function renderModals() {
         return `
             <div id="modal-product-options-overlay" class="fixed inset-0 bg-black/60 z-50 flex items-center
                 justify-center p-4 select-none">
-                <div class="absolute inset-0" data-modal-close="true"></div>
+                <button type="button" class="absolute inset-0 w-full h-full cursor-default" tabindex="-1"
+                    aria-label="Cerrar" data-modal-close="true"></button>
                 <div class="relative w-full max-w-[362px] max-h-[92vh] overflow-y-auto no-scrollbar bg-[#EFE9E7]
                     rounded-[28px] border-[2px] border-black p-5 pt-6 pb-5 shadow-2xl flex flex-col z-10">
 
@@ -275,7 +277,8 @@ export function renderModals() {
     if (Store.activeModal === 'delivery_question') {
         return `
             <div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 select-none">
-                <div class="absolute inset-0" data-modal-close="true"></div>
+                <button type="button" class="absolute inset-0 w-full h-full cursor-default" tabindex="-1"
+                    aria-label="Cerrar" data-modal-close="true"></button>
 
                 <div class="relative w-full max-w-[340px] sm:max-w-[360px] bg-[#F7F7F7] rounded-[38px] p-7 pt-8 pb-9
                     shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col items-start z-10">
@@ -318,7 +321,8 @@ export function renderModals() {
     if (Store.activeModal === 'delivery_address') {
         return `
             <div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 select-none">
-                <div class="absolute inset-0" data-modal-close="true"></div>
+                <button type="button" class="absolute inset-0 w-full h-full cursor-default" tabindex="-1"
+                    aria-label="Cerrar" data-modal-close="true"></button>
 
                 <div class="relative w-full max-w-[360px] sm:max-w-[400px] bg-[#F7F7F7] rounded-[38px] p-7 pt-8 pb-9
                     shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col items-start z-10">
@@ -368,7 +372,8 @@ export function renderModals() {
 
         return `
             <div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 select-none">
-                <div class="absolute inset-0" data-modal-close="true"></div>
+                <button type="button" class="absolute inset-0 w-full h-full cursor-default" tabindex="-1"
+                    aria-label="Cerrar" data-modal-close="true"></button>
 
                 <div class="relative w-full max-w-[360px] sm:max-w-[390px] bg-[#F7F7F7] rounded-[38px] p-6 sm:p-7 pt-7
                     pb-8 shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col items-start z-10 max-h-[92vh]
@@ -492,7 +497,8 @@ export function renderModals() {
         return `
             <div id="modal-new-product-overlay" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center
                 p-4 select-none">
-                <div class="absolute inset-0" data-modal-close="true"></div>
+                <button type="button" class="absolute inset-0 w-full h-full cursor-default" tabindex="-1"
+                    aria-label="Cerrar" data-modal-close="true"></button>
 
                 <div class="relative w-full max-w-[340px] sm:max-w-[360px] bg-[#EFE9E7] rounded-[36px] border-[2.5px]
                     border-black p-6 pt-6 pb-6 shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col z-10 max-h-[92vh]
@@ -544,42 +550,45 @@ export function renderModals() {
                         </div>
 
                         <div class="relative w-full">
-                            <div
+                            <button
+                                type="button"
                                 id="btn-toggle-cat-dropdown"
                                 class="w-full h-[48px] bg-white border-[2px] border-black rounded-full p-1.5 flex
-                                    items-center justify-between shadow-sm cursor-pointer select-none"
+                                    items-center justify-between text-left shadow-sm cursor-pointer select-none"
                             >
-                                <div class="bg-[#541B17] text-white font-poppins font-bold text-[14.5px] px-5 py-1.5
+                                <span class="bg-[#541B17] text-white font-poppins font-bold text-[14.5px] px-5 py-1.5
                                     rounded-full flex items-center shadow-sm">
-                                    ${currentCategory}
-                                </div>
+                                    ${esc(currentCategory)}
+                                </span>
 
-                                <div class="w-[30px] h-[30px] bg-[#541B17] text-white rounded-full flex items-center
+                                <span class="w-[30px] h-[30px] bg-[#541B17] text-white rounded-full flex items-center
                                     justify-center mr-0.5">
                                     ${Icons.triangleDown('w-3 h-3 text-white fill-white')}
-                                </div>
-                            </div>
+                                </span>
+                            </button>
 
                             ${f.showCategoryDropdown ? `
                                 <div class="absolute top-[54px] left-0 right-0 bg-white border-[2px] border-black
                                     rounded-[20px] p-2 shadow-2xl z-30 space-y-1 animate-fade-in">
                                     ${Store.categories.map(cat => `
-                                        <div
-                                            data-select-new-cat="${cat}"
-                                            class="px-4 py-2 rounded-[14px] font-poppins font-bold text-[13.5px]
-                                                cursor-pointer flex items-center justify-between transition-colors ${
+                                        <button
+                                            type="button"
+                                            data-select-new-cat="${esc(cat)}"
+                                            class="w-full px-4 py-2 rounded-[14px] font-poppins font-bold text-[13.5px]
+                                                text-left cursor-pointer flex items-center justify-between
+                                                transition-colors ${
                                                 cat.toLowerCase() === currentCategory.toLowerCase()
                                                     ? 'bg-[#541B17] text-white'
                                                     : 'text-black hover:bg-[#FCE5DC]'
                                             }"
                                         >
-                                            <span>${cat}</span>
+                                            <span>${esc(cat)}</span>
                                             ${
                                                 cat.toLowerCase() === currentCategory.toLowerCase()
                                                     ? Icons.check('w-4 h-4')
                                                     : ''
                                             }
-                                        </div>
+                                        </button>
                                     `).join('')}
                                 </div>
                             ` : ''}
@@ -592,7 +601,8 @@ export function renderModals() {
                         </h3>
 
                         <div class="flex items-center gap-3 w-full">
-                            <div
+                            <button
+                                type="button"
                                 id="btn-select-prod-icon"
                                 class="w-[84px] h-[84px] bg-[#FCE5DC] border-[2px] border-black rounded-[22px] flex
                                     flex-col items-center justify-center cursor-pointer shadow-sm relative group
@@ -608,14 +618,14 @@ export function renderModals() {
                                 <span class="font-poppins font-bold text-[12px] text-black leading-none mt-1">
                                     ${f.iconLabel || 'Icono'}
                                 </span>
-                            </div>
+                            </button>
 
                             <div class="flex-1 flex flex-col space-y-2">
                                 <input
                                     id="input-new-prod-name"
                                     type="text"
                                     placeholder="Ingrese nombre"
-                                    value="${f.name || ''}"
+                                    value="${esc(f.name || '')}"
                                     class="w-full h-[38px] bg-white border-[2px] border-black rounded-full px-4
                                         font-poppins text-[13px] text-black placeholder:text-[#9E9E9E]
                                         placeholder:font-normal focus:outline-none shadow-sm"
@@ -625,7 +635,7 @@ export function renderModals() {
                                     id="input-new-prod-price"
                                     type="text"
                                     placeholder="0000-COP"
-                                    value="${f.price || ''}"
+                                    value="${esc(f.price || '')}"
                                     class="w-full h-[38px] bg-white border-[2px] border-black rounded-full px-4
                                         font-poppins text-[13px] text-black placeholder:text-[#9E9E9E]
                                         placeholder:font-normal focus:outline-none shadow-sm"
@@ -638,34 +648,34 @@ export function renderModals() {
                                 space-y-2 animate-fade-in">
                                 <p class="font-poppins font-bold text-xs text-black mb-1">Selecciona una imagen:</p>
                                 <div class="grid grid-cols-4 gap-2">
-                                    <div data-pick-icon="./assets/img_arepa_queso.jpg"
-                                        data-icon-label="Arepa" class="cursor-pointer
+                                    <button type="button" data-pick-icon="./assets/img_arepa_queso.jpg"
+                                        data-icon-label="Arepa" class="w-full cursor-pointer
                                         p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
                                         <img src="./assets/img_arepa_queso.jpg" alt="Ícono arepa" class="w-9 h-9
                                             object-cover rounded-[8px]" />
                                         <span class="text-[10px] font-poppins mt-0.5">Arepa</span>
-                                    </div>
-                                    <div data-pick-icon="./assets/img_cafe.jpg"
-                                        data-icon-label="Café" class="cursor-pointer
+                                    </button>
+                                    <button type="button" data-pick-icon="./assets/img_cafe.jpg"
+                                        data-icon-label="Café" class="w-full cursor-pointer
                                         p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
                                         <img src="./assets/img_cafe.jpg" alt="Ícono café" class="w-9 h-9 object-cover
                                             rounded-[8px]" />
                                         <span class="text-[10px] font-poppins mt-0.5">Café</span>
-                                    </div>
-                                    <div data-pick-icon="./assets/img_empanada.jpg"
-                                        data-icon-label="Empanada" class="cursor-pointer
+                                    </button>
+                                    <button type="button" data-pick-icon="./assets/img_empanada.jpg"
+                                        data-icon-label="Empanada" class="w-full cursor-pointer
                                         p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
                                         <img src="./assets/img_empanada.jpg" alt="Ícono empanada" class="w-9 h-9
                                             object-cover rounded-[8px]" />
                                         <span class="text-[10px] font-poppins mt-0.5">Empanada</span>
-                                    </div>
-                                    <div data-pick-icon="./assets/img_bebida.jpg"
-                                        data-icon-label="Bebida" class="cursor-pointer
+                                    </button>
+                                    <button type="button" data-pick-icon="./assets/img_bebida.jpg"
+                                        data-icon-label="Bebida" class="w-full cursor-pointer
                                         p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
                                         <img src="./assets/img_bebida.jpg" alt="Ícono bebida" class="w-9 h-9
                                             object-cover rounded-[8px]" />
                                         <span class="text-[10px] font-poppins mt-0.5">Bebida</span>
-                                    </div>
+                                    </button>
                                 </div>
                             </div>
                         ` : ''}
@@ -692,7 +702,7 @@ export function renderModals() {
                                     <span class="inline-flex items-center gap-1.5 bg-[#FCE5DC] border-[1.5px]
                                         border-black rounded-full px-3 py-0.5 font-poppins text-xs font-semibold
                                         text-black">
-                                        ${add}
+                                        ${esc(add)}
                                         <button type="button" data-remove-addon-idx="${idx}" class="text-[#541B17]
                                             font-bold hover:text-red-600 cursor-pointer">×</button>
                                     </span>

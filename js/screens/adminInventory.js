@@ -1,5 +1,5 @@
+import { Store, CATEGORIES, STOCK_CRITICO, esc } from '../store.js';
 import { UI } from '../components/uiComponents.js';
-import { Store, STOCK_CRITICO } from '../store.js';
 
 // Pantalla de inventario de administrador
 
@@ -17,7 +17,7 @@ export function getInventoryDeleteMode() {
 export function renderAdminInventory() {
     const categories = Store.categories && Store.categories.length > 0
         ? Store.categories
-        : ['Arepas', 'Bebidas', 'Fritos'];
+        : CATEGORIES;
 
     const sections = categories.map(cat => ({
         category: cat,
@@ -56,7 +56,7 @@ export function renderAdminInventory() {
                 ${sections.map(sec => `
                     <section class="flex flex-col">
                         <h2 class="font-bagel text-white text-[24px] lg:text-[30px] tracking-wide mb-3
-                            leading-none">${sec.category}</h2>
+                            leading-none">${esc(sec.category)}</h2>
                         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-5
                             justify-items-center">
                             ${sec.items.map(prod => UI.InventoryCard({

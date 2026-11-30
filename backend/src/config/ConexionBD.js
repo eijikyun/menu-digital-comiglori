@@ -1,7 +1,7 @@
 import mysql from 'mysql2/promise';
 import 'dotenv/config';
 
-// Una sola conexión compartida a menu_digital_db para toda la aplicación
+/** Una sola conexión compartida a menu_digital_db para toda la aplicación. */
 export class ConexionBD {
     static #pool = null;
 
