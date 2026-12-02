@@ -41,7 +41,9 @@
 </form>
 
 <table>
-    <caption><%= productos.length %> productos encontrados</caption>
+    <caption>
+        <%= productos.length === 1 ? '1 producto encontrado' : productos.length + ' productos encontrados' %>
+    </caption>
     <thead>
         <tr>
             <th scope="col">Imagen</th>
