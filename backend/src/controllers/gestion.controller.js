@@ -1,5 +1,5 @@
 import { ProductoService } from '../services/ProductoService.js';
-import { listarImagenes, aEntero, TIPOS } from '../validaciones/producto.validacion.js';
+import { listarImagenes, aEntero, TIPOS, STOCK_CRITICO } from '../validaciones/producto.validacion.js';
 import { verificarCredenciales, crearSesion } from './auth.controller.js';
 import { NOMBRE_COOKIE } from '../middlewares/verificarCookie.js';
 
@@ -85,6 +85,7 @@ async function dibujarLista(req, res, extra = {}, estadoHttp = 200) {
     res.status(estadoHttp).render('productos', {
         titulo: 'Productos',
         usuario: req.usuario,
+        stockCritico: STOCK_CRITICO,
         productos: await productos.listar({ texto, idCategoria: categoria, estado }),
         categorias: await productos.listarCategorias(),
         filtros: { q: texto, categoria: categoria ? String(categoria) : '', estado },

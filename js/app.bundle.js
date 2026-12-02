@@ -482,7 +482,7 @@ const INITIAL_PRODUCTS = [
         subcategory: 'Empanadas',
         price: 2500,
         priceStr: precioCOP(2500),
-        image: './assets/img_empanada.jpg',
+        image: './assets/productos/empanada.jpg',
         stock: 20,
         tipo: 'simple',
         popular: false,
@@ -496,7 +496,7 @@ const INITIAL_PRODUCTS = [
         subcategory: 'Empanadas',
         price: 2500,
         priceStr: precioCOP(2500),
-        image: './assets/img_empanada.jpg',
+        image: './assets/productos/empanada.jpg',
         stock: 20,
         tipo: 'simple',
         popular: false,
@@ -1460,7 +1460,6 @@ const UI = {
         `;
     },
 
-    // Tarjeta de producto en el inventario, con control de existencias
     // Campo de formulario con su etiqueta y su mensaje de error; el control se arma afuera
     CampoFormulario({ id, etiqueta, control, error = '' }) {
         return `
@@ -2229,7 +2228,8 @@ function renderModals() {
                         id: 'pf-imagen', etiqueta: 'Imagen', error: errores.imagen,
                         control: `
                             <div class="flex items-center gap-3">
-                                <img id="pf-vista" src="${esc(v.imagen) || IMAGEN_VACIA}" alt="Vista previa de la imagen"
+                                <img id="pf-vista" src="${esc(v.imagen) || IMAGEN_VACIA}"
+                                    alt="Vista previa de la imagen"
                                     class="w-[56px] h-[56px] object-cover rounded-[14px] border-[2px] border-black
                                         bg-white flex-shrink-0" />
                                 <select id="pf-imagen" name="imagen" class="${entrada}" ${invalido('imagen')}>

@@ -381,7 +381,6 @@ export const UI = {
         `;
     },
 
-    // Tarjeta de producto en el inventario, con control de existencias
     // Campo de formulario con su etiqueta y su mensaje de error; el control se arma afuera
     CampoFormulario({ id, etiqueta, control, error = '' }) {
         return `

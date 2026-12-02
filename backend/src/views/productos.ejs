@@ -67,7 +67,7 @@
                     <form method="post" action="/gestion/productos/<%= p.id %>/stock" class="stock">
                         <button type="submit" name="delta" value="-1" class="boton boton-mini"
                             aria-label="Restar una unidad a <%= p.nombre %>">-</button>
-                        <span class="<%= p.stock <= 5 ? 'stock-critico' : '' %>"><%= p.stock %></span>
+                        <span class="<%= p.tieneStockCritico(stockCritico) ? 'stock-critico' : '' %>"><%= p.stock %></span>
                         <button type="submit" name="delta" value="1" class="boton boton-mini"
                             aria-label="Sumar una unidad a <%= p.nombre %>">+</button>
                     </form>

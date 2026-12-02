@@ -567,7 +567,8 @@ export function renderModals() {
                         id: 'pf-imagen', etiqueta: 'Imagen', error: errores.imagen,
                         control: `
                             <div class="flex items-center gap-3">
-                                <img id="pf-vista" src="${esc(v.imagen) || IMAGEN_VACIA}" alt="Vista previa de la imagen"
+                                <img id="pf-vista" src="${esc(v.imagen) || IMAGEN_VACIA}"
+                                    alt="Vista previa de la imagen"
                                     class="w-[56px] h-[56px] object-cover rounded-[14px] border-[2px] border-black
                                         bg-white flex-shrink-0" />
                                 <select id="pf-imagen" name="imagen" class="${entrada}" ${invalido('imagen')}>

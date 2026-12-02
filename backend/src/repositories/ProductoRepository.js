@@ -1,17 +1,9 @@
 import { ConexionBD } from '../config/ConexionBD.js';
+import { Producto } from '../models/Producto.js';
 
 // Columnas de un producto con los nombres que usa la API
 const COLUMNAS = `p.id_producto AS id, p.nombre_producto AS nombre, p.descripcion, p.subcategoria, p.tipo,
     p.precio, p.stock, p.imagen, p.activo, p.id_categoria AS idCategoria, c.nombre_categoria AS categoria`;
-
-/**
- * Convierte una fila de la base de datos en el objeto que sale por la API.
- * @param {object} fila Fila devuelta por mysql2
- * @returns {object} Producto con precio numérico y activo booleano
- */
-function aProducto(fila) {
-    return { ...fila, precio: Number(fila.precio), activo: Boolean(fila.activo) };
-}
 
 /** Consultas de las tablas productos y categorias: crear, consultar, actualizar y eliminar. */
 export class ProductoRepository {
@@ -45,7 +37,7 @@ export class ProductoRepository {
              ${donde} ORDER BY p.id_producto`,
             parametros
         );
-        return filas.map(aProducto);
+        return filas.map(Producto.desdeFila);
     }
 
     /**
@@ -60,7 +52,7 @@ export class ProductoRepository {
              WHERE p.id_producto = ?`,
             [id]
         );
-        return filas[0] ? aProducto(filas[0]) : null;
+        return filas[0] ? Producto.desdeFila(filas[0]) : null;
     }
 
     /**

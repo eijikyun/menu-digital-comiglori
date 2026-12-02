@@ -97,6 +97,9 @@ export class ProductoService {
             if (Number.isNaN(delta) || Math.abs(delta) > STOCK_MAXIMO) {
                 return fallo(400, { stock: 'El cambio de stock debe ser un número entero' });
             }
+            if (delta === 0) {
+                return fallo(400, { stock: 'El cambio de stock no puede ser 0' });
+            }
             if (!await this.repo.ajustarStock(id, delta)) {
                 return fallo(409, { stock: 'El stock no puede quedar por debajo de 0' });
             }

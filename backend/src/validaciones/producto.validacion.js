@@ -8,6 +8,8 @@ const NO_ES_DE_PRODUCTO = /^(cat|perfil|icono|fondo)-/;
 export const TIPOS = ['Arepa', 'Bebida', 'Simple'];
 export const PRECIO_MAXIMO = 1000000;
 export const STOCK_MAXIMO = 100000;
+// A partir de estas unidades el stock se resalta en rojo, igual que en la app
+export const STOCK_CRITICO = 5;
 
 // Letras con tilde, números, espacio y algunos signos; no deja pasar etiquetas como <script>
 const TEXTO_CORTO = /^[\p{L}\p{N} .,'&-]+$/u;
