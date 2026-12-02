@@ -18,7 +18,10 @@ let tokenAdmin;
 let tokenVentas;
 let tokenCliente;
 let idAdmin;
+let correoAdmin;
+let correoVentas;
 const idsUsuarios = [];
+const correos = {};
 const claveTemporal = randomBytes(9).toString('hex');
 const sufijo = randomBytes(3).toString('hex');
 
@@ -48,6 +51,7 @@ async function llamar(metodo, ruta, cuerpo, token = tokenAdmin) {
  */
 async function crearUsuario(rol) {
     const email = `${rol.toLowerCase()}.${sufijo}@pruebas.local`;
+    correos[rol] = email;
     const hash = await bcrypt.hash(claveTemporal, 4);
     const [r] = await db.execute(
         `INSERT INTO usuarios (nombres, apellidos, email, password_hash, id_rol)
@@ -88,6 +92,8 @@ before(async () => {
     idAdmin = admin.id;
     tokenVentas = (await crearUsuario('Ventas')).token;
     tokenCliente = (await crearUsuario('Cliente')).token;
+    correoAdmin = correos.Administrador;
+    correoVentas = correos.Ventas;
 });
 
 after(async () => {
@@ -218,6 +224,12 @@ describe('Consulta del menú', () => {
         assert.deepEqual(r.datos.productos, []);
     });
 
+    it('una categoría que no existe devuelve la lista vacía', async () => {
+        const r = await llamar('GET', '?categoria=999', undefined, null);
+        assert.equal(r.estado, 200);
+        assert.deepEqual(r.datos.productos, []);
+    });
+
     it('responde 400 si la categoría no es un número', async () => {
         const r = await llamar('GET', '?categoria=abc', undefined, null);
         assert.equal(r.estado, 400);
@@ -227,6 +239,14 @@ describe('Consulta del menú', () => {
         assert.equal((await llamar('GET', '/999999', undefined, null)).estado, 404);
         assert.equal((await llamar('GET', '/abc', undefined, null)).estado, 400);
         assert.equal((await llamar('GET', '/-4', undefined, null)).estado, 400);
+    });
+
+    it('todos los productos del menú tienen una imagen que el formulario puede elegir', async () => {
+        const imagenes = (await llamar('GET', '/imagenes')).datos.imagenes;
+        const lista = (await llamar('GET', '/gestion')).datos.productos;
+        for (const producto of lista) {
+            assert.ok(imagenes.includes(producto.imagen), `${producto.nombre} usa ${producto.imagen}`);
+        }
     });
 
     it('la lista de gestión pide sesión de Administrador', async () => {
@@ -258,6 +278,12 @@ describe('RF-07 Actualizar el stock, datos erróneos', () => {
         assert.equal(r.estado, 409);
         const actual = await llamar('GET', `/${id}`, undefined, null);
         assert.equal(actual.datos.producto.stock, 12);
+    });
+
+    it('responde 400 con un cambio de cero unidades', async () => {
+        const r = await llamar('PATCH', `/${id}/stock`, { delta: 0 });
+        assert.equal(r.estado, 400);
+        assert.ok(r.datos.errores.stock);
     });
 
     it('responde 400 con un delta que no es número', async () => {
@@ -393,5 +419,104 @@ describe('Eliminar un producto', () => {
     it('responde 404 si no existe y 400 con un identificador inválido', async () => {
         assert.equal((await llamar('DELETE', '/999999')).estado, 404);
         assert.equal((await llamar('DELETE', '/abc')).estado, 400);
+    });
+});
+
+/**
+ * Envía un formulario HTML a las páginas del servidor, como lo hace el navegador con POST.
+ * @param {string} ruta Ruta completa, por ejemplo /gestion/ingreso
+ * @param {object} campos Pares nombre y valor del formulario
+ * @param {string} [cookie] Cookie de sesión si ya se ingresó
+ * @returns {Promise<{estado: number, cabeceras: Headers, texto: string}>}
+ */
+async function enviarFormulario(ruta, campos, cookie = '') {
+    const respuesta = await fetch(`${base}${ruta}`, {
+        method: 'POST',
+        redirect: 'manual',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Cookie: cookie },
+        body: new URLSearchParams(campos).toString()
+    });
+    return { estado: respuesta.status, cabeceras: respuesta.headers, texto: await respuesta.text() };
+}
+
+describe('Páginas del servidor con EJS, ingreso y formularios POST', () => {
+    let cookieAdmin;
+
+    it('el ingreso con campos vacíos responde 400 con su mensaje', async () => {
+        const r = await enviarFormulario('/gestion/ingreso', { email: '', password: '' });
+        assert.equal(r.estado, 400);
+        assert.match(r.texto, /Escribe el correo y la contraseña/);
+    });
+
+    it('el ingreso con un correo mal escrito responde 401 sin dar pistas', async () => {
+        const r = await enviarFormulario('/gestion/ingreso', { email: 'sin-arroba', password: 'cualquiera1' });
+        assert.equal(r.estado, 401);
+        assert.match(r.texto, /Correo o contraseña incorrectos/);
+    });
+
+    it('el ingreso con una contraseña equivocada responde 401', async () => {
+        const r = await enviarFormulario('/gestion/ingreso', { email: correoAdmin, password: 'equivocada1' });
+        assert.equal(r.estado, 401);
+    });
+
+    it('un usuario de Ventas no entra a la gestión de productos', async () => {
+        const r = await enviarFormulario('/gestion/ingreso', { email: correoVentas, password: claveTemporal });
+        assert.equal(r.estado, 403);
+        assert.match(r.texto, /solo para el Administrador/);
+        assert.equal(r.cabeceras.get('set-cookie'), null);
+    });
+
+    it('el Administrador entra, se redirige y recibe una cookie httpOnly y SameSite Strict', async () => {
+        const r = await enviarFormulario('/gestion/ingreso', { email: correoAdmin, password: claveTemporal });
+        assert.equal(r.estado, 303);
+        assert.equal(r.cabeceras.get('location'), '/gestion/productos');
+        const cookie = r.cabeceras.get('set-cookie');
+        assert.match(cookie, /HttpOnly/i);
+        assert.match(cookie, /SameSite=Strict/i);
+        cookieAdmin = cookie.split(';')[0];
+    });
+
+    it('las páginas de gestión sin cookie redirigen al ingreso', async () => {
+        for (const ruta of ['/gestion/productos', '/gestion/productos/nuevo']) {
+            const respuesta = await fetch(`${base}${ruta}`, { redirect: 'manual' });
+            assert.equal(respuesta.status, 303);
+            assert.equal(respuesta.headers.get('location'), '/gestion/ingreso');
+        }
+    });
+
+    it('el formulario de producto nuevo con datos erróneos responde 400 y marca los campos', async () => {
+        const datos = productoValido({ precio: '-5', nombre: '' });
+        const r = await enviarFormulario('/gestion/productos', datos, cookieAdmin);
+        assert.equal(r.estado, 400);
+        assert.match(r.texto, /El precio debe ser mayor que 0/);
+        assert.match(r.texto, /El nombre debe tener entre 2 y 100 caracteres/);
+    });
+
+    it('el formulario escapa el texto escrito para que no se ejecute como HTML', async () => {
+        const datos = productoValido({ nombre: '<b>negrita</b>' });
+        const r = await enviarFormulario('/gestion/productos', datos, cookieAdmin);
+        assert.equal(r.estado, 400);
+        assert.ok(!r.texto.includes('<b>negrita</b>'));
+        assert.match(r.texto, /&lt;b&gt;negrita&lt;\/b&gt;/);
+    });
+
+    it('el formulario válido crea el producto y redirige con el aviso', async () => {
+        const datos = productoValido();
+        const r = await enviarFormulario('/gestion/productos', datos, cookieAdmin);
+        assert.equal(r.estado, 303);
+        assert.equal(r.cabeceras.get('location'), '/gestion/productos?aviso=creado');
+        const [filas] = await db.execute('SELECT 1 FROM productos WHERE nombre_producto = ?', [datos.nombre]);
+        assert.equal(filas.length, 1);
+    });
+
+    it('las acciones de la tabla funcionan por POST: stock, estado y eliminar', async () => {
+        const id = (await llamar('POST', '', productoValido({ stock: 2 }))).datos.producto.id;
+        const stock = await enviarFormulario(`/gestion/productos/${id}/stock`, { delta: '-5' }, cookieAdmin);
+        assert.equal(stock.estado, 409);
+        assert.match(stock.texto, /por debajo de 0/);
+        const estado = await enviarFormulario(`/gestion/productos/${id}/estado`, { activo: '0' }, cookieAdmin);
+        assert.equal(estado.estado, 303);
+        const borrar = await enviarFormulario(`/gestion/productos/${id}/eliminar`, {}, cookieAdmin);
+        assert.equal(borrar.estado, 303);
     });
 });
