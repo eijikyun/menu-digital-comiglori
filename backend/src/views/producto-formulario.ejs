@@ -66,7 +66,8 @@
         <div class="imagenes">
             <% imagenes.forEach(ruta => { %>
                 <label class="imagen-opcion">
-                    <input type="radio" name="imagen" value="<%= ruta %>" <%= valores.imagen === ruta ? 'checked' : '' %>>
+                    <input type="radio" name="imagen" value="<%= ruta %>"
+                        <%= valores.imagen === ruta ? 'checked' : '' %>>
                     <img src="<%= ruta.replace('./', '/') %>" alt="" width="64" height="64">
                     <span><%= ruta.split('/').pop().replace(/\.(jpg|png)$/, '') %></span>
                 </label>
