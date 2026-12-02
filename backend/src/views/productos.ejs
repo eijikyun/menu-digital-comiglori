@@ -1,0 +1,93 @@
+<%- include('parciales/cabecera') %>
+<div class="encabezado">
+    <h1>Productos del menú</h1>
+    <a class="boton" href="/gestion/productos/nuevo">Nuevo producto</a>
+</div>
+
+<% if (aviso) { %>
+    <p class="mensaje mensaje-ok" role="status"><%= aviso %></p>
+<% } %>
+<% if (error) { %>
+    <p class="mensaje mensaje-error" role="alert"><%= error %></p>
+<% } %>
+
+<%# Consulta con GET: los filtros viajan en la dirección y la búsqueda se puede copiar o guardar %>
+<form method="get" action="/gestion/productos" class="filtros" role="search">
+    <div class="campo">
+        <label for="q">Nombre</label>
+        <input type="search" id="q" name="q" value="<%= filtros.q %>" maxlength="100">
+    </div>
+    <div class="campo">
+        <label for="categoria">Categoría</label>
+        <select id="categoria" name="categoria">
+            <option value="">Todas</option>
+            <% categorias.forEach(c => { %>
+                <option value="<%= c.id %>" <%= filtros.categoria === String(c.id) ? 'selected' : '' %>>
+                    <%= c.nombre %>
+                </option>
+            <% }) %>
+        </select>
+    </div>
+    <div class="campo">
+        <label for="estado">Estado</label>
+        <select id="estado" name="estado">
+            <% ['todos', 'activos', 'inactivos'].forEach(e => { %>
+                <option value="<%= e %>" <%= filtros.estado === e ? 'selected' : '' %>><%= e %></option>
+            <% }) %>
+        </select>
+    </div>
+    <button type="submit" class="boton">Filtrar</button>
+    <a class="boton boton-claro" href="/gestion/productos">Limpiar</a>
+</form>
+
+<table>
+    <caption><%= productos.length %> productos encontrados</caption>
+    <thead>
+        <tr>
+            <th scope="col">Imagen</th>
+            <th scope="col">Producto</th>
+            <th scope="col">Categoría</th>
+            <th scope="col">Precio</th>
+            <th scope="col">Stock</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        <% if (productos.length === 0) { %>
+            <tr><td colspan="7">No hay productos con esos filtros.</td></tr>
+        <% } %>
+        <% productos.forEach(p => { %>
+            <tr class="<%= p.activo ? '' : 'inactivo' %>">
+                <td><img src="<%= p.imagen.replace('./', '/') %>" alt="<%= p.nombre %>" width="56" height="56"></td>
+                <th scope="row"><%= p.nombre %></th>
+                <td><%= p.categoria %></td>
+                <td>$<%= p.precio.toLocaleString('es-CO') %></td>
+                <td>
+                    <form method="post" action="/gestion/productos/<%= p.id %>/stock" class="stock">
+                        <button type="submit" name="delta" value="-1" class="boton boton-mini"
+                            aria-label="Restar una unidad a <%= p.nombre %>">-</button>
+                        <span class="<%= p.stock <= 5 ? 'stock-critico' : '' %>"><%= p.stock %></span>
+                        <button type="submit" name="delta" value="1" class="boton boton-mini"
+                            aria-label="Sumar una unidad a <%= p.nombre %>">+</button>
+                    </form>
+                </td>
+                <td><%= p.activo ? 'Activo' : 'Inactivo' %></td>
+                <td class="acciones">
+                    <a class="boton boton-claro" href="/gestion/productos/<%= p.id %>/editar">Editar</a>
+                    <form method="post" action="/gestion/productos/<%= p.id %>/estado">
+                        <input type="hidden" name="activo" value="<%= p.activo ? 0 : 1 %>">
+                        <button type="submit" class="boton boton-claro">
+                            <%= p.activo ? 'Inhabilitar' : 'Habilitar' %>
+                        </button>
+                    </form>
+                    <form method="post" action="/gestion/productos/<%= p.id %>/eliminar"
+                        onsubmit="return confirm('¿Eliminar este producto? Esta acción no se puede deshacer.')">
+                        <button type="submit" class="boton boton-peligro">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+        <% }) %>
+    </tbody>
+</table>
+<%- include('parciales/pie') %>

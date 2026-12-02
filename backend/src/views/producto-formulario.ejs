@@ -1,0 +1,83 @@
+<%- include('parciales/cabecera') %>
+<h1><%= producto ? 'Editar producto' : 'Nuevo producto' %></h1>
+
+<%# novalidate deja que el servidor muestre sus propios mensajes; el servidor siempre vuelve a validar %>
+<form method="post" novalidate class="tarjeta"
+    action="<%= producto ? '/gestion/productos/' + producto.id + '/editar' : '/gestion/productos' %>">
+
+    <div class="campo">
+        <label for="nombre">Nombre</label>
+        <input type="text" id="nombre" name="nombre" maxlength="100" value="<%= valores.nombre %>"
+            <% if (errores.nombre) { %>aria-invalid="true" aria-describedby="error-nombre"<% } %>>
+        <% if (errores.nombre) { %><span class="error" id="error-nombre"><%= errores.nombre %></span><% } %>
+    </div>
+
+    <div class="campo">
+        <label for="descripcion">Descripción</label>
+        <textarea id="descripcion" name="descripcion" rows="3" maxlength="255"><%= valores.descripcion %></textarea>
+        <% if (errores.descripcion) { %><span class="error"><%= errores.descripcion %></span><% } %>
+    </div>
+
+    <div class="fila">
+        <div class="campo">
+            <label for="idCategoria">Categoría</label>
+            <select id="idCategoria" name="idCategoria">
+                <option value="">Elige una categoría</option>
+                <% categorias.forEach(c => { %>
+                    <option value="<%= c.id %>" <%= String(valores.idCategoria) === String(c.id) ? 'selected' : '' %>>
+                        <%= c.nombre %>
+                    </option>
+                <% }) %>
+            </select>
+            <% if (errores.idCategoria) { %><span class="error"><%= errores.idCategoria %></span><% } %>
+        </div>
+        <div class="campo">
+            <label for="subcategoria">Subcategoría</label>
+            <input type="text" id="subcategoria" name="subcategoria" maxlength="50"
+                value="<%= valores.subcategoria %>">
+            <% if (errores.subcategoria) { %><span class="error"><%= errores.subcategoria %></span><% } %>
+        </div>
+        <div class="campo">
+            <label for="tipo">Tipo</label>
+            <select id="tipo" name="tipo">
+                <% tipos.forEach(t => { %>
+                    <option value="<%= t %>" <%= valores.tipo === t ? 'selected' : '' %>><%= t %></option>
+                <% }) %>
+            </select>
+            <% if (errores.tipo) { %><span class="error"><%= errores.tipo %></span><% } %>
+        </div>
+    </div>
+
+    <div class="fila">
+        <div class="campo">
+            <label for="precio">Precio en pesos</label>
+            <input type="text" inputmode="numeric" id="precio" name="precio" value="<%= valores.precio %>">
+            <% if (errores.precio) { %><span class="error"><%= errores.precio %></span><% } %>
+        </div>
+        <div class="campo">
+            <label for="stock"><%= producto ? 'Stock' : 'Stock inicial' %></label>
+            <input type="text" inputmode="numeric" id="stock" name="stock" value="<%= valores.stock %>">
+            <% if (errores.stock) { %><span class="error"><%= errores.stock %></span><% } %>
+        </div>
+    </div>
+
+    <fieldset class="campo">
+        <legend>Imagen</legend>
+        <div class="imagenes">
+            <% imagenes.forEach(ruta => { %>
+                <label class="imagen-opcion">
+                    <input type="radio" name="imagen" value="<%= ruta %>" <%= valores.imagen === ruta ? 'checked' : '' %>>
+                    <img src="<%= ruta.replace('./', '/') %>" alt="" width="64" height="64">
+                    <span><%= ruta.split('/').pop().replace(/\.(jpg|png)$/, '') %></span>
+                </label>
+            <% }) %>
+        </div>
+        <% if (errores.imagen) { %><span class="error"><%= errores.imagen %></span><% } %>
+    </fieldset>
+
+    <div class="acciones">
+        <button type="submit" class="boton"><%= producto ? 'Guardar cambios' : 'Crear producto' %></button>
+        <a class="boton boton-claro" href="/gestion/productos">Cancelar</a>
+    </div>
+</form>
+<%- include('parciales/pie') %>

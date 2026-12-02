@@ -1,0 +1,287 @@
+:root {
+    --naranja: #ee5622;
+    --vino: #541b17;
+    --crema: #efe9e7;
+    --texto: #1a1a1a;
+    --borde: #1a1a1a;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: var(--crema);
+    color: var(--texto);
+    line-height: 1.45;
+}
+
+.barra {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--vino);
+    color: #fff;
+}
+
+.marca {
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.15rem;
+    text-decoration: none;
+}
+
+.sesion {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+h1 {
+    margin: 0 0 1rem;
+    color: var(--vino);
+}
+
+.encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.tarjeta {
+    background: #fff;
+    border: 2px solid var(--borde);
+    border-radius: 14px;
+    padding: 1.25rem;
+}
+
+.tarjeta-angosta {
+    max-width: 420px;
+    margin: 2rem auto;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 0.9rem;
+    border: 0;
+    padding: 0;
+}
+
+.campo label,
+.campo legend {
+    font-weight: 600;
+}
+
+.fila {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0 1rem;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+select,
+textarea {
+    width: 100%;
+    padding: 0.5rem 0.7rem;
+    border: 2px solid var(--borde);
+    border-radius: 10px;
+    font: inherit;
+    background: #fff;
+}
+
+input[aria-invalid="true"] {
+    border-color: #b91c1c;
+}
+
+:focus-visible {
+    outline: 3px solid var(--naranja);
+    outline-offset: 2px;
+}
+
+.error {
+    color: #b91c1c;
+    font-size: 0.9rem;
+}
+
+.mensaje {
+    padding: 0.6rem 0.9rem;
+    border-radius: 10px;
+    border: 2px solid var(--borde);
+    margin: 0 0 1rem;
+}
+
+.mensaje-ok {
+    background: #dcfce7;
+}
+
+.mensaje-error {
+    background: #fee2e2;
+}
+
+.boton {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    background: var(--naranja);
+    color: #fff;
+    border: 2px solid var(--borde);
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.boton:hover {
+    filter: brightness(0.92);
+}
+
+.boton-claro {
+    background: #fff;
+    color: var(--texto);
+}
+
+.boton-peligro {
+    background: var(--vino);
+}
+
+.boton-mini {
+    padding: 0 0.6rem;
+    line-height: 1.5;
+}
+
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.filtros .campo {
+    margin: 0;
+    min-width: 160px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border: 2px solid var(--borde);
+}
+
+caption {
+    text-align: left;
+    padding: 0.5rem 0;
+    font-weight: 600;
+}
+
+th,
+td {
+    padding: 0.5rem 0.7rem;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+    vertical-align: middle;
+}
+
+thead th {
+    background: var(--vino);
+    color: #fff;
+}
+
+tr.inactivo {
+    opacity: 0.6;
+}
+
+td img {
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--borde);
+}
+
+.stock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.stock-critico {
+    color: #b91c1c;
+    font-weight: 700;
+}
+
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.acciones form {
+    margin: 0;
+}
+
+.imagenes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 0.6rem;
+}
+
+.imagen-opcion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.4rem;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.imagen-opcion:has(input:checked) {
+    border-color: var(--naranja);
+    background: #fff4ee;
+}
+
+.imagen-opcion img {
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+@media (max-width: 720px) {
+    table,
+    thead,
+    tbody,
+    tr,
+    th,
+    td {
+        display: block;
+    }
+
+    thead {
+        position: absolute;
+        left: -9999px;
+    }
+
+    tr {
+        border-bottom: 2px solid var(--borde);
+        padding: 0.5rem 0;
+    }
+}

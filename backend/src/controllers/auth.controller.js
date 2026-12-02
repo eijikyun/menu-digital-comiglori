@@ -13,10 +13,33 @@ const NOMBRE = /^[A-Za-zÁÉÍÓÚÑáéíóúñü ]{2,50}$/;
  * @param {object} usuario Fila del usuario con su rol
  * @returns {{token: string, usuario: object}} Token y datos públicos
  */
-function crearSesion(usuario) {
+export function crearSesion(usuario) {
     const datos = { id: usuario.id_usuario, nombre: usuario.nombres, rol: usuario.nombre_rol };
     const token = jwt.sign(datos, process.env.JWT_SECRET, { expiresIn: '8h' });
     return { token, usuario: datos };
+}
+
+/**
+ * Comprueba el correo y la contraseña. La usan el login de la API y el de las páginas del servidor.
+ * @param {unknown} email Correo escrito por el usuario
+ * @param {unknown} password Contraseña escrita por el usuario
+ * @returns {Promise<{usuario?: object, estado?: number, mensaje?: string}>} El usuario o el error con su código
+ */
+export async function verificarCredenciales(email, password) {
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
+        return { estado: 400, mensaje: 'Escribe el correo y la contraseña' };
+    }
+    const usuario = await usuarios.buscarPorEmail(email.trim().toLowerCase());
+
+    // El mismo mensaje para correo o contraseña incorrectos, sin dar pistas
+    const valida = usuario && await bcrypt.compare(password, usuario.password_hash);
+    if (!valida) {
+        return { estado: 401, mensaje: 'Correo o contraseña incorrectos' };
+    }
+    if (!usuario.activo) {
+        return { estado: 403, mensaje: 'El usuario está bloqueado' };
+    }
+    return { usuario };
 }
 
 /**
@@ -27,22 +50,12 @@ function crearSesion(usuario) {
  */
 export async function login(req, res, next) {
     const { email, password } = req.body || {};
-    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
-        return res.status(400).json({ mensaje: 'Escribe el correo y la contraseña' });
-    }
-
     try {
-        const usuario = await usuarios.buscarPorEmail(email.trim().toLowerCase());
-
-        // El mismo mensaje para correo o contraseña incorrectos, sin dar pistas
-        const valida = usuario && await bcrypt.compare(password, usuario.password_hash);
-        if (!valida) {
-            return res.status(401).json({ mensaje: 'Correo o contraseña incorrectos' });
+        const resultado = await verificarCredenciales(email, password);
+        if (!resultado.usuario) {
+            return res.status(resultado.estado).json({ mensaje: resultado.mensaje });
         }
-        if (!usuario.activo) {
-            return res.status(403).json({ mensaje: 'El usuario está bloqueado' });
-        }
-        res.json(crearSesion(usuario));
+        res.json(crearSesion(resultado.usuario));
     } catch (error) {
         next(error);
     }
