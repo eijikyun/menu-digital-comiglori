@@ -3,6 +3,24 @@
 // Formato de precio en pesos colombianos
 export const precioCOP = (v) => `${Number(v).toLocaleString('en-US')}-COP`;
 
+// Convierte un producto de la API al formato que usan las pantallas
+export const desdeApi = (p) => ({
+    id: String(p.id),
+    name: p.nombre,
+    title: p.nombre,
+    category: p.categoria,
+    idCategoria: p.idCategoria,
+    subcategory: p.subcategoria || '',
+    price: p.precio,
+    priceStr: precioCOP(p.precio),
+    image: p.imagen,
+    stock: p.stock,
+    tipo: p.tipo.toLowerCase(),
+    popular: false,
+    description: p.descripcion || '',
+    activo: p.activo
+});
+
 // Escapa texto escrito por el usuario antes de insertarlo en el HTML
 export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;',
@@ -256,18 +274,11 @@ export const Store = {
     // Lista dinámica de categorías
     categories: [...CATEGORIES],
 
-    // Estado del formulario de "Nuevo Producto"
-    newProductForm: {
-        category: 'Arepas',
-        name: '',
-        price: '',
-        image: './assets/productos/arepa-queso.jpg',
-        iconLabel: 'Icono',
-        addons: [],
-        includeDropdown: false,
-        showCategoryDropdown: false,
-        showIconPicker: false
-    },
+    // Inventario del Administrador: lo que devuelve el servidor, con los productos inhabilitados
+    inventario: { productos: [], categorias: [], imagenes: [], intentado: false, cargado: false, error: null },
+
+    // Formulario de producto: con id edita, sin id crea
+    productoForm: { id: null, valores: {}, errores: {}, enviando: false },
 
     // Estado del modal de personalización de producto
     productModal: {
@@ -399,66 +410,31 @@ export const Store = {
     // Abrir o cerrar modal
     setModal(modalName) {
         this.activeModal = modalName;
-        if (modalName === 'new_product') {
-            if (!this.newProductForm.category && this.categories.length > 0) {
-                this.newProductForm.category = this.categories[0];
-            }
-            this.newProductForm.showCategoryDropdown = false;
-            this.newProductForm.showIconPicker = false;
-        }
         this.notify();
     },
 
-    // Reiniciar valores del formulario de nuevo producto
-    resetNewProductForm() {
-        this.newProductForm = {
-            category: this.categories[0] || 'Arepas',
-            name: '',
-            price: '',
-            image: './assets/productos/arepa-queso.jpg',
-            iconLabel: 'Icono',
-            addons: [],
-            includeDropdown: false,
-            showCategoryDropdown: false,
-            showIconPicker: false
+    // Abrir el formulario de producto, vacío para crear o con los datos del producto para editar
+    abrirFormularioProducto(producto = null) {
+        const vacio = {
+            nombre: '', descripcion: '', subcategoria: '', tipo: 'Simple', precio: '', stock: '0', imagen: '',
+            idCategoria: ''
         };
-        this.notify();
-    },
-
-    // Agregar una nueva categoría a la lista
-    addCategory(catName) {
-        const trimmed = (catName || '').trim();
-        if (trimmed && !this.categories.some(c => c.toLowerCase() === trimmed.toLowerCase())) {
-            this.categories.push(trimmed);
-            this.newProductForm.category = trimmed;
-            this.notify();
-        }
-    },
-
-    // Eliminar una categoría
-    removeCategory(catName) {
-        if (this.categories.length <= 1) return;
-        this.categories = this.categories.filter(c => c.toLowerCase() !== catName.toLowerCase());
-        if (this.newProductForm.category.toLowerCase() === catName.toLowerCase()) {
-            this.newProductForm.category = this.categories[0] || 'Arepas';
-        }
-        this.notify();
-    },
-
-    // Renombrar una categoría existente
-    renameCategory(oldName, newName) {
-        const trimmed = (newName || '').trim();
-        if (!trimmed) return;
-        this.categories = this.categories.map(c => c.toLowerCase() === oldName.toLowerCase() ? trimmed : c);
-        this.products.forEach(p => {
-            if (p.category.toLowerCase() === oldName.toLowerCase()) {
-                p.category = trimmed;
-            }
-        });
-        if (this.newProductForm.category.toLowerCase() === oldName.toLowerCase()) {
-            this.newProductForm.category = trimmed;
-        }
-        this.notify();
+        this.productoForm = {
+            id: producto ? Number(producto.id) : null,
+            valores: producto ? {
+                nombre: producto.name,
+                descripcion: producto.description,
+                subcategoria: producto.subcategory,
+                tipo: producto.tipo.charAt(0).toUpperCase() + producto.tipo.slice(1),
+                precio: String(producto.price),
+                stock: String(producto.stock),
+                imagen: producto.image,
+                idCategoria: String(producto.idCategoria)
+            } : vacio,
+            errores: {},
+            enviando: false
+        };
+        this.setModal('product_form');
     },
 
     // Abrir el modal de opciones de un producto
@@ -601,15 +577,6 @@ export const Store = {
     removeCartItem(id) {
         this.cartItems = this.cartItems.filter(i => i.id !== id);
         this.notify();
-    },
-
-    // Inventario: sumar o restar existencias
-    ajustarStock(id, delta) {
-        const p = this.products.find(x => x.id === id);
-        if (p) {
-            p.stock = Math.max(0, (p.stock || 0) + delta);
-            this.notify();
-        }
     }
 };
 

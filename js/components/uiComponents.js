@@ -382,41 +382,68 @@ export const UI = {
     },
 
     // Tarjeta de producto en el inventario, con control de existencias
+    // Campo de formulario con su etiqueta y su mensaje de error; el control se arma afuera
+    CampoFormulario({ id, etiqueta, control, error = '' }) {
+        return `
+            <div class="mb-3">
+                <label for="${id}" class="block font-poppins font-bold text-[14px] text-black mb-1">
+                    ${esc(etiqueta)}
+                </label>
+                ${control}
+                ${error ? `
+                    <p id="${id}-error" role="alert"
+                        class="font-poppins text-[12.5px] font-semibold text-[#B91C1C] mt-1">${esc(error)}</p>
+                ` : ''}
+            </div>
+        `;
+    },
+
+    // Tarjeta de inventario: stock con − y +, y botones para editar, inhabilitar y eliminar
     InventoryCard({ product, deleteMode = false, stockCritico }) {
         const critico = (product.stock ?? 0) <= stockCritico;
+        const inactivo = product.activo === false;
         const mas = 'w-[22px] h-[22px] rounded-full bg-[#EE5622] border border-white text-white text-[13px] ' +
             'font-bold leading-none flex items-center justify-center active:scale-90';
+        const accion = 'h-[26px] px-2.5 rounded-full border-[1.5px] border-black font-poppins font-bold ' +
+            'text-[11.5px] leading-none cursor-pointer active:scale-95 transition-transform';
         return `
-            <article data-inventory-prod-id="${product.id}"
+            <article data-inventory-prod-id="${esc(product.id)}"
                 class="w-full max-w-[200px] lg:max-w-[240px] bg-[#EFE9E7] rounded-[18px] border-[2.5px] border-black
-                    overflow-hidden shadow-md relative flex flex-col select-none">
+                    overflow-hidden shadow-md relative flex flex-col select-none ${inactivo ? 'opacity-60' : ''}">
                 <div class="w-full h-[100px] lg:h-[130px] bg-white border-b border-black/10 overflow-hidden
                     flex-shrink-0">
-                    <img src="${product.image}" alt="${esc(product.title)}" class="w-full h-full object-cover" />
+                    <img src="${esc(product.image)}" alt="${esc(product.title)}" class="w-full h-full object-cover" />
                 </div>
                 <div class="p-2.5 flex flex-col justify-between flex-1 relative">
                     <h3 class="text-[14px] lg:text-[16px] font-bold font-poppins text-black truncate
                         leading-snug">${esc(product.title)}</h3>
+                    ${inactivo ? `
+                        <p class="text-[11.5px] font-poppins font-bold text-[#541B17] leading-none">Inhabilitado</p>
+                    ` : ''}
                     <p class="text-[12.5px] lg:text-[14px] font-bold font-poppins text-[#EE5622] mt-0.5
-                        leading-none">${product.priceStr}</p>
+                        leading-none">${esc(product.priceStr)}</p>
                     <div class="mt-2 self-start inline-flex items-center gap-1.5 rounded-full border-[1.5px]
                         border-white px-1 py-0.5 ${critico ? 'bg-[#DC2626]' : 'bg-black'}"
                             title="${critico ? 'Stock crítico' : 'Existencias'}">
-                        <button type="button" data-stock-id="${product.id}" data-stock-delta="-1" class="${mas}"
-                            aria-label="Restar una unidad">−</button>
+                        <button type="button" data-stock-id="${esc(product.id)}" data-stock-delta="-1"
+                            class="${mas}" aria-label="Restar una unidad">−</button>
                         <span class="font-poppins font-semibold text-white text-[11.5px]
                             whitespace-nowrap">Stock: ${product.stock ?? 0}</span>
-                        <button type="button" data-stock-id="${product.id}" data-stock-delta="1" class="${mas}"
-                            aria-label="Sumar una unidad">+</button>
+                        <button type="button" data-stock-id="${esc(product.id)}" data-stock-delta="1"
+                            class="${mas}" aria-label="Sumar una unidad">+</button>
                     </div>
-                    ${deleteMode ? `
-                        <button type="button" data-delete-product-id="${product.id}" title="Eliminar producto"
-                            class="absolute bottom-2 right-2 w-[30px] h-[26px] bg-[#581E19] hover:bg-[#431612]
-                                text-white rounded-[8px] border-[1.5px] border-black flex items-center justify-center
-                                cursor-pointer transition-transform active:scale-90 shadow-sm z-10">
-                            <span class="text-[18px] font-bold font-poppins leading-none mb-0.5">-</span>
+                    <div class="mt-2 flex flex-wrap gap-1.5">
+                        <button type="button" data-edit-product-id="${esc(product.id)}"
+                            class="${accion} bg-white text-black">Editar</button>
+                        <button type="button" data-toggle-product-id="${esc(product.id)}"
+                            data-activar="${inactivo}" class="${accion} bg-white text-black">
+                            ${inactivo ? 'Habilitar' : 'Inhabilitar'}
                         </button>
-                    ` : ''}
+                        ${deleteMode ? `
+                            <button type="button" data-delete-product-id="${esc(product.id)}"
+                                class="${accion} bg-[#581E19] text-white">Eliminar</button>
+                        ` : ''}
+                    </div>
                 </div>
             </article>
         `;

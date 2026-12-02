@@ -1,7 +1,9 @@
-import { Store, ROLES } from './store.js';
+import { Store, ROLES, desdeApi } from './store.js';
 import {
     iniciarSesion, registrarCliente, consultarPerfil, solicitarMesa, consultarAtencion, unirseAMesa,
-    enviarPedido, listarMesas, accionMesa, listarPedidos, cambiarEstadoPedido
+    enviarPedido, listarMesas, accionMesa, listarPedidos, cambiarEstadoPedido,
+    listarProductos, listarProductosGestion, listarCategorias, listarImagenesProducto, crearProducto,
+    actualizarProducto, cambiarStockProducto, cambiarEstadoProducto, eliminarProducto
 } from './api.js';
 
 // Importación de pantallas
@@ -37,6 +39,9 @@ function renderApp() {
         }
     }
 
+    // El inventario se vuelve a pedir al servidor cada vez que se entra a la pantalla
+    if (Store.currentScreen !== 'admin_inventory') Store.inventario.intentado = false;
+
     // Renderizar la pantalla según el estado actual
     let screenHtml = '';
     switch (Store.currentScreen) {
@@ -59,6 +64,7 @@ function renderApp() {
             screenHtml = renderAdminDashboard();
             break;
         case 'admin_inventory':
+            if (!Store.inventario.intentado) cargarInventario();
             screenHtml = renderAdminInventory();
             break;
         case 'sales':
@@ -122,21 +128,22 @@ function setupEvents() {
         else if (e.target.id === 'input-customer-name') {
             Store.customerName = e.target.value;
         } 
-        // Nombre en formulario de nuevo producto
-        else if (e.target.id === 'input-new-prod-name' && Store.newProductForm) {
-            Store.newProductForm.name = e.target.value;
-        } 
-        // Precio en formulario de nuevo producto
-        else if (e.target.id === 'input-new-prod-price' && Store.newProductForm) {
-            Store.newProductForm.price = e.target.value;
-        }
     });
 
     // Eventos de cambio
     app.addEventListener('change', (e) => {
-        // Checkbox de menú desplegable en modal de nuevo producto
-        if (e.target.id === 'chk-new-prod-dropdown' && Store.newProductForm) {
-            Store.newProductForm.includeDropdown = e.target.checked;
+        // La vista previa de la imagen sigue a la que se elige en el formulario de producto
+        if (e.target.id === 'pf-imagen') {
+            const vista = document.getElementById('pf-vista');
+            if (vista && e.target.value) vista.src = e.target.value;
+        }
+    });
+
+    // Formulario de producto: se envía al servidor, que valida otra vez
+    app.addEventListener('submit', (e) => {
+        if (e.target.id === 'form-producto') {
+            e.preventDefault();
+            guardarProducto(e.target);
         }
     });
 
@@ -427,24 +434,41 @@ function setupEvents() {
             return;
         }
 
-        // Inventario de Administrador: Modo eliminar y Nuevo producto
+        // Inventario de Administrador: modo eliminar, reintento de carga y formulario de producto
         if (e.target.closest('#btn-inventory-toggle-delete')) {
             setInventoryDeleteMode(!getInventoryDeleteMode());
             renderApp();
             return;
         }
 
-        const deleteProdBtn = e.target.closest('[data-delete-product-id]');
-        if (deleteProdBtn) {
-            e.stopPropagation();
-            const pId = deleteProdBtn.getAttribute('data-delete-product-id');
-            Store.products = Store.products.filter(p => p.id !== pId);
-            renderApp();
+        if (e.target.closest('#btn-inventory-retry')) {
+            Store.inventario.intentado = false;
+            Store.notify();
             return;
         }
 
         if (e.target.closest('#btn-inventory-new-product')) {
-            Store.setModal('new_product');
+            Store.abrirFormularioProducto();
+            return;
+        }
+
+        const editarBtn = e.target.closest('[data-edit-product-id]');
+        if (editarBtn) {
+            const producto = Store.inventario.productos.find(p => p.id === editarBtn.dataset.editProductId);
+            if (producto) Store.abrirFormularioProducto(producto);
+            return;
+        }
+
+        const estadoBtn = e.target.closest('[data-toggle-product-id]');
+        if (estadoBtn) {
+            cambiarEstadoDeProducto(estadoBtn.dataset.toggleProductId, estadoBtn.dataset.activar === 'true');
+            return;
+        }
+
+        const deleteProdBtn = e.target.closest('[data-delete-product-id]');
+        if (deleteProdBtn) {
+            e.stopPropagation();
+            borrarProducto(deleteProdBtn.dataset.deleteProductId);
             return;
         }
 
@@ -460,10 +484,7 @@ function setupEvents() {
         // Inventario: ajustar stock con los botones − y +
         const stockBtn = e.target.closest('[data-stock-delta]');
         if (stockBtn) {
-            Store.ajustarStock(
-                stockBtn.getAttribute('data-stock-id'),
-                Number(stockBtn.getAttribute('data-stock-delta'))
-            );
+            ajustarExistencias(stockBtn.dataset.stockId, Number(stockBtn.dataset.stockDelta));
             return;
         }
 
@@ -604,137 +625,6 @@ function setupEvents() {
             return;
         }
 
-        // --- acciones del modal de nuevo producto ---
-        // Agregar nueva categoría
-        if (e.target.closest('#btn-cat-add')) {
-            const name = prompt('Nombre de la nueva categoría:');
-            if (name && name.trim()) {
-                Store.addCategory(name.trim());
-                showGlobalToast(`Categoría "${name.trim()}" agregada`);
-            }
-            return;
-        }
-
-        // Eliminar categoría actual
-        if (e.target.closest('#btn-cat-delete')) {
-            const currentCat = Store.newProductForm.category;
-            if (Store.categories.length <= 1) {
-                showGlobalToast('No puedes eliminar la única categoría');
-                return;
-            }
-            if (confirm(`¿Deseas eliminar la categoría "${currentCat}"?`)) {
-                Store.removeCategory(currentCat);
-                showGlobalToast(`Categoría "${currentCat}" eliminada`);
-            }
-            return;
-        }
-
-        // Renombrar categoría actual
-        if (e.target.closest('#btn-cat-edit')) {
-            const currentCat = Store.newProductForm.category;
-            const newName = prompt(`Editar nombre de la categoría "${currentCat}":`, currentCat);
-            if (newName && newName.trim() && newName.trim() !== currentCat) {
-                Store.renameCategory(currentCat, newName.trim());
-                showGlobalToast(`Categoría renombrada a "${newName.trim()}"`);
-            }
-            return;
-        }
-
-        // Desplegar menú de categorías en modal de nuevo producto
-        if (e.target.closest('#btn-toggle-cat-dropdown')) {
-            Store.newProductForm.showCategoryDropdown = !Store.newProductForm.showCategoryDropdown;
-            Store.notify();
-            return;
-        }
-
-        // Seleccionar categoría del menú desplegable
-        const selectCatBtn = e.target.closest('[data-select-new-cat]');
-        if (selectCatBtn) {
-            const cat = selectCatBtn.getAttribute('data-select-new-cat');
-            Store.newProductForm.category = cat;
-            Store.newProductForm.showCategoryDropdown = false;
-            Store.notify();
-            return;
-        }
-
-        // Abrir/cerrar selector de íconos o imágenes
-        if (e.target.closest('#btn-select-prod-icon')) {
-            Store.newProductForm.showIconPicker = !Store.newProductForm.showIconPicker;
-            Store.notify();
-            return;
-        }
-
-        // Seleccionar ícono del selector
-        const pickIconBtn = e.target.closest('[data-pick-icon]');
-        if (pickIconBtn) {
-            const iconPath = pickIconBtn.getAttribute('data-pick-icon');
-            const iconLabel = pickIconBtn.getAttribute('data-icon-label');
-            Store.newProductForm.image = iconPath;
-            Store.newProductForm.iconLabel = iconLabel;
-            Store.newProductForm.showIconPicker = false;
-            Store.notify();
-            return;
-        }
-
-        // Agregar adicional a la lista de añadidos
-        if (e.target.closest('#btn-add-checklist-item')) {
-            const item = prompt('Ingresa el nombre del adicional (ej: Queso extra (+500 COP)):');
-            if (item && item.trim()) {
-                if (!Store.newProductForm.addons) Store.newProductForm.addons = [];
-                Store.newProductForm.addons.push(item.trim());
-                Store.notify();
-            }
-            return;
-        }
-
-        // Eliminar adicional de la lista
-        const removeAddonBtn = e.target.closest('[data-remove-addon-idx]');
-        if (removeAddonBtn) {
-            const idx = parseInt(removeAddonBtn.getAttribute('data-remove-addon-idx'), 10);
-            if (Store.newProductForm.addons && idx >= 0) {
-                Store.newProductForm.addons.splice(idx, 1);
-                Store.notify();
-            }
-            return;
-        }
-
-        // Guardar nuevo producto en el inventario
-        if (e.target.closest('#btn-save-new-product')) {
-            const nameInput = document.getElementById('input-new-prod-name');
-            const priceInput = document.getElementById('input-new-prod-price');
-
-            const name = nameInput ? nameInput.value.trim() : (Store.newProductForm.name || '');
-            const priceRaw = priceInput ? priceInput.value.trim() : (Store.newProductForm.price || '');
-            const numericPrice = parseInt(String(priceRaw).replace(/[^0-9]/g, ''), 10) || 5000;
-
-            if (!name) {
-                showGlobalToast('Por favor ingresa el nombre del producto');
-                if (nameInput) nameInput.focus();
-                return;
-            }
-
-            const cat = Store.newProductForm.category || (Store.categories[0] || 'Arepas');
-            const img = Store.newProductForm.image || './assets/img_arepa_queso.jpg';
-
-            Store.products.push({
-                id: 'prod_' + Date.now(),
-                name: name,
-                title: name,
-                category: cat,
-                price: numericPrice,
-                priceStr: `${numericPrice.toLocaleString('en-US')}-COP`,
-                image: img,
-                // Existencias iniciales del producto nuevo (se ajustan con − / +)
-                stock: 10,
-                tipo: 'simple',
-                popular: false
-            });
-
-            Store.resetNewProductForm();
-            Store.setModal(null);
-            showGlobalToast('¡Producto agregado con éxito!');
-            return;
-        }
     });
 
     // Accesos directos de teclado
@@ -961,6 +851,105 @@ function armarPedido() {
     };
 }
 
+// El menú del cliente se lee del servidor; sin servidor se queda el catálogo inicial de store.js
+async function cargarMenu() {
+    try {
+        const [lista, categorias] = await Promise.all([listarProductos(), listarCategorias()]);
+        Store.products = lista.productos.map(desdeApi);
+        Store.categories = categorias.categorias.map(c => c.nombre);
+        Store.notify();
+    } catch {
+        // Servidor apagado: la interfaz sigue mostrando el catálogo inicial
+    }
+}
+
+// El inventario trae también los productos inhabilitados, las categorías y las imágenes disponibles
+async function cargarInventario() {
+    Store.inventario.intentado = true;
+    Store.inventario.error = null;
+    try {
+        const [lista, categorias, imagenes] = await Promise.all([
+            listarProductosGestion(), listarCategorias(), listarImagenesProducto()
+        ]);
+        Store.inventario = {
+            productos: lista.productos.map(desdeApi),
+            categorias: categorias.categorias,
+            imagenes: imagenes.imagenes,
+            intentado: true,
+            cargado: true,
+            error: null
+        };
+    } catch (error) {
+        Store.inventario.cargado = false;
+        Store.inventario.error = error.message;
+    }
+    Store.notify();
+}
+
+// Cambia en la lista del inventario el producto que el servidor acaba de devolver
+function reemplazarEnInventario(producto) {
+    const nuevo = desdeApi(producto);
+    Store.inventario.productos = Store.inventario.productos.map(p => (p.id === nuevo.id ? nuevo : p));
+    Store.notify();
+}
+
+async function ajustarExistencias(id, delta) {
+    try {
+        reemplazarEnInventario((await cambiarStockProducto(Number(id), delta)).producto);
+        cargarMenu();
+    } catch (error) {
+        showGlobalToast(error.message);
+    }
+}
+
+async function cambiarEstadoDeProducto(id, activar) {
+    try {
+        reemplazarEnInventario((await cambiarEstadoProducto(Number(id), activar)).producto);
+        showGlobalToast(activar ? 'Producto habilitado' : 'Producto inhabilitado');
+        cargarMenu();
+    } catch (error) {
+        showGlobalToast(error.message);
+    }
+}
+
+async function borrarProducto(id) {
+    const producto = Store.inventario.productos.find(p => p.id === id);
+    if (!producto || !confirm(`¿Eliminar "${producto.name}"? Esta acción no se puede deshacer.`)) return;
+    try {
+        await eliminarProducto(Number(id));
+        showGlobalToast('Producto eliminado');
+        await cargarInventario();
+        cargarMenu();
+    } catch (error) {
+        showGlobalToast(error.message);
+    }
+}
+
+// Envía el formulario de producto: crea o actualiza, y muestra el error de cada campo si el servidor lo rechaza
+async function guardarProducto(formulario) {
+    const f = Store.productoForm;
+    f.valores = Object.fromEntries(new FormData(formulario));
+    f.errores = {};
+    f.enviando = true;
+    Store.notify();
+    try {
+        if (f.id) {
+            await actualizarProducto(f.id, f.valores);
+        } else {
+            await crearProducto(f.valores);
+        }
+        Store.setModal(null);
+        showGlobalToast(f.id ? 'Producto actualizado' : 'Producto creado');
+        await cargarInventario();
+        cargarMenu();
+    } catch (error) {
+        f.enviando = false;
+        f.errores = error.errores || { general: error.message };
+        Store.notify();
+        document.querySelector('#form-producto [aria-invalid="true"]')?.focus();
+    }
+}
+
 // Notificaciones globales toast
 function showGlobalToast(msg) {
     const existing = document.getElementById('global-toast-notification');
@@ -991,6 +980,7 @@ function initApp() {
     Store.cargarMesa();
     renderApp();
     setupEvents();
+    cargarMenu();
 
     // La sesión guardada se confirma con el servidor; si el token no sirve, se cierra
     if (Store.sesion) {

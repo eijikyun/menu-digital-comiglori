@@ -267,6 +267,24 @@ function retroPatternBg(contentHtml, className = '', contentClassName = '') {
 // Formato de precio en pesos colombianos
 const precioCOP = (v) => `${Number(v).toLocaleString('en-US')}-COP`;
 
+// Convierte un producto de la API al formato que usan las pantallas
+const desdeApi = (p) => ({
+    id: String(p.id),
+    name: p.nombre,
+    title: p.nombre,
+    category: p.categoria,
+    idCategoria: p.idCategoria,
+    subcategory: p.subcategoria || '',
+    price: p.precio,
+    priceStr: precioCOP(p.precio),
+    image: p.imagen,
+    stock: p.stock,
+    tipo: p.tipo.toLowerCase(),
+    popular: false,
+    description: p.descripcion || '',
+    activo: p.activo
+});
+
 // Escapa texto escrito por el usuario antes de insertarlo en el HTML
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;',
@@ -520,18 +538,11 @@ const Store = {
     // Lista dinámica de categorías
     categories: [...CATEGORIES],
 
-    // Estado del formulario de "Nuevo Producto"
-    newProductForm: {
-        category: 'Arepas',
-        name: '',
-        price: '',
-        image: './assets/productos/arepa-queso.jpg',
-        iconLabel: 'Icono',
-        addons: [],
-        includeDropdown: false,
-        showCategoryDropdown: false,
-        showIconPicker: false
-    },
+    // Inventario del Administrador: lo que devuelve el servidor, con los productos inhabilitados
+    inventario: { productos: [], categorias: [], imagenes: [], intentado: false, cargado: false, error: null },
+
+    // Formulario de producto: con id edita, sin id crea
+    productoForm: { id: null, valores: {}, errores: {}, enviando: false },
 
     // Estado del modal de personalización de producto
     productModal: {
@@ -663,66 +674,31 @@ const Store = {
     // Abrir o cerrar modal
     setModal(modalName) {
         this.activeModal = modalName;
-        if (modalName === 'new_product') {
-            if (!this.newProductForm.category && this.categories.length > 0) {
-                this.newProductForm.category = this.categories[0];
-            }
-            this.newProductForm.showCategoryDropdown = false;
-            this.newProductForm.showIconPicker = false;
-        }
         this.notify();
     },
 
-    // Reiniciar valores del formulario de nuevo producto
-    resetNewProductForm() {
-        this.newProductForm = {
-            category: this.categories[0] || 'Arepas',
-            name: '',
-            price: '',
-            image: './assets/productos/arepa-queso.jpg',
-            iconLabel: 'Icono',
-            addons: [],
-            includeDropdown: false,
-            showCategoryDropdown: false,
-            showIconPicker: false
+    // Abrir el formulario de producto, vacío para crear o con los datos del producto para editar
+    abrirFormularioProducto(producto = null) {
+        const vacio = {
+            nombre: '', descripcion: '', subcategoria: '', tipo: 'Simple', precio: '', stock: '0', imagen: '',
+            idCategoria: ''
         };
-        this.notify();
-    },
-
-    // Agregar una nueva categoría a la lista
-    addCategory(catName) {
-        const trimmed = (catName || '').trim();
-        if (trimmed && !this.categories.some(c => c.toLowerCase() === trimmed.toLowerCase())) {
-            this.categories.push(trimmed);
-            this.newProductForm.category = trimmed;
-            this.notify();
-        }
-    },
-
-    // Eliminar una categoría
-    removeCategory(catName) {
-        if (this.categories.length <= 1) return;
-        this.categories = this.categories.filter(c => c.toLowerCase() !== catName.toLowerCase());
-        if (this.newProductForm.category.toLowerCase() === catName.toLowerCase()) {
-            this.newProductForm.category = this.categories[0] || 'Arepas';
-        }
-        this.notify();
-    },
-
-    // Renombrar una categoría existente
-    renameCategory(oldName, newName) {
-        const trimmed = (newName || '').trim();
-        if (!trimmed) return;
-        this.categories = this.categories.map(c => c.toLowerCase() === oldName.toLowerCase() ? trimmed : c);
-        this.products.forEach(p => {
-            if (p.category.toLowerCase() === oldName.toLowerCase()) {
-                p.category = trimmed;
-            }
-        });
-        if (this.newProductForm.category.toLowerCase() === oldName.toLowerCase()) {
-            this.newProductForm.category = trimmed;
-        }
-        this.notify();
+        this.productoForm = {
+            id: producto ? Number(producto.id) : null,
+            valores: producto ? {
+                nombre: producto.name,
+                descripcion: producto.description,
+                subcategoria: producto.subcategory,
+                tipo: producto.tipo.charAt(0).toUpperCase() + producto.tipo.slice(1),
+                precio: String(producto.price),
+                stock: String(producto.stock),
+                imagen: producto.image,
+                idCategoria: String(producto.idCategoria)
+            } : vacio,
+            errores: {},
+            enviando: false
+        };
+        this.setModal('product_form');
     },
 
     // Abrir el modal de opciones de un producto
@@ -865,15 +841,6 @@ const Store = {
     removeCartItem(id) {
         this.cartItems = this.cartItems.filter(i => i.id !== id);
         this.notify();
-    },
-
-    // Inventario: sumar o restar existencias
-    ajustarStock(id, delta) {
-        const p = this.products.find(x => x.id === id);
-        if (p) {
-            p.stock = Math.max(0, (p.stock || 0) + delta);
-            this.notify();
-        }
     }
 };
 
@@ -919,6 +886,8 @@ async function llamarApi(ruta, { metodo = 'GET', cuerpo } = {}) {
     if (!respuesta.ok) {
         const error = new Error(datos.mensaje || 'Ocurrió un error, intenta de nuevo');
         error.estado = respuesta.status;
+        // Un mensaje por campo cuando el servidor rechaza un formulario
+        error.errores = datos.errores;
         throw error;
     }
     return datos;
@@ -1024,6 +993,86 @@ function listarPedidos(estados) {
  */
 function cambiarEstadoPedido(id, accion) {
     return llamarApi(`/pedidos/${id}/estado`, { metodo: 'PATCH', cuerpo: { accion } });
+}
+
+/**
+ * Consulta el menú público: solo los productos activos.
+ * @returns {Promise<{productos: object[]}>} Productos con su categoría
+ */
+function listarProductos() {
+    return llamarApi('/productos');
+}
+
+/**
+ * Consulta todos los productos, también los inhabilitados. Solo para el Administrador.
+ * @returns {Promise<{productos: object[]}>} Productos con su estado
+ */
+function listarProductosGestion() {
+    return llamarApi('/productos/gestion');
+}
+
+/**
+ * Lista las categorías del menú.
+ * @returns {Promise<{categorias: {id: number, nombre: string}[]}>} Categorías activas
+ */
+function listarCategorias() {
+    return llamarApi('/productos/categorias');
+}
+
+/**
+ * Lista las imágenes que se pueden asignar a un producto.
+ * @returns {Promise<{imagenes: string[]}>} Rutas de las imágenes
+ */
+function listarImagenesProducto() {
+    return llamarApi('/productos/imagenes');
+}
+
+/**
+ * Registra un producto nuevo.
+ * @param {object} datos Nombre, descripción, subcategoría, tipo, precio, stock, imagen e idCategoria
+ * @returns {Promise<{producto: object}>} El producto creado
+ */
+function crearProducto(datos) {
+    return llamarApi('/productos', { metodo: 'POST', cuerpo: datos });
+}
+
+/**
+ * Reemplaza los datos de un producto.
+ * @param {number} id Identificador del producto
+ * @param {object} datos Los mismos campos que al crearlo
+ * @returns {Promise<{producto: object}>} El producto actualizado
+ */
+function actualizarProducto(id, datos) {
+    return llamarApi(`/productos/${id}`, { metodo: 'PUT', cuerpo: datos });
+}
+
+/**
+ * Suma o resta existencias de un producto.
+ * @param {number} id Identificador del producto
+ * @param {number} delta Unidades a sumar o, si es negativo, a restar
+ * @returns {Promise<{producto: object}>} El producto con su stock nuevo
+ */
+function cambiarStockProducto(id, delta) {
+    return llamarApi(`/productos/${id}/stock`, { metodo: 'PATCH', cuerpo: { delta } });
+}
+
+/**
+ * Habilita o inhabilita un producto del menú.
+ * @param {number} id Identificador del producto
+ * @param {boolean} activo true para mostrarlo en el menú
+ * @returns {Promise<{producto: object}>} El producto con su estado nuevo
+ */
+function cambiarEstadoProducto(id, activo) {
+    return llamarApi(`/productos/${id}/estado`, { metodo: 'PATCH', cuerpo: { activo } });
+}
+
+/**
+ * Borra un producto que nunca se vendió.
+ * @param {number} id Identificador del producto
+ * @returns {Promise<object>} Mensaje del servidor
+ */
+function eliminarProducto(id) {
+    return llamarApi(`/productos/${id}`, { metodo: 'DELETE' });
 }
 
 
@@ -1412,41 +1461,68 @@ const UI = {
     },
 
     // Tarjeta de producto en el inventario, con control de existencias
+    // Campo de formulario con su etiqueta y su mensaje de error; el control se arma afuera
+    CampoFormulario({ id, etiqueta, control, error = '' }) {
+        return `
+            <div class="mb-3">
+                <label for="${id}" class="block font-poppins font-bold text-[14px] text-black mb-1">
+                    ${esc(etiqueta)}
+                </label>
+                ${control}
+                ${error ? `
+                    <p id="${id}-error" role="alert"
+                        class="font-poppins text-[12.5px] font-semibold text-[#B91C1C] mt-1">${esc(error)}</p>
+                ` : ''}
+            </div>
+        `;
+    },
+
+    // Tarjeta de inventario: stock con − y +, y botones para editar, inhabilitar y eliminar
     InventoryCard({ product, deleteMode = false, stockCritico }) {
         const critico = (product.stock ?? 0) <= stockCritico;
+        const inactivo = product.activo === false;
         const mas = 'w-[22px] h-[22px] rounded-full bg-[#EE5622] border border-white text-white text-[13px] ' +
             'font-bold leading-none flex items-center justify-center active:scale-90';
+        const accion = 'h-[26px] px-2.5 rounded-full border-[1.5px] border-black font-poppins font-bold ' +
+            'text-[11.5px] leading-none cursor-pointer active:scale-95 transition-transform';
         return `
-            <article data-inventory-prod-id="${product.id}"
+            <article data-inventory-prod-id="${esc(product.id)}"
                 class="w-full max-w-[200px] lg:max-w-[240px] bg-[#EFE9E7] rounded-[18px] border-[2.5px] border-black
-                    overflow-hidden shadow-md relative flex flex-col select-none">
+                    overflow-hidden shadow-md relative flex flex-col select-none ${inactivo ? 'opacity-60' : ''}">
                 <div class="w-full h-[100px] lg:h-[130px] bg-white border-b border-black/10 overflow-hidden
                     flex-shrink-0">
-                    <img src="${product.image}" alt="${esc(product.title)}" class="w-full h-full object-cover" />
+                    <img src="${esc(product.image)}" alt="${esc(product.title)}" class="w-full h-full object-cover" />
                 </div>
                 <div class="p-2.5 flex flex-col justify-between flex-1 relative">
                     <h3 class="text-[14px] lg:text-[16px] font-bold font-poppins text-black truncate
                         leading-snug">${esc(product.title)}</h3>
+                    ${inactivo ? `
+                        <p class="text-[11.5px] font-poppins font-bold text-[#541B17] leading-none">Inhabilitado</p>
+                    ` : ''}
                     <p class="text-[12.5px] lg:text-[14px] font-bold font-poppins text-[#EE5622] mt-0.5
-                        leading-none">${product.priceStr}</p>
+                        leading-none">${esc(product.priceStr)}</p>
                     <div class="mt-2 self-start inline-flex items-center gap-1.5 rounded-full border-[1.5px]
                         border-white px-1 py-0.5 ${critico ? 'bg-[#DC2626]' : 'bg-black'}"
                             title="${critico ? 'Stock crítico' : 'Existencias'}">
-                        <button type="button" data-stock-id="${product.id}" data-stock-delta="-1" class="${mas}"
-                            aria-label="Restar una unidad">−</button>
+                        <button type="button" data-stock-id="${esc(product.id)}" data-stock-delta="-1"
+                            class="${mas}" aria-label="Restar una unidad">−</button>
                         <span class="font-poppins font-semibold text-white text-[11.5px]
                             whitespace-nowrap">Stock: ${product.stock ?? 0}</span>
-                        <button type="button" data-stock-id="${product.id}" data-stock-delta="1" class="${mas}"
-                            aria-label="Sumar una unidad">+</button>
+                        <button type="button" data-stock-id="${esc(product.id)}" data-stock-delta="1"
+                            class="${mas}" aria-label="Sumar una unidad">+</button>
                     </div>
-                    ${deleteMode ? `
-                        <button type="button" data-delete-product-id="${product.id}" title="Eliminar producto"
-                            class="absolute bottom-2 right-2 w-[30px] h-[26px] bg-[#581E19] hover:bg-[#431612]
-                                text-white rounded-[8px] border-[1.5px] border-black flex items-center justify-center
-                                cursor-pointer transition-transform active:scale-90 shadow-sm z-10">
-                            <span class="text-[18px] font-bold font-poppins leading-none mb-0.5">-</span>
+                    <div class="mt-2 flex flex-wrap gap-1.5">
+                        <button type="button" data-edit-product-id="${esc(product.id)}"
+                            class="${accion} bg-white text-black">Editar</button>
+                        <button type="button" data-toggle-product-id="${esc(product.id)}"
+                            data-activar="${inactivo}" class="${accion} bg-white text-black">
+                            ${inactivo ? 'Habilitar' : 'Inhabilitar'}
                         </button>
-                    ` : ''}
+                        ${deleteMode ? `
+                            <button type="button" data-delete-product-id="${esc(product.id)}"
+                                class="${accion} bg-[#581E19] text-white">Eliminar</button>
+                        ` : ''}
+                    </div>
                 </div>
             </article>
         `;
@@ -1587,6 +1663,9 @@ function floatingNav(activeTab = 'home', cartCount = 1, isEmbedded = false) {
 
 
 
+
+// Imagen transparente para la vista previa mientras no se elige ninguna foto
+const IMAGEN_VACIA = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 
 // Renderizador de ventanas modales y diálogos flotantes
 function renderModals() {
@@ -2065,262 +2144,115 @@ function renderModals() {
         `;
     }
 
-    // Modal 5: agregar nuevo producto al inventario
-    if (Store.activeModal === 'new_product') {
-        const f = Store.newProductForm || {
-            category: 'Arepas',
-            name: '',
-            price: '',
-            image: './assets/img_arepa_queso.jpg',
-            iconLabel: 'Icono',
-            addons: [],
-            includeDropdown: false,
-            showCategoryDropdown: false,
-            showIconPicker: false
-        };
-        const currentCategory = f.category || (Store.categories[0] || 'Arepas');
+    // Modal 5: formulario para crear o editar un producto, con la validación final en el servidor
+    if (Store.activeModal === 'product_form') {
+        const { id, valores: v, errores, enviando } = Store.productoForm;
+        const { categorias, imagenes } = Store.inventario;
+        const entrada = 'w-full h-[42px] bg-white border-[2px] border-black rounded-full px-4 font-poppins ' +
+            'text-[14px] text-black placeholder:text-[#9E9E9E] focus:outline-none shadow-sm';
+        const invalido = (campo) => errores[campo]
+            ? `aria-invalid="true" aria-describedby="pf-${campo}-error"`
+            : '';
+        const opciones = (lista, actual) => lista.map(([valor, texto]) => `
+            <option value="${esc(valor)}" ${String(valor) === String(actual) ? 'selected' : ''}>${esc(texto)}</option>
+        `).join('');
+        const nombreImagen = (ruta) => ruta.split('/').pop().replace(/\.(jpg|png)$/i, '');
 
         return `
-            <div id="modal-new-product-overlay" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center
-                p-4 select-none">
+            <div id="modal-product-form-overlay" class="fixed inset-0 bg-black/60 z-50 flex items-center
+                justify-center p-4">
                 <button type="button" class="absolute inset-0 w-full h-full cursor-default" tabindex="-1"
                     aria-label="Cerrar" data-modal-close="true"></button>
 
-                <div class="relative w-full max-w-[340px] sm:max-w-[360px] bg-[#EFE9E7] rounded-[36px] border-[2.5px]
-                    border-black p-6 pt-6 pb-6 shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col z-10 max-h-[92vh]
-                    overflow-y-auto no-scrollbar animate-fade-in">
-          
-                    <h2 class="font-poppins font-extrabold text-[#EE5622] text-[28px] sm:text-[30px] tracking-tight
-                        leading-none mb-4">
-                        Nuevo producto
-                    </h2>
+                <form id="form-producto" novalidate role="dialog" aria-modal="true" aria-labelledby="pf-titulo"
+                    class="relative w-full max-w-[380px] bg-[#EFE9E7] rounded-[36px] border-[2.5px] border-black p-6
+                        shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col z-10 max-h-[92vh] overflow-y-auto
+                        no-scrollbar animate-fade-in">
+                    <h2 id="pf-titulo" class="font-poppins font-extrabold text-[#EE5622] text-[28px] tracking-tight
+                        leading-none mb-4">${id ? 'Editar producto' : 'Nuevo producto'}</h2>
 
-                    <div class="w-full mb-3.5">
-                        <h3 class="font-poppins font-bold text-[16px] text-black mb-2">
-                            Categoría
-                        </h3>
+                    ${errores.general ? `
+                        <p role="alert" class="font-poppins text-[13px] font-semibold text-[#B91C1C] mb-3">
+                            ${esc(errores.general)}
+                        </p>
+                    ` : ''}
 
-                        <div class="flex items-center gap-2 mb-2">
-                            <button
-                                type="button"
-                                id="btn-cat-add"
-                                class="w-[36px] h-[36px] bg-[#EE5622] hover:bg-[#d94716] text-white rounded-[11px]
-                                    border-[2px] border-black flex items-center justify-center font-bold text-[22px]
-                                    leading-none shadow-sm cursor-pointer active:scale-95 transition-transform"
-                                title="Agregar nueva categoría"
-                            >
-                                +
-                            </button>
+                    ${UI.CampoFormulario({
+                        id: 'pf-nombre', etiqueta: 'Nombre', error: errores.nombre,
+                        control: `<input id="pf-nombre" name="nombre" type="text" maxlength="100"
+                            value="${esc(v.nombre)}" class="${entrada}" ${invalido('nombre')} />`
+                    })}
 
-                            <button
-                                type="button"
-                                id="btn-cat-delete"
-                                class="w-[36px] h-[36px] bg-[#541B17] hover:bg-[#3d1310] text-white rounded-[11px]
-                                    border-[2px] border-black flex items-center justify-center font-bold text-[22px]
-                                    leading-none shadow-sm cursor-pointer active:scale-95 transition-transform"
-                                title="Eliminar categoría actual"
-                            >
-                                -
-                            </button>
+                    ${UI.CampoFormulario({
+                        id: 'pf-descripcion', etiqueta: 'Descripción', error: errores.descripcion,
+                        control: `<textarea id="pf-descripcion" name="descripcion" rows="2" maxlength="255"
+                            class="w-full bg-white border-[2px] border-black rounded-[18px] px-4 py-2 font-poppins
+                            text-[14px] text-black focus:outline-none shadow-sm"
+                            ${invalido('descripcion')}>${esc(v.descripcion)}</textarea>`
+                    })}
 
-                            <button
-                                type="button"
-                                id="btn-cat-edit"
-                                class="w-[36px] h-[36px] bg-[#E87A54] hover:bg-[#d46742] text-white rounded-[11px]
-                                    border-[2px] border-black flex items-center justify-center shadow-sm cursor-pointer
-                                    active:scale-95 transition-transform"
-                                title="Renombrar categoría actual"
-                            >
-                                ${Icons.pencil('w-4 h-4 text-white')}
-                            </button>
-                        </div>
+                    ${UI.CampoFormulario({
+                        id: 'pf-idCategoria', etiqueta: 'Categoría', error: errores.idCategoria,
+                        control: `<select id="pf-idCategoria" name="idCategoria" class="${entrada}"
+                            ${invalido('idCategoria')}>
+                            <option value="">Elige una categoría</option>
+                            ${opciones(categorias.map(c => [c.id, c.nombre]), v.idCategoria)}
+                        </select>`
+                    })}
 
-                        <div class="relative w-full">
-                            <button
-                                type="button"
-                                id="btn-toggle-cat-dropdown"
-                                class="w-full h-[48px] bg-white border-[2px] border-black rounded-full p-1.5 flex
-                                    items-center justify-between text-left shadow-sm cursor-pointer select-none"
-                            >
-                                <span class="bg-[#541B17] text-white font-poppins font-bold text-[14.5px] px-5 py-1.5
-                                    rounded-full flex items-center shadow-sm">
-                                    ${esc(currentCategory)}
-                                </span>
+                    ${UI.CampoFormulario({
+                        id: 'pf-subcategoria', etiqueta: 'Subcategoría', error: errores.subcategoria,
+                        control: `<input id="pf-subcategoria" name="subcategoria" type="text" maxlength="50"
+                            value="${esc(v.subcategoria)}" class="${entrada}" ${invalido('subcategoria')} />`
+                    })}
 
-                                <span class="w-[30px] h-[30px] bg-[#541B17] text-white rounded-full flex items-center
-                                    justify-center mr-0.5">
-                                    ${Icons.triangleDown('w-3 h-3 text-white fill-white')}
-                                </span>
-                            </button>
+                    ${UI.CampoFormulario({
+                        id: 'pf-tipo', etiqueta: 'Tipo', error: errores.tipo,
+                        control: `<select id="pf-tipo" name="tipo" class="${entrada}" ${invalido('tipo')}>
+                            ${opciones(['Arepa', 'Bebida', 'Simple'].map(t => [t, t]), v.tipo)}
+                        </select>`
+                    })}
 
-                            ${f.showCategoryDropdown ? `
-                                <div class="absolute top-[54px] left-0 right-0 bg-white border-[2px] border-black
-                                    rounded-[20px] p-2 shadow-2xl z-30 space-y-1 animate-fade-in">
-                                    ${Store.categories.map(cat => `
-                                        <button
-                                            type="button"
-                                            data-select-new-cat="${esc(cat)}"
-                                            class="w-full px-4 py-2 rounded-[14px] font-poppins font-bold text-[13.5px]
-                                                text-left cursor-pointer flex items-center justify-between
-                                                transition-colors ${
-                                                cat.toLowerCase() === currentCategory.toLowerCase()
-                                                    ? 'bg-[#541B17] text-white'
-                                                    : 'text-black hover:bg-[#FCE5DC]'
-                                            }"
-                                        >
-                                            <span>${esc(cat)}</span>
-                                            ${
-                                                cat.toLowerCase() === currentCategory.toLowerCase()
-                                                    ? Icons.check('w-4 h-4')
-                                                    : ''
-                                            }
-                                        </button>
-                                    `).join('')}
-                                </div>
-                            ` : ''}
-                        </div>
-                    </div>
+                    ${UI.CampoFormulario({
+                        id: 'pf-precio', etiqueta: 'Precio en pesos', error: errores.precio,
+                        control: `<input id="pf-precio" name="precio" type="text" inputmode="numeric"
+                            placeholder="5000" value="${esc(v.precio)}" class="${entrada}" ${invalido('precio')} />`
+                    })}
 
-                    <div class="w-full mb-3.5">
-                        <h3 class="font-poppins font-bold text-[16px] text-black mb-2">
-                            INFO
-                        </h3>
+                    ${UI.CampoFormulario({
+                        id: 'pf-stock', etiqueta: id ? 'Stock' : 'Stock inicial', error: errores.stock,
+                        control: `<input id="pf-stock" name="stock" type="text" inputmode="numeric"
+                            value="${esc(v.stock)}" class="${entrada}" ${invalido('stock')} />`
+                    })}
 
-                        <div class="flex items-center gap-3 w-full">
-                            <button
-                                type="button"
-                                id="btn-select-prod-icon"
-                                class="w-[84px] h-[84px] bg-[#FCE5DC] border-[2px] border-black rounded-[22px] flex
-                                    flex-col items-center justify-center cursor-pointer shadow-sm relative group
-                                    active:scale-95 transition-all flex-shrink-0 overflow-hidden"
-                                title="Cambiar imagen o ícono"
-                            >
-                                ${f.image && f.image !== './assets/img_arepa_queso.jpg' ? `
-                                    <img src="${f.image}" alt="Icono" class="w-10 h-10 object-cover rounded-full border
-                                        border-black/20" />
-                                ` : `
-                                    ${Icons.foodOutline('w-8 h-8 text-[#541B17]')}
-                                `}
-                                <span class="font-poppins font-bold text-[12px] text-black leading-none mt-1">
-                                    ${f.iconLabel || 'Icono'}
-                                </span>
-                            </button>
+                    ${UI.CampoFormulario({
+                        id: 'pf-imagen', etiqueta: 'Imagen', error: errores.imagen,
+                        control: `
+                            <div class="flex items-center gap-3">
+                                <img id="pf-vista" src="${esc(v.imagen) || IMAGEN_VACIA}" alt="Vista previa de la imagen"
+                                    class="w-[56px] h-[56px] object-cover rounded-[14px] border-[2px] border-black
+                                        bg-white flex-shrink-0" />
+                                <select id="pf-imagen" name="imagen" class="${entrada}" ${invalido('imagen')}>
+                                    <option value="">Elige una imagen</option>
+                                    ${opciones(imagenes.map(r => [r, nombreImagen(r)]), v.imagen)}
+                                </select>
+                            </div>`
+                    })}
 
-                            <div class="flex-1 flex flex-col space-y-2">
-                                <input
-                                    id="input-new-prod-name"
-                                    type="text"
-                                    placeholder="Ingrese nombre"
-                                    value="${esc(f.name || '')}"
-                                    class="w-full h-[38px] bg-white border-[2px] border-black rounded-full px-4
-                                        font-poppins text-[13px] text-black placeholder:text-[#9E9E9E]
-                                        placeholder:font-normal focus:outline-none shadow-sm"
-                                />
-
-                                <input
-                                    id="input-new-prod-price"
-                                    type="text"
-                                    placeholder="0000-COP"
-                                    value="${esc(f.price || '')}"
-                                    class="w-full h-[38px] bg-white border-[2px] border-black rounded-full px-4
-                                        font-poppins text-[13px] text-black placeholder:text-[#9E9E9E]
-                                        placeholder:font-normal focus:outline-none shadow-sm"
-                                />
-                            </div>
-                        </div>
-
-                        ${f.showIconPicker ? `
-                            <div class="w-full bg-white border-[2px] border-black rounded-[20px] p-3 mt-2 shadow-xl z-20
-                                space-y-2 animate-fade-in">
-                                <p class="font-poppins font-bold text-xs text-black mb-1">Selecciona una imagen:</p>
-                                <div class="grid grid-cols-4 gap-2">
-                                    <button type="button" data-pick-icon="./assets/img_arepa_queso.jpg"
-                                        data-icon-label="Arepa" class="w-full cursor-pointer
-                                        p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
-                                        <img src="./assets/img_arepa_queso.jpg" alt="Ícono arepa" class="w-9 h-9
-                                            object-cover rounded-[8px]" />
-                                        <span class="text-[10px] font-poppins mt-0.5">Arepa</span>
-                                    </button>
-                                    <button type="button" data-pick-icon="./assets/img_cafe.jpg"
-                                        data-icon-label="Café" class="w-full cursor-pointer
-                                        p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
-                                        <img src="./assets/img_cafe.jpg" alt="Ícono café" class="w-9 h-9 object-cover
-                                            rounded-[8px]" />
-                                        <span class="text-[10px] font-poppins mt-0.5">Café</span>
-                                    </button>
-                                    <button type="button" data-pick-icon="./assets/img_empanada.jpg"
-                                        data-icon-label="Empanada" class="w-full cursor-pointer
-                                        p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
-                                        <img src="./assets/img_empanada.jpg" alt="Ícono empanada" class="w-9 h-9
-                                            object-cover rounded-[8px]" />
-                                        <span class="text-[10px] font-poppins mt-0.5">Empanada</span>
-                                    </button>
-                                    <button type="button" data-pick-icon="./assets/img_bebida.jpg"
-                                        data-icon-label="Bebida" class="w-full cursor-pointer
-                                        p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
-                                        <img src="./assets/img_bebida.jpg" alt="Ícono bebida" class="w-9 h-9
-                                            object-cover rounded-[8px]" />
-                                        <span class="text-[10px] font-poppins mt-0.5">Bebida</span>
-                                    </button>
-                                </div>
-                            </div>
-                        ` : ''}
-                    </div>
-
-                    <div class="w-full mb-3.5">
-                        <h3 class="font-poppins font-bold text-[16px] text-black mb-2">
-                            Añadidos (Checklist)
-                        </h3>
-
-                        <button
-                            type="button"
-                            id="btn-add-checklist-item"
-                            class="h-[36px] px-4 bg-[#EE5622] hover:bg-[#d94716] text-white font-poppins font-bold
-                                text-[13px] rounded-full border-[2px] border-black shadow-sm flex items-center
-                                justify-center cursor-pointer active:scale-95 transition-transform self-start"
-                        >
-                            + Agregar Adicional
+                    <div class="flex gap-3 mt-2">
+                        <button type="submit" ${enviando ? 'disabled' : ''}
+                            class="flex-1 h-[48px] bg-[#EE5622] hover:bg-[#d94716] text-white font-poppins
+                                font-extrabold text-[16px] rounded-full border-[2.5px] border-black cursor-pointer
+                                active:scale-95 transition-transform disabled:opacity-60">
+                            ${enviando ? 'Guardando' : (id ? 'Guardar cambios' : 'Crear producto')}
                         </button>
-
-                        ${(f.addons && f.addons.length > 0) ? `
-                            <div class="flex flex-wrap gap-1.5 mt-2.5">
-                                ${f.addons.map((add, idx) => `
-                                    <span class="inline-flex items-center gap-1.5 bg-[#FCE5DC] border-[1.5px]
-                                        border-black rounded-full px-3 py-0.5 font-poppins text-xs font-semibold
-                                        text-black">
-                                        ${esc(add)}
-                                        <button type="button" data-remove-addon-idx="${idx}" class="text-[#541B17]
-                                            font-bold hover:text-red-600 cursor-pointer">×</button>
-                                    </span>
-                                `).join('')}
-                            </div>
-                        ` : ''}
-
-                        <label class="flex items-center gap-2.5 cursor-pointer mt-3 select-none">
-                            <input
-                                type="checkbox"
-                                id="chk-new-prod-dropdown"
-                                ${f.includeDropdown ? 'checked' : ''}
-                                class="w-4 h-4 rounded-[4px] border-[1.5px] border-black accent-[#EE5622]
-                                    cursor-pointer"
-                            />
-                            <span class="font-poppins font-semibold text-[13.5px] text-black leading-tight">
-                                Incluir menú desplegable (ej. Tamaños)
-                            </span>
-                        </label>
+                        <button type="button" data-modal-close="true"
+                            class="h-[48px] px-5 bg-white text-black font-poppins font-bold text-[15px] rounded-full
+                                border-[2.5px] border-black cursor-pointer active:scale-95 transition-transform">
+                            Cancelar
+                        </button>
                     </div>
-
-                    <button
-                        type="button"
-                        id="btn-save-new-product"
-                        class="w-full h-[52px] bg-[#EE5622] hover:bg-[#d94716] text-white font-poppins font-extrabold
-                            text-[18px] rounded-full border-[2.5px] border-black shadow-[0_4px_14px_rgba(0,0,0,0.2)]
-                            flex items-center justify-center cursor-pointer active:scale-98 transition-transform mt-3"
-                    >
-                        Agregar producto
-                    </button>
-
-                </div>
+                </form>
             </div>
         `;
     }
@@ -2632,7 +2564,7 @@ function renderAdminDashboard() {
 
 
 
-// Pantalla de inventario de administrador
+// Pantalla de inventario de administrador: los productos vienen del servidor, con los inhabilitados incluidos
 
 // Estado local para alternar el modo de eliminación
 let isDeleteMode = false;
@@ -2645,14 +2577,29 @@ function getInventoryDeleteMode() {
     return isDeleteMode;
 }
 
-function renderAdminInventory() {
-    const categories = Store.categories && Store.categories.length > 0
-        ? Store.categories
-        : CATEGORIES;
+// Mensaje cuando los productos todavía no llegaron o el servidor no respondió
+function estadoDeCarga() {
+    const { error } = Store.inventario;
+    return `
+        <div class="bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-6 text-center">
+            <p role="${error ? 'alert' : 'status'}" class="font-poppins font-bold text-[16px] text-black">
+                ${error ? esc(error) : 'Cargando los productos'}
+            </p>
+            ${error ? `
+                <button type="button" id="btn-inventory-retry"
+                    class="mt-3 h-[40px] px-5 bg-[#EE5622] text-white font-poppins font-bold rounded-full border-[2px]
+                        border-black cursor-pointer active:scale-95">Reintentar</button>
+            ` : ''}
+        </div>
+    `;
+}
 
-    const sections = categories.map(cat => ({
-        category: cat,
-        items: Store.products.filter(p => (p.category || '').toLowerCase() === cat.toLowerCase())
+function renderAdminInventory() {
+    const { productos, categorias, cargado } = Store.inventario;
+
+    const sections = categorias.map(cat => ({
+        category: cat.nombre,
+        items: productos.filter(p => p.category === cat.nombre)
     }));
 
     const botonCuadrado = 'w-[52px] h-[52px] lg:w-[64px] lg:h-[64px] text-white rounded-[18px] border-[2.5px] ' +
@@ -2681,24 +2628,27 @@ function renderAdminInventory() {
             <p class="inline-block bg-black text-white font-poppins font-medium text-[13px] rounded-full px-4 py-2
                 mb-4">
                 Usa − y + para actualizar las existencias. En rojo: stock crítico, ${STOCK_CRITICO} unidades o menos.
+                Un producto con ventas no se borra, se inhabilita.
             </p>
 
-            <div class="space-y-6 mt-1 pb-16">
-                ${sections.map(sec => `
-                    <section class="flex flex-col">
-                        <h2 class="font-bagel text-white text-[24px] lg:text-[30px] tracking-wide mb-3
-                            leading-none">${esc(sec.category)}</h2>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-5
-                            justify-items-center">
-                            ${sec.items.map(prod => UI.InventoryCard({
-                                product: prod,
-                                deleteMode: isDeleteMode,
-                                stockCritico: STOCK_CRITICO
-                            })).join('')}
-                        </div>
-                    </section>
-                `).join('')}
-            </div>
+            ${cargado ? `
+                <div class="space-y-6 mt-1 pb-16">
+                    ${sections.map(sec => `
+                        <section class="flex flex-col">
+                            <h2 class="font-bagel text-white text-[24px] lg:text-[30px] tracking-wide mb-3
+                                leading-none">${esc(sec.category)}</h2>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-5
+                                justify-items-center">
+                                ${sec.items.map(prod => UI.InventoryCard({
+                                    product: prod,
+                                    deleteMode: isDeleteMode,
+                                    stockCritico: STOCK_CRITICO
+                                })).join('')}
+                            </div>
+                        </section>
+                    `).join('')}
+                </div>
+            ` : estadoDeCarga()}
 
         </div>
     `;
@@ -3018,6 +2968,9 @@ function renderApp() {
         }
     }
 
+    // El inventario se vuelve a pedir al servidor cada vez que se entra a la pantalla
+    if (Store.currentScreen !== 'admin_inventory') Store.inventario.intentado = false;
+
     // Renderizar la pantalla según el estado actual
     let screenHtml = '';
     switch (Store.currentScreen) {
@@ -3040,6 +2993,7 @@ function renderApp() {
             screenHtml = renderAdminDashboard();
             break;
         case 'admin_inventory':
+            if (!Store.inventario.intentado) cargarInventario();
             screenHtml = renderAdminInventory();
             break;
         case 'sales':
@@ -3103,21 +3057,22 @@ function setupEvents() {
         else if (e.target.id === 'input-customer-name') {
             Store.customerName = e.target.value;
         } 
-        // Nombre en formulario de nuevo producto
-        else if (e.target.id === 'input-new-prod-name' && Store.newProductForm) {
-            Store.newProductForm.name = e.target.value;
-        } 
-        // Precio en formulario de nuevo producto
-        else if (e.target.id === 'input-new-prod-price' && Store.newProductForm) {
-            Store.newProductForm.price = e.target.value;
-        }
     });
 
     // Eventos de cambio
     app.addEventListener('change', (e) => {
-        // Checkbox de menú desplegable en modal de nuevo producto
-        if (e.target.id === 'chk-new-prod-dropdown' && Store.newProductForm) {
-            Store.newProductForm.includeDropdown = e.target.checked;
+        // La vista previa de la imagen sigue a la que se elige en el formulario de producto
+        if (e.target.id === 'pf-imagen') {
+            const vista = document.getElementById('pf-vista');
+            if (vista && e.target.value) vista.src = e.target.value;
+        }
+    });
+
+    // Formulario de producto: se envía al servidor, que valida otra vez
+    app.addEventListener('submit', (e) => {
+        if (e.target.id === 'form-producto') {
+            e.preventDefault();
+            guardarProducto(e.target);
         }
     });
 
@@ -3408,24 +3363,41 @@ function setupEvents() {
             return;
         }
 
-        // Inventario de Administrador: Modo eliminar y Nuevo producto
+        // Inventario de Administrador: modo eliminar, reintento de carga y formulario de producto
         if (e.target.closest('#btn-inventory-toggle-delete')) {
             setInventoryDeleteMode(!getInventoryDeleteMode());
             renderApp();
             return;
         }
 
-        const deleteProdBtn = e.target.closest('[data-delete-product-id]');
-        if (deleteProdBtn) {
-            e.stopPropagation();
-            const pId = deleteProdBtn.getAttribute('data-delete-product-id');
-            Store.products = Store.products.filter(p => p.id !== pId);
-            renderApp();
+        if (e.target.closest('#btn-inventory-retry')) {
+            Store.inventario.intentado = false;
+            Store.notify();
             return;
         }
 
         if (e.target.closest('#btn-inventory-new-product')) {
-            Store.setModal('new_product');
+            Store.abrirFormularioProducto();
+            return;
+        }
+
+        const editarBtn = e.target.closest('[data-edit-product-id]');
+        if (editarBtn) {
+            const producto = Store.inventario.productos.find(p => p.id === editarBtn.dataset.editProductId);
+            if (producto) Store.abrirFormularioProducto(producto);
+            return;
+        }
+
+        const estadoBtn = e.target.closest('[data-toggle-product-id]');
+        if (estadoBtn) {
+            cambiarEstadoDeProducto(estadoBtn.dataset.toggleProductId, estadoBtn.dataset.activar === 'true');
+            return;
+        }
+
+        const deleteProdBtn = e.target.closest('[data-delete-product-id]');
+        if (deleteProdBtn) {
+            e.stopPropagation();
+            borrarProducto(deleteProdBtn.dataset.deleteProductId);
             return;
         }
 
@@ -3441,10 +3413,7 @@ function setupEvents() {
         // Inventario: ajustar stock con los botones − y +
         const stockBtn = e.target.closest('[data-stock-delta]');
         if (stockBtn) {
-            Store.ajustarStock(
-                stockBtn.getAttribute('data-stock-id'),
-                Number(stockBtn.getAttribute('data-stock-delta'))
-            );
+            ajustarExistencias(stockBtn.dataset.stockId, Number(stockBtn.dataset.stockDelta));
             return;
         }
 
@@ -3585,137 +3554,6 @@ function setupEvents() {
             return;
         }
 
-        // --- acciones del modal de nuevo producto ---
-        // Agregar nueva categoría
-        if (e.target.closest('#btn-cat-add')) {
-            const name = prompt('Nombre de la nueva categoría:');
-            if (name && name.trim()) {
-                Store.addCategory(name.trim());
-                showGlobalToast(`Categoría "${name.trim()}" agregada`);
-            }
-            return;
-        }
-
-        // Eliminar categoría actual
-        if (e.target.closest('#btn-cat-delete')) {
-            const currentCat = Store.newProductForm.category;
-            if (Store.categories.length <= 1) {
-                showGlobalToast('No puedes eliminar la única categoría');
-                return;
-            }
-            if (confirm(`¿Deseas eliminar la categoría "${currentCat}"?`)) {
-                Store.removeCategory(currentCat);
-                showGlobalToast(`Categoría "${currentCat}" eliminada`);
-            }
-            return;
-        }
-
-        // Renombrar categoría actual
-        if (e.target.closest('#btn-cat-edit')) {
-            const currentCat = Store.newProductForm.category;
-            const newName = prompt(`Editar nombre de la categoría "${currentCat}":`, currentCat);
-            if (newName && newName.trim() && newName.trim() !== currentCat) {
-                Store.renameCategory(currentCat, newName.trim());
-                showGlobalToast(`Categoría renombrada a "${newName.trim()}"`);
-            }
-            return;
-        }
-
-        // Desplegar menú de categorías en modal de nuevo producto
-        if (e.target.closest('#btn-toggle-cat-dropdown')) {
-            Store.newProductForm.showCategoryDropdown = !Store.newProductForm.showCategoryDropdown;
-            Store.notify();
-            return;
-        }
-
-        // Seleccionar categoría del menú desplegable
-        const selectCatBtn = e.target.closest('[data-select-new-cat]');
-        if (selectCatBtn) {
-            const cat = selectCatBtn.getAttribute('data-select-new-cat');
-            Store.newProductForm.category = cat;
-            Store.newProductForm.showCategoryDropdown = false;
-            Store.notify();
-            return;
-        }
-
-        // Abrir/cerrar selector de íconos o imágenes
-        if (e.target.closest('#btn-select-prod-icon')) {
-            Store.newProductForm.showIconPicker = !Store.newProductForm.showIconPicker;
-            Store.notify();
-            return;
-        }
-
-        // Seleccionar ícono del selector
-        const pickIconBtn = e.target.closest('[data-pick-icon]');
-        if (pickIconBtn) {
-            const iconPath = pickIconBtn.getAttribute('data-pick-icon');
-            const iconLabel = pickIconBtn.getAttribute('data-icon-label');
-            Store.newProductForm.image = iconPath;
-            Store.newProductForm.iconLabel = iconLabel;
-            Store.newProductForm.showIconPicker = false;
-            Store.notify();
-            return;
-        }
-
-        // Agregar adicional a la lista de añadidos
-        if (e.target.closest('#btn-add-checklist-item')) {
-            const item = prompt('Ingresa el nombre del adicional (ej: Queso extra (+500 COP)):');
-            if (item && item.trim()) {
-                if (!Store.newProductForm.addons) Store.newProductForm.addons = [];
-                Store.newProductForm.addons.push(item.trim());
-                Store.notify();
-            }
-            return;
-        }
-
-        // Eliminar adicional de la lista
-        const removeAddonBtn = e.target.closest('[data-remove-addon-idx]');
-        if (removeAddonBtn) {
-            const idx = parseInt(removeAddonBtn.getAttribute('data-remove-addon-idx'), 10);
-            if (Store.newProductForm.addons && idx >= 0) {
-                Store.newProductForm.addons.splice(idx, 1);
-                Store.notify();
-            }
-            return;
-        }
-
-        // Guardar nuevo producto en el inventario
-        if (e.target.closest('#btn-save-new-product')) {
-            const nameInput = document.getElementById('input-new-prod-name');
-            const priceInput = document.getElementById('input-new-prod-price');
-
-            const name = nameInput ? nameInput.value.trim() : (Store.newProductForm.name || '');
-            const priceRaw = priceInput ? priceInput.value.trim() : (Store.newProductForm.price || '');
-            const numericPrice = parseInt(String(priceRaw).replace(/[^0-9]/g, ''), 10) || 5000;
-
-            if (!name) {
-                showGlobalToast('Por favor ingresa el nombre del producto');
-                if (nameInput) nameInput.focus();
-                return;
-            }
-
-            const cat = Store.newProductForm.category || (Store.categories[0] || 'Arepas');
-            const img = Store.newProductForm.image || './assets/img_arepa_queso.jpg';
-
-            Store.products.push({
-                id: 'prod_' + Date.now(),
-                name: name,
-                title: name,
-                category: cat,
-                price: numericPrice,
-                priceStr: `${numericPrice.toLocaleString('en-US')}-COP`,
-                image: img,
-                // Existencias iniciales del producto nuevo (se ajustan con − / +)
-                stock: 10,
-                tipo: 'simple',
-                popular: false
-            });
-
-            Store.resetNewProductForm();
-            Store.setModal(null);
-            showGlobalToast('¡Producto agregado con éxito!');
-            return;
-        }
     });
 
     // Accesos directos de teclado
@@ -3942,6 +3780,105 @@ function armarPedido() {
     };
 }
 
+// El menú del cliente se lee del servidor; sin servidor se queda el catálogo inicial de store.js
+async function cargarMenu() {
+    try {
+        const [lista, categorias] = await Promise.all([listarProductos(), listarCategorias()]);
+        Store.products = lista.productos.map(desdeApi);
+        Store.categories = categorias.categorias.map(c => c.nombre);
+        Store.notify();
+    } catch {
+        // Servidor apagado: la interfaz sigue mostrando el catálogo inicial
+    }
+}
+
+// El inventario trae también los productos inhabilitados, las categorías y las imágenes disponibles
+async function cargarInventario() {
+    Store.inventario.intentado = true;
+    Store.inventario.error = null;
+    try {
+        const [lista, categorias, imagenes] = await Promise.all([
+            listarProductosGestion(), listarCategorias(), listarImagenesProducto()
+        ]);
+        Store.inventario = {
+            productos: lista.productos.map(desdeApi),
+            categorias: categorias.categorias,
+            imagenes: imagenes.imagenes,
+            intentado: true,
+            cargado: true,
+            error: null
+        };
+    } catch (error) {
+        Store.inventario.cargado = false;
+        Store.inventario.error = error.message;
+    }
+    Store.notify();
+}
+
+// Cambia en la lista del inventario el producto que el servidor acaba de devolver
+function reemplazarEnInventario(producto) {
+    const nuevo = desdeApi(producto);
+    Store.inventario.productos = Store.inventario.productos.map(p => (p.id === nuevo.id ? nuevo : p));
+    Store.notify();
+}
+
+async function ajustarExistencias(id, delta) {
+    try {
+        reemplazarEnInventario((await cambiarStockProducto(Number(id), delta)).producto);
+        cargarMenu();
+    } catch (error) {
+        showGlobalToast(error.message);
+    }
+}
+
+async function cambiarEstadoDeProducto(id, activar) {
+    try {
+        reemplazarEnInventario((await cambiarEstadoProducto(Number(id), activar)).producto);
+        showGlobalToast(activar ? 'Producto habilitado' : 'Producto inhabilitado');
+        cargarMenu();
+    } catch (error) {
+        showGlobalToast(error.message);
+    }
+}
+
+async function borrarProducto(id) {
+    const producto = Store.inventario.productos.find(p => p.id === id);
+    if (!producto || !confirm(`¿Eliminar "${producto.name}"? Esta acción no se puede deshacer.`)) return;
+    try {
+        await eliminarProducto(Number(id));
+        showGlobalToast('Producto eliminado');
+        await cargarInventario();
+        cargarMenu();
+    } catch (error) {
+        showGlobalToast(error.message);
+    }
+}
+
+// Envía el formulario de producto: crea o actualiza, y muestra el error de cada campo si el servidor lo rechaza
+async function guardarProducto(formulario) {
+    const f = Store.productoForm;
+    f.valores = Object.fromEntries(new FormData(formulario));
+    f.errores = {};
+    f.enviando = true;
+    Store.notify();
+    try {
+        if (f.id) {
+            await actualizarProducto(f.id, f.valores);
+        } else {
+            await crearProducto(f.valores);
+        }
+        Store.setModal(null);
+        showGlobalToast(f.id ? 'Producto actualizado' : 'Producto creado');
+        await cargarInventario();
+        cargarMenu();
+    } catch (error) {
+        f.enviando = false;
+        f.errores = error.errores || { general: error.message };
+        Store.notify();
+        document.querySelector('#form-producto [aria-invalid="true"]')?.focus();
+    }
+}
+
 // Notificaciones globales toast
 function showGlobalToast(msg) {
     const existing = document.getElementById('global-toast-notification');
@@ -3972,6 +3909,7 @@ function initApp() {
     Store.cargarMesa();
     renderApp();
     setupEvents();
+    cargarMenu();
 
     // La sesión guardada se confirma con el servidor; si el token no sirve, se cierra
     if (Store.sesion) {

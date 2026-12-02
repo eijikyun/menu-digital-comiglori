@@ -2,6 +2,9 @@ import { Store, esc } from '../store.js';
 import { Icons } from './icons.js';
 import { UI } from './uiComponents.js';
 
+// Imagen transparente para la vista previa mientras no se elige ninguna foto
+const IMAGEN_VACIA = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+
 // Renderizador de ventanas modales y diálogos flotantes
 export function renderModals() {
     if (!Store.activeModal) return '';
@@ -479,262 +482,115 @@ export function renderModals() {
         `;
     }
 
-    // Modal 5: agregar nuevo producto al inventario
-    if (Store.activeModal === 'new_product') {
-        const f = Store.newProductForm || {
-            category: 'Arepas',
-            name: '',
-            price: '',
-            image: './assets/img_arepa_queso.jpg',
-            iconLabel: 'Icono',
-            addons: [],
-            includeDropdown: false,
-            showCategoryDropdown: false,
-            showIconPicker: false
-        };
-        const currentCategory = f.category || (Store.categories[0] || 'Arepas');
+    // Modal 5: formulario para crear o editar un producto, con la validación final en el servidor
+    if (Store.activeModal === 'product_form') {
+        const { id, valores: v, errores, enviando } = Store.productoForm;
+        const { categorias, imagenes } = Store.inventario;
+        const entrada = 'w-full h-[42px] bg-white border-[2px] border-black rounded-full px-4 font-poppins ' +
+            'text-[14px] text-black placeholder:text-[#9E9E9E] focus:outline-none shadow-sm';
+        const invalido = (campo) => errores[campo]
+            ? `aria-invalid="true" aria-describedby="pf-${campo}-error"`
+            : '';
+        const opciones = (lista, actual) => lista.map(([valor, texto]) => `
+            <option value="${esc(valor)}" ${String(valor) === String(actual) ? 'selected' : ''}>${esc(texto)}</option>
+        `).join('');
+        const nombreImagen = (ruta) => ruta.split('/').pop().replace(/\.(jpg|png)$/i, '');
 
         return `
-            <div id="modal-new-product-overlay" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center
-                p-4 select-none">
+            <div id="modal-product-form-overlay" class="fixed inset-0 bg-black/60 z-50 flex items-center
+                justify-center p-4">
                 <button type="button" class="absolute inset-0 w-full h-full cursor-default" tabindex="-1"
                     aria-label="Cerrar" data-modal-close="true"></button>
 
-                <div class="relative w-full max-w-[340px] sm:max-w-[360px] bg-[#EFE9E7] rounded-[36px] border-[2.5px]
-                    border-black p-6 pt-6 pb-6 shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col z-10 max-h-[92vh]
-                    overflow-y-auto no-scrollbar animate-fade-in">
-          
-                    <h2 class="font-poppins font-extrabold text-[#EE5622] text-[28px] sm:text-[30px] tracking-tight
-                        leading-none mb-4">
-                        Nuevo producto
-                    </h2>
+                <form id="form-producto" novalidate role="dialog" aria-modal="true" aria-labelledby="pf-titulo"
+                    class="relative w-full max-w-[380px] bg-[#EFE9E7] rounded-[36px] border-[2.5px] border-black p-6
+                        shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col z-10 max-h-[92vh] overflow-y-auto
+                        no-scrollbar animate-fade-in">
+                    <h2 id="pf-titulo" class="font-poppins font-extrabold text-[#EE5622] text-[28px] tracking-tight
+                        leading-none mb-4">${id ? 'Editar producto' : 'Nuevo producto'}</h2>
 
-                    <div class="w-full mb-3.5">
-                        <h3 class="font-poppins font-bold text-[16px] text-black mb-2">
-                            Categoría
-                        </h3>
+                    ${errores.general ? `
+                        <p role="alert" class="font-poppins text-[13px] font-semibold text-[#B91C1C] mb-3">
+                            ${esc(errores.general)}
+                        </p>
+                    ` : ''}
 
-                        <div class="flex items-center gap-2 mb-2">
-                            <button
-                                type="button"
-                                id="btn-cat-add"
-                                class="w-[36px] h-[36px] bg-[#EE5622] hover:bg-[#d94716] text-white rounded-[11px]
-                                    border-[2px] border-black flex items-center justify-center font-bold text-[22px]
-                                    leading-none shadow-sm cursor-pointer active:scale-95 transition-transform"
-                                title="Agregar nueva categoría"
-                            >
-                                +
-                            </button>
+                    ${UI.CampoFormulario({
+                        id: 'pf-nombre', etiqueta: 'Nombre', error: errores.nombre,
+                        control: `<input id="pf-nombre" name="nombre" type="text" maxlength="100"
+                            value="${esc(v.nombre)}" class="${entrada}" ${invalido('nombre')} />`
+                    })}
 
-                            <button
-                                type="button"
-                                id="btn-cat-delete"
-                                class="w-[36px] h-[36px] bg-[#541B17] hover:bg-[#3d1310] text-white rounded-[11px]
-                                    border-[2px] border-black flex items-center justify-center font-bold text-[22px]
-                                    leading-none shadow-sm cursor-pointer active:scale-95 transition-transform"
-                                title="Eliminar categoría actual"
-                            >
-                                -
-                            </button>
+                    ${UI.CampoFormulario({
+                        id: 'pf-descripcion', etiqueta: 'Descripción', error: errores.descripcion,
+                        control: `<textarea id="pf-descripcion" name="descripcion" rows="2" maxlength="255"
+                            class="w-full bg-white border-[2px] border-black rounded-[18px] px-4 py-2 font-poppins
+                            text-[14px] text-black focus:outline-none shadow-sm"
+                            ${invalido('descripcion')}>${esc(v.descripcion)}</textarea>`
+                    })}
 
-                            <button
-                                type="button"
-                                id="btn-cat-edit"
-                                class="w-[36px] h-[36px] bg-[#E87A54] hover:bg-[#d46742] text-white rounded-[11px]
-                                    border-[2px] border-black flex items-center justify-center shadow-sm cursor-pointer
-                                    active:scale-95 transition-transform"
-                                title="Renombrar categoría actual"
-                            >
-                                ${Icons.pencil('w-4 h-4 text-white')}
-                            </button>
-                        </div>
+                    ${UI.CampoFormulario({
+                        id: 'pf-idCategoria', etiqueta: 'Categoría', error: errores.idCategoria,
+                        control: `<select id="pf-idCategoria" name="idCategoria" class="${entrada}"
+                            ${invalido('idCategoria')}>
+                            <option value="">Elige una categoría</option>
+                            ${opciones(categorias.map(c => [c.id, c.nombre]), v.idCategoria)}
+                        </select>`
+                    })}
 
-                        <div class="relative w-full">
-                            <button
-                                type="button"
-                                id="btn-toggle-cat-dropdown"
-                                class="w-full h-[48px] bg-white border-[2px] border-black rounded-full p-1.5 flex
-                                    items-center justify-between text-left shadow-sm cursor-pointer select-none"
-                            >
-                                <span class="bg-[#541B17] text-white font-poppins font-bold text-[14.5px] px-5 py-1.5
-                                    rounded-full flex items-center shadow-sm">
-                                    ${esc(currentCategory)}
-                                </span>
+                    ${UI.CampoFormulario({
+                        id: 'pf-subcategoria', etiqueta: 'Subcategoría', error: errores.subcategoria,
+                        control: `<input id="pf-subcategoria" name="subcategoria" type="text" maxlength="50"
+                            value="${esc(v.subcategoria)}" class="${entrada}" ${invalido('subcategoria')} />`
+                    })}
 
-                                <span class="w-[30px] h-[30px] bg-[#541B17] text-white rounded-full flex items-center
-                                    justify-center mr-0.5">
-                                    ${Icons.triangleDown('w-3 h-3 text-white fill-white')}
-                                </span>
-                            </button>
+                    ${UI.CampoFormulario({
+                        id: 'pf-tipo', etiqueta: 'Tipo', error: errores.tipo,
+                        control: `<select id="pf-tipo" name="tipo" class="${entrada}" ${invalido('tipo')}>
+                            ${opciones(['Arepa', 'Bebida', 'Simple'].map(t => [t, t]), v.tipo)}
+                        </select>`
+                    })}
 
-                            ${f.showCategoryDropdown ? `
-                                <div class="absolute top-[54px] left-0 right-0 bg-white border-[2px] border-black
-                                    rounded-[20px] p-2 shadow-2xl z-30 space-y-1 animate-fade-in">
-                                    ${Store.categories.map(cat => `
-                                        <button
-                                            type="button"
-                                            data-select-new-cat="${esc(cat)}"
-                                            class="w-full px-4 py-2 rounded-[14px] font-poppins font-bold text-[13.5px]
-                                                text-left cursor-pointer flex items-center justify-between
-                                                transition-colors ${
-                                                cat.toLowerCase() === currentCategory.toLowerCase()
-                                                    ? 'bg-[#541B17] text-white'
-                                                    : 'text-black hover:bg-[#FCE5DC]'
-                                            }"
-                                        >
-                                            <span>${esc(cat)}</span>
-                                            ${
-                                                cat.toLowerCase() === currentCategory.toLowerCase()
-                                                    ? Icons.check('w-4 h-4')
-                                                    : ''
-                                            }
-                                        </button>
-                                    `).join('')}
-                                </div>
-                            ` : ''}
-                        </div>
-                    </div>
+                    ${UI.CampoFormulario({
+                        id: 'pf-precio', etiqueta: 'Precio en pesos', error: errores.precio,
+                        control: `<input id="pf-precio" name="precio" type="text" inputmode="numeric"
+                            placeholder="5000" value="${esc(v.precio)}" class="${entrada}" ${invalido('precio')} />`
+                    })}
 
-                    <div class="w-full mb-3.5">
-                        <h3 class="font-poppins font-bold text-[16px] text-black mb-2">
-                            INFO
-                        </h3>
+                    ${UI.CampoFormulario({
+                        id: 'pf-stock', etiqueta: id ? 'Stock' : 'Stock inicial', error: errores.stock,
+                        control: `<input id="pf-stock" name="stock" type="text" inputmode="numeric"
+                            value="${esc(v.stock)}" class="${entrada}" ${invalido('stock')} />`
+                    })}
 
-                        <div class="flex items-center gap-3 w-full">
-                            <button
-                                type="button"
-                                id="btn-select-prod-icon"
-                                class="w-[84px] h-[84px] bg-[#FCE5DC] border-[2px] border-black rounded-[22px] flex
-                                    flex-col items-center justify-center cursor-pointer shadow-sm relative group
-                                    active:scale-95 transition-all flex-shrink-0 overflow-hidden"
-                                title="Cambiar imagen o ícono"
-                            >
-                                ${f.image && f.image !== './assets/img_arepa_queso.jpg' ? `
-                                    <img src="${f.image}" alt="Icono" class="w-10 h-10 object-cover rounded-full border
-                                        border-black/20" />
-                                ` : `
-                                    ${Icons.foodOutline('w-8 h-8 text-[#541B17]')}
-                                `}
-                                <span class="font-poppins font-bold text-[12px] text-black leading-none mt-1">
-                                    ${f.iconLabel || 'Icono'}
-                                </span>
-                            </button>
+                    ${UI.CampoFormulario({
+                        id: 'pf-imagen', etiqueta: 'Imagen', error: errores.imagen,
+                        control: `
+                            <div class="flex items-center gap-3">
+                                <img id="pf-vista" src="${esc(v.imagen) || IMAGEN_VACIA}" alt="Vista previa de la imagen"
+                                    class="w-[56px] h-[56px] object-cover rounded-[14px] border-[2px] border-black
+                                        bg-white flex-shrink-0" />
+                                <select id="pf-imagen" name="imagen" class="${entrada}" ${invalido('imagen')}>
+                                    <option value="">Elige una imagen</option>
+                                    ${opciones(imagenes.map(r => [r, nombreImagen(r)]), v.imagen)}
+                                </select>
+                            </div>`
+                    })}
 
-                            <div class="flex-1 flex flex-col space-y-2">
-                                <input
-                                    id="input-new-prod-name"
-                                    type="text"
-                                    placeholder="Ingrese nombre"
-                                    value="${esc(f.name || '')}"
-                                    class="w-full h-[38px] bg-white border-[2px] border-black rounded-full px-4
-                                        font-poppins text-[13px] text-black placeholder:text-[#9E9E9E]
-                                        placeholder:font-normal focus:outline-none shadow-sm"
-                                />
-
-                                <input
-                                    id="input-new-prod-price"
-                                    type="text"
-                                    placeholder="0000-COP"
-                                    value="${esc(f.price || '')}"
-                                    class="w-full h-[38px] bg-white border-[2px] border-black rounded-full px-4
-                                        font-poppins text-[13px] text-black placeholder:text-[#9E9E9E]
-                                        placeholder:font-normal focus:outline-none shadow-sm"
-                                />
-                            </div>
-                        </div>
-
-                        ${f.showIconPicker ? `
-                            <div class="w-full bg-white border-[2px] border-black rounded-[20px] p-3 mt-2 shadow-xl z-20
-                                space-y-2 animate-fade-in">
-                                <p class="font-poppins font-bold text-xs text-black mb-1">Selecciona una imagen:</p>
-                                <div class="grid grid-cols-4 gap-2">
-                                    <button type="button" data-pick-icon="./assets/img_arepa_queso.jpg"
-                                        data-icon-label="Arepa" class="w-full cursor-pointer
-                                        p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
-                                        <img src="./assets/img_arepa_queso.jpg" alt="Ícono arepa" class="w-9 h-9
-                                            object-cover rounded-[8px]" />
-                                        <span class="text-[10px] font-poppins mt-0.5">Arepa</span>
-                                    </button>
-                                    <button type="button" data-pick-icon="./assets/img_cafe.jpg"
-                                        data-icon-label="Café" class="w-full cursor-pointer
-                                        p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
-                                        <img src="./assets/img_cafe.jpg" alt="Ícono café" class="w-9 h-9 object-cover
-                                            rounded-[8px]" />
-                                        <span class="text-[10px] font-poppins mt-0.5">Café</span>
-                                    </button>
-                                    <button type="button" data-pick-icon="./assets/img_empanada.jpg"
-                                        data-icon-label="Empanada" class="w-full cursor-pointer
-                                        p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
-                                        <img src="./assets/img_empanada.jpg" alt="Ícono empanada" class="w-9 h-9
-                                            object-cover rounded-[8px]" />
-                                        <span class="text-[10px] font-poppins mt-0.5">Empanada</span>
-                                    </button>
-                                    <button type="button" data-pick-icon="./assets/img_bebida.jpg"
-                                        data-icon-label="Bebida" class="w-full cursor-pointer
-                                        p-1 rounded-[10px] border hover:border-black flex flex-col items-center">
-                                        <img src="./assets/img_bebida.jpg" alt="Ícono bebida" class="w-9 h-9
-                                            object-cover rounded-[8px]" />
-                                        <span class="text-[10px] font-poppins mt-0.5">Bebida</span>
-                                    </button>
-                                </div>
-                            </div>
-                        ` : ''}
-                    </div>
-
-                    <div class="w-full mb-3.5">
-                        <h3 class="font-poppins font-bold text-[16px] text-black mb-2">
-                            Añadidos (Checklist)
-                        </h3>
-
-                        <button
-                            type="button"
-                            id="btn-add-checklist-item"
-                            class="h-[36px] px-4 bg-[#EE5622] hover:bg-[#d94716] text-white font-poppins font-bold
-                                text-[13px] rounded-full border-[2px] border-black shadow-sm flex items-center
-                                justify-center cursor-pointer active:scale-95 transition-transform self-start"
-                        >
-                            + Agregar Adicional
+                    <div class="flex gap-3 mt-2">
+                        <button type="submit" ${enviando ? 'disabled' : ''}
+                            class="flex-1 h-[48px] bg-[#EE5622] hover:bg-[#d94716] text-white font-poppins
+                                font-extrabold text-[16px] rounded-full border-[2.5px] border-black cursor-pointer
+                                active:scale-95 transition-transform disabled:opacity-60">
+                            ${enviando ? 'Guardando' : (id ? 'Guardar cambios' : 'Crear producto')}
                         </button>
-
-                        ${(f.addons && f.addons.length > 0) ? `
-                            <div class="flex flex-wrap gap-1.5 mt-2.5">
-                                ${f.addons.map((add, idx) => `
-                                    <span class="inline-flex items-center gap-1.5 bg-[#FCE5DC] border-[1.5px]
-                                        border-black rounded-full px-3 py-0.5 font-poppins text-xs font-semibold
-                                        text-black">
-                                        ${esc(add)}
-                                        <button type="button" data-remove-addon-idx="${idx}" class="text-[#541B17]
-                                            font-bold hover:text-red-600 cursor-pointer">×</button>
-                                    </span>
-                                `).join('')}
-                            </div>
-                        ` : ''}
-
-                        <label class="flex items-center gap-2.5 cursor-pointer mt-3 select-none">
-                            <input
-                                type="checkbox"
-                                id="chk-new-prod-dropdown"
-                                ${f.includeDropdown ? 'checked' : ''}
-                                class="w-4 h-4 rounded-[4px] border-[1.5px] border-black accent-[#EE5622]
-                                    cursor-pointer"
-                            />
-                            <span class="font-poppins font-semibold text-[13.5px] text-black leading-tight">
-                                Incluir menú desplegable (ej. Tamaños)
-                            </span>
-                        </label>
+                        <button type="button" data-modal-close="true"
+                            class="h-[48px] px-5 bg-white text-black font-poppins font-bold text-[15px] rounded-full
+                                border-[2.5px] border-black cursor-pointer active:scale-95 transition-transform">
+                            Cancelar
+                        </button>
                     </div>
-
-                    <button
-                        type="button"
-                        id="btn-save-new-product"
-                        class="w-full h-[52px] bg-[#EE5622] hover:bg-[#d94716] text-white font-poppins font-extrabold
-                            text-[18px] rounded-full border-[2.5px] border-black shadow-[0_4px_14px_rgba(0,0,0,0.2)]
-                            flex items-center justify-center cursor-pointer active:scale-98 transition-transform mt-3"
-                    >
-                        Agregar producto
-                    </button>
-
-                </div>
+                </form>
             </div>
         `;
     }
