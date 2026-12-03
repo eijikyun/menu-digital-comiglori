@@ -114,7 +114,8 @@ async function leerAtenciones(numero) {
 async function limpiar() {
     const marcas = NUMEROS.map(() => '?').join(', ');
     await db.execute(
-        `DELETE FROM atenciones_mesa WHERE id_atencion > ? AND id_mesa IN (SELECT id_mesa FROM mesas WHERE numero IN (${marcas}))`,
+        `DELETE FROM atenciones_mesa
+         WHERE id_atencion > ? AND id_mesa IN (SELECT id_mesa FROM mesas WHERE numero IN (${marcas}))`,
         [ultimaAtencionAntes, ...NUMEROS]
     );
     for (const mesa of mesasAntes) {
