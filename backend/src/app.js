@@ -49,7 +49,7 @@ export function crearApp() {
     });
 
     // Errores: JSON mal formado responde 400 y cualquier otro error responde 500 sin mostrar detalles internos
-    app.use((error, req, res, next) => {
+    app.use((error, req, res, _next) => {
         if (error.type === 'entity.parse.failed') {
             return res.status(400).json({ mensaje: 'Los datos enviados no tienen un formato válido' });
         }

@@ -11,7 +11,10 @@ export class ProductoRepository {
 
     /**
      * Consulta productos con filtros opcionales.
-     * @param {object} filtros texto del nombre, idCategoria y estado: activos, inactivos o todos
+     * @param {object} [filtros] Filtros de la consulta
+     * @param {string} [filtros.texto] Parte del nombre del producto
+     * @param {number|null} [filtros.idCategoria] Categoría a la que pertenece
+     * @param {string} [filtros.estado] activos, inactivos o todos
      * @returns {Promise<object[]>} Productos ordenados por identificador
      */
     async listar({ texto = '', idCategoria = null, estado = 'activos' } = {}) {
@@ -61,10 +64,9 @@ export class ProductoRepository {
      * @returns {Promise<object|null>} El producto o null
      */
     async buscarPorNombre(nombre) {
-        const [filas] = await this.db.execute(
-            'SELECT id_producto AS id FROM productos WHERE nombre_producto = ?',
-            [nombre]
-        );
+        const [filas] = await this.db.execute('SELECT id_producto AS id FROM productos WHERE nombre_producto = ?', [
+            nombre
+        ]);
         return filas[0] ?? null;
     }
 
@@ -86,10 +88,7 @@ export class ProductoRepository {
      * @returns {Promise<boolean>} true si se puede usar
      */
     async existeCategoria(id) {
-        const [filas] = await this.db.execute(
-            'SELECT 1 FROM categorias WHERE id_categoria = ? AND activo = 1',
-            [id]
-        );
+        const [filas] = await this.db.execute('SELECT 1 FROM categorias WHERE id_categoria = ? AND activo = 1', [id]);
         return filas.length === 1;
     }
 
@@ -103,8 +102,16 @@ export class ProductoRepository {
             `INSERT INTO productos
                 (nombre_producto, descripcion, subcategoria, tipo, precio, stock, imagen, id_categoria)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-            [datos.nombre, datos.descripcion, datos.subcategoria, datos.tipo, datos.precio, datos.stock,
-                datos.imagen, datos.idCategoria]
+            [
+                datos.nombre,
+                datos.descripcion,
+                datos.subcategoria,
+                datos.tipo,
+                datos.precio,
+                datos.stock,
+                datos.imagen,
+                datos.idCategoria
+            ]
         );
         return resultado.insertId;
     }
@@ -120,8 +127,17 @@ export class ProductoRepository {
              SET nombre_producto = ?, descripcion = ?, subcategoria = ?, tipo = ?, precio = ?, stock = ?,
                  imagen = ?, id_categoria = ?
              WHERE id_producto = ?`,
-            [datos.nombre, datos.descripcion, datos.subcategoria, datos.tipo, datos.precio, datos.stock,
-                datos.imagen, datos.idCategoria, id]
+            [
+                datos.nombre,
+                datos.descripcion,
+                datos.subcategoria,
+                datos.tipo,
+                datos.precio,
+                datos.stock,
+                datos.imagen,
+                datos.idCategoria,
+                id
+            ]
         );
     }
 
@@ -163,10 +179,9 @@ export class ProductoRepository {
      * @returns {Promise<number>} Cantidad de líneas de pedido
      */
     async contarVentas(id) {
-        const [filas] = await this.db.execute(
-            'SELECT COUNT(*) AS total FROM detalle_pedidos WHERE id_producto = ?',
-            [id]
-        );
+        const [filas] = await this.db.execute('SELECT COUNT(*) AS total FROM detalle_pedidos WHERE id_producto = ?', [
+            id
+        ]);
         return Number(filas[0].total);
     }
 

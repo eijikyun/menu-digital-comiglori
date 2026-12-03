@@ -66,7 +66,7 @@ export class ProductoService {
      * @returns {Promise<{ok: boolean, producto?: object, estado?: number, errores?: object}>}
      */
     async actualizar(id, cuerpo) {
-        if (!await this.repo.buscarPorId(id)) return fallo(404, { id: 'El producto no existe' });
+        if (!(await this.repo.buscarPorId(id))) return fallo(404, { id: 'El producto no existe' });
 
         const { errores, datos } = validarProducto(cuerpo);
         const estado = await this.#revisarReglas(datos, errores, id);
@@ -83,34 +83,49 @@ export class ProductoService {
      * @returns {Promise<{ok: boolean, producto?: object, estado?: number, errores?: object}>}
      */
     async cambiarStock(id, cuerpo) {
-        if (!await this.repo.buscarPorId(id)) return fallo(404, { id: 'El producto no existe' });
+        if (!(await this.repo.buscarPorId(id))) return fallo(404, { id: 'El producto no existe' });
 
         const entrada = cuerpo && typeof cuerpo === 'object' ? cuerpo : {};
         const hayDelta = entrada.delta !== undefined;
-        const hayStock = entrada.stock !== undefined;
-        if (hayDelta === hayStock) {
+        if (hayDelta === (entrada.stock !== undefined)) {
             return fallo(400, { stock: 'Envía solo delta para sumar o restar, o solo stock para fijar el valor' });
         }
 
-        if (hayDelta) {
-            const delta = aEntero(entrada.delta);
-            if (Number.isNaN(delta) || Math.abs(delta) > STOCK_MAXIMO) {
-                return fallo(400, { stock: 'El cambio de stock debe ser un número entero' });
-            }
-            if (delta === 0) {
-                return fallo(400, { stock: 'El cambio de stock no puede ser 0' });
-            }
-            if (!await this.repo.ajustarStock(id, delta)) {
-                return fallo(409, { stock: 'El stock no puede quedar por debajo de 0' });
-            }
-        } else {
-            const stock = aEntero(entrada.stock);
-            if (Number.isNaN(stock) || stock < 0 || stock > STOCK_MAXIMO) {
-                return fallo(400, { stock: `El stock debe ser un entero entre 0 y ${STOCK_MAXIMO}` });
-            }
-            await this.repo.fijarStock(id, stock);
+        const error = hayDelta
+            ? await this.#sumarStock(id, aEntero(entrada.delta))
+            : await this.#fijarStock(id, aEntero(entrada.stock));
+        return error ?? { ok: true, producto: await this.repo.buscarPorId(id) };
+    }
+
+    /**
+     * Suma o resta unidades en una sola sentencia.
+     * @param {number} id Identificador del producto
+     * @param {number} delta Unidades a sumar o, si es negativo, a restar
+     * @returns {Promise<object|null>} El error, o null si el cambio se aplicó
+     */
+    async #sumarStock(id, delta) {
+        if (Number.isNaN(delta) || Math.abs(delta) > STOCK_MAXIMO) {
+            return fallo(400, { stock: 'El cambio de stock debe ser un número entero' });
         }
-        return { ok: true, producto: await this.repo.buscarPorId(id) };
+        if (delta === 0) return fallo(400, { stock: 'El cambio de stock no puede ser 0' });
+        if (!(await this.repo.ajustarStock(id, delta))) {
+            return fallo(409, { stock: 'El stock no puede quedar por debajo de 0' });
+        }
+        return null;
+    }
+
+    /**
+     * Fija las existencias en un valor exacto.
+     * @param {number} id Identificador del producto
+     * @param {number} stock Nuevo valor, cero o mayor
+     * @returns {Promise<object|null>} El error, o null si el cambio se aplicó
+     */
+    async #fijarStock(id, stock) {
+        if (Number.isNaN(stock) || stock < 0 || stock > STOCK_MAXIMO) {
+            return fallo(400, { stock: `El stock debe ser un entero entre 0 y ${STOCK_MAXIMO}` });
+        }
+        await this.repo.fijarStock(id, stock);
+        return null;
     }
 
     /**
@@ -120,7 +135,7 @@ export class ProductoService {
      * @returns {Promise<{ok: boolean, producto?: object, estado?: number, errores?: object}>}
      */
     async cambiarEstado(id, activo) {
-        if (!await this.repo.buscarPorId(id)) return fallo(404, { id: 'El producto no existe' });
+        if (!(await this.repo.buscarPorId(id))) return fallo(404, { id: 'El producto no existe' });
 
         const valor = { true: true, 1: true, false: false, 0: false }[String(activo)];
         if (valor === undefined) return fallo(400, { activo: 'El estado debe ser true o false' });
@@ -135,8 +150,8 @@ export class ProductoService {
      * @returns {Promise<{ok: boolean, estado?: number, errores?: object}>}
      */
     async eliminar(id) {
-        if (!await this.repo.buscarPorId(id)) return fallo(404, { id: 'El producto no existe' });
-        if (await this.repo.contarVentas(id) > 0) {
+        if (!(await this.repo.buscarPorId(id))) return fallo(404, { id: 'El producto no existe' });
+        if ((await this.repo.contarVentas(id)) > 0) {
             return fallo(409, { id: 'El producto ya tiene ventas y no se puede borrar, inhabilítalo' });
         }
         await this.repo.eliminar(id);
@@ -151,7 +166,7 @@ export class ProductoService {
      * @returns {Promise<number>} 409 si el único error es un nombre repetido, 400 en los demás casos
      */
     async #revisarReglas(datos, errores, idActual) {
-        if (!errores.idCategoria && !await this.repo.existeCategoria(datos.idCategoria)) {
+        if (!errores.idCategoria && !(await this.repo.existeCategoria(datos.idCategoria))) {
             errores.idCategoria = 'La categoría no existe';
         }
         let repetido = false;

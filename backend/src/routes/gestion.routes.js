@@ -1,7 +1,16 @@
 import { Router } from 'express';
 import {
-    mostrarIngreso, procesarIngreso, salir, mostrarLista, mostrarNuevo, procesarNuevo,
-    mostrarEditar, procesarEditar, procesarStock, procesarEstado, procesarEliminar
+    mostrarIngreso,
+    procesarIngreso,
+    salir,
+    mostrarLista,
+    mostrarNuevo,
+    procesarNuevo,
+    mostrarEditar,
+    procesarEditar,
+    procesarStock,
+    procesarEstado,
+    procesarEliminar
 } from '../controllers/gestion.controller.js';
 import { verificarCookie } from '../middlewares/verificarCookie.js';
 import { limiteIngreso } from '../middlewares/limites.js';

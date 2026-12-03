@@ -18,7 +18,17 @@ export class Producto {
      * @param {string} datos.categoria Nombre de la categoría
      */
     constructor({
-        id, nombre, descripcion, subcategoria, tipo, precio, stock, imagen, activo, idCategoria, categoria
+        id,
+        nombre,
+        descripcion,
+        subcategoria,
+        tipo,
+        precio,
+        stock,
+        imagen,
+        activo,
+        idCategoria,
+        categoria
     }) {
         this.id = id;
         this.nombre = nombre;

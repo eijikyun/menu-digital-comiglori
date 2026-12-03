@@ -15,7 +15,14 @@ const AVISOS = {
 };
 
 const VALORES_VACIOS = {
-    nombre: '', descripcion: '', subcategoria: '', tipo: 'Simple', precio: '', stock: '0', imagen: '', idCategoria: ''
+    nombre: '',
+    descripcion: '',
+    subcategoria: '',
+    tipo: 'Simple',
+    precio: '',
+    stock: '0',
+    imagen: '',
+    idCategoria: ''
 };
 
 /**
@@ -23,10 +30,12 @@ const VALORES_VACIOS = {
  * @param {import('express').Request} req Petición con el parámetro id
  * @returns {number} El entero o NaN
  */
-const leerId = (req) => aEntero(req.params.id);
+const leerId = req => aEntero(req.params.id);
 
 /**
  * Muestra el formulario de ingreso del Administrador. Equivale al doGet de un servlet de login.
+ * @param {import('express').Request} req Petición de Express
+ * @param {import('express').Response} res Respuesta de Express
  */
 export function mostrarIngreso(req, res) {
     res.render('ingreso', { titulo: 'Ingreso', usuario: null, error: null, email: '' });
@@ -35,6 +44,9 @@ export function mostrarIngreso(req, res) {
 /**
  * Procesa el formulario de ingreso con POST y guarda el token en una cookie que JavaScript no puede leer.
  * SameSite Strict evita que otro sitio envíe formularios con la sesión del administrador.
+ * @param {import('express').Request} req Petición de Express
+ * @param {import('express').Response} res Respuesta de Express
+ * @param {import('express').NextFunction} next Pasa el error al manejador común
  */
 export async function procesarIngreso(req, res, next) {
     const email = typeof req.body.email === 'string' ? req.body.email : '';
@@ -42,12 +54,18 @@ export async function procesarIngreso(req, res, next) {
         const resultado = await verificarCredenciales(email, req.body.password);
         if (!resultado.usuario) {
             return res.status(resultado.estado).render('ingreso', {
-                titulo: 'Ingreso', usuario: null, error: resultado.mensaje, email
+                titulo: 'Ingreso',
+                usuario: null,
+                error: resultado.mensaje,
+                email
             });
         }
         if (resultado.usuario.nombre_rol !== 'Administrador') {
             return res.status(403).render('ingreso', {
-                titulo: 'Ingreso', usuario: null, error: 'Esta página es solo para el Administrador', email
+                titulo: 'Ingreso',
+                usuario: null,
+                error: 'Esta página es solo para el Administrador',
+                email
             });
         }
         res.cookie(NOMBRE_COOKIE, crearSesion(resultado.usuario).token, {
@@ -62,7 +80,11 @@ export async function procesarIngreso(req, res, next) {
     }
 }
 
-/** Cierra la sesión borrando la cookie. */
+/**
+ * Cierra la sesión borrando la cookie.
+ * @param {import('express').Request} req Petición de Express
+ * @param {import('express').Response} res Respuesta de Express
+ */
 export function salir(req, res) {
     res.clearCookie(NOMBRE_COOKIE);
     res.redirect(303, '/gestion/ingreso');
@@ -95,7 +117,12 @@ async function dibujarLista(req, res, extra = {}, estadoHttp = 200) {
     });
 }
 
-/** Muestra la tabla de productos con el formulario de búsqueda por GET (consulta). */
+/**
+ * Muestra la tabla de productos con el formulario de búsqueda por GET (consulta).
+ * @param {import('express').Request} req Petición de Express
+ * @param {import('express').Response} res Respuesta de Express
+ * @param {import('express').NextFunction} next Pasa el error al manejador común
+ */
 export async function mostrarLista(req, res, next) {
     try {
         await dibujarLista(req, res);
@@ -108,6 +135,11 @@ export async function mostrarLista(req, res, next) {
  * Dibuja el formulario de producto, vacío para crear o con los datos para editar.
  * @param {import('express').Response} res Respuesta
  * @param {object} datos Producto, valores escritos, errores por campo y código HTTP
+ * @param {object} datos.usuario Administrador con la sesión abierta
+ * @param {object|null} [datos.producto] Producto que se edita, o null si se crea
+ * @param {object} datos.valores Valores que se muestran en los campos
+ * @param {Object<string, string>} [datos.errores] Un mensaje por campo incorrecto
+ * @param {number} [datos.estadoHttp] Código de la respuesta
  */
 async function dibujarFormulario(res, { usuario, producto = null, valores, errores = {}, estadoHttp = 200 }) {
     res.status(estadoHttp).render('producto-formulario', {
@@ -122,7 +154,12 @@ async function dibujarFormulario(res, { usuario, producto = null, valores, error
     });
 }
 
-/** Muestra el formulario vacío para registrar un producto (RF-06). */
+/**
+ * Muestra el formulario vacío para registrar un producto (RF-06).
+ * @param {import('express').Request} req Petición de Express
+ * @param {import('express').Response} res Respuesta de Express
+ * @param {import('express').NextFunction} next Pasa el error al manejador común
+ */
 export async function mostrarNuevo(req, res, next) {
     try {
         await dibujarFormulario(res, { usuario: req.usuario, valores: VALORES_VACIOS });
@@ -131,20 +168,33 @@ export async function mostrarNuevo(req, res, next) {
     }
 }
 
-/** Recibe el formulario de producto nuevo con POST. Si hay errores vuelve a mostrarlo con los datos escritos. */
+/**
+ * Recibe el formulario de producto nuevo con POST. Si hay errores vuelve a mostrarlo con los datos escritos.
+ * @param {import('express').Request} req Petición de Express
+ * @param {import('express').Response} res Respuesta de Express
+ * @param {import('express').NextFunction} next Pasa el error al manejador común
+ */
 export async function procesarNuevo(req, res, next) {
     try {
         const resultado = await productos.crear(req.body);
         if (resultado.ok) return res.redirect(303, '/gestion/productos?aviso=creado');
         await dibujarFormulario(res, {
-            usuario: req.usuario, valores: req.body, errores: resultado.errores, estadoHttp: resultado.estado
+            usuario: req.usuario,
+            valores: req.body,
+            errores: resultado.errores,
+            estadoHttp: resultado.estado
         });
     } catch (error) {
         next(error);
     }
 }
 
-/** Muestra el formulario con los datos actuales del producto. */
+/**
+ * Muestra el formulario con los datos actuales del producto.
+ * @param {import('express').Request} req Petición de Express
+ * @param {import('express').Response} res Respuesta de Express
+ * @param {import('express').NextFunction} next Pasa el error al manejador común
+ */
 export async function mostrarEditar(req, res, next) {
     try {
         const producto = await productos.buscarPorId(leerId(req));
@@ -152,15 +202,24 @@ export async function mostrarEditar(req, res, next) {
         await dibujarFormulario(res, {
             usuario: req.usuario,
             producto,
-            valores: { ...producto, idCategoria: producto.idCategoria, subcategoria: producto.subcategoria ?? '',
-                descripcion: producto.descripcion ?? '' }
+            valores: {
+                ...producto,
+                idCategoria: producto.idCategoria,
+                subcategoria: producto.subcategoria ?? '',
+                descripcion: producto.descripcion ?? ''
+            }
         });
     } catch (error) {
         next(error);
     }
 }
 
-/** Recibe los cambios del producto con POST. */
+/**
+ * Recibe los cambios del producto con POST.
+ * @param {import('express').Request} req Petición de Express
+ * @param {import('express').Response} res Respuesta de Express
+ * @param {import('express').NextFunction} next Pasa el error al manejador común
+ */
 export async function procesarEditar(req, res, next) {
     try {
         const id = leerId(req);
@@ -201,4 +260,4 @@ function accionDeLista(accion, codigoAviso) {
 
 export const procesarStock = accionDeLista((id, cuerpo) => productos.cambiarStock(id, cuerpo), 'stock');
 export const procesarEstado = accionDeLista((id, cuerpo) => productos.cambiarEstado(id, cuerpo.activo), 'estado');
-export const procesarEliminar = accionDeLista((id) => productos.eliminar(id), 'eliminado');
+export const procesarEliminar = accionDeLista(id => productos.eliminar(id), 'eliminado');

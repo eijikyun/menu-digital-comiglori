@@ -1,7 +1,15 @@
 import { Router } from 'express';
 import {
-    listar, listarTodos, obtener, listarCategorias, listarImagenesDisponibles,
-    crear, actualizar, cambiarStock, cambiarEstado, eliminar
+    listar,
+    listarTodos,
+    obtener,
+    listarCategorias,
+    listarImagenesDisponibles,
+    crear,
+    actualizar,
+    cambiarStock,
+    cambiarEstado,
+    eliminar
 } from '../controllers/productos.controller.js';
 import { verificarToken } from '../middlewares/verificarToken.js';
 import { autorizarRol } from '../middlewares/autorizarRol.js';

@@ -35,6 +35,9 @@ function responder(res, resultado, estadoOk = 200, mensajeOk = 'Listo') {
 /**
  * Consulta pública del menú: solo productos activos, con filtro por texto y categoría.
  * Ejemplo: GET /api/v1/productos?q=arepa&categoria=1
+ * @param {import('express').Request} req Petición de Express
+ * @param {import('express').Response} res Respuesta de Express
+ * @param {import('express').NextFunction} next Pasa el error al manejador común
  */
 export async function listar(req, res, next) {
     try {
@@ -49,7 +52,12 @@ export async function listar(req, res, next) {
     }
 }
 
-/** Consulta del administrador: todos los productos, también los inhabilitados. */
+/**
+ * Consulta del administrador: todos los productos, también los inhabilitados.
+ * @param {import('express').Request} req Petición de Express
+ * @param {import('express').Response} res Respuesta de Express
+ * @param {import('express').NextFunction} next Pasa el error al manejador común
+ */
 export async function listarTodos(req, res, next) {
     try {
         const estado = ['activos', 'inactivos', 'todos'].includes(req.query.estado) ? req.query.estado : 'todos';
@@ -59,7 +67,12 @@ export async function listarTodos(req, res, next) {
     }
 }
 
-/** Consulta pública de un producto activo. */
+/**
+ * Consulta pública de un producto activo.
+ * @param {import('express').Request} req Petición de Express
+ * @param {import('express').Response} res Respuesta de Express
+ * @param {import('express').NextFunction} next Pasa el error al manejador común
+ */
 export async function obtener(req, res, next) {
     const id = leerId(req, res);
     if (id === null) return;
@@ -74,7 +87,12 @@ export async function obtener(req, res, next) {
     }
 }
 
-/** Lista las categorías del menú para los filtros y los formularios. */
+/**
+ * Lista las categorías del menú para los filtros y los formularios.
+ * @param {import('express').Request} req Petición de Express
+ * @param {import('express').Response} res Respuesta de Express
+ * @param {import('express').NextFunction} next Pasa el error al manejador común
+ */
 export async function listarCategorias(req, res, next) {
     try {
         res.json({ categorias: await productos.listarCategorias() });
@@ -83,12 +101,21 @@ export async function listarCategorias(req, res, next) {
     }
 }
 
-/** Lista las imágenes que el administrador puede asignar a un producto. */
+/**
+ * Lista las imágenes que el administrador puede asignar a un producto.
+ * @param {import('express').Request} req Petición de Express
+ * @param {import('express').Response} res Respuesta de Express
+ */
 export function listarImagenesDisponibles(req, res) {
     res.json({ imagenes: listarImagenes() });
 }
 
-/** Crea un producto nuevo (RF-06). */
+/**
+ * Crea un producto nuevo (RF-06).
+ * @param {import('express').Request} req Petición de Express
+ * @param {import('express').Response} res Respuesta de Express
+ * @param {import('express').NextFunction} next Pasa el error al manejador común
+ */
 export async function crear(req, res, next) {
     try {
         responder(res, await productos.crear(req.body), 201, 'Producto creado');
@@ -97,7 +124,12 @@ export async function crear(req, res, next) {
     }
 }
 
-/** Reemplaza los datos de un producto. */
+/**
+ * Reemplaza los datos de un producto.
+ * @param {import('express').Request} req Petición de Express
+ * @param {import('express').Response} res Respuesta de Express
+ * @param {import('express').NextFunction} next Pasa el error al manejador común
+ */
 export async function actualizar(req, res, next) {
     const id = leerId(req, res);
     if (id === null) return;
@@ -108,7 +140,12 @@ export async function actualizar(req, res, next) {
     }
 }
 
-/** Suma, resta o fija el stock de un producto (RF-07). */
+/**
+ * Suma, resta o fija el stock de un producto (RF-07).
+ * @param {import('express').Request} req Petición de Express
+ * @param {import('express').Response} res Respuesta de Express
+ * @param {import('express').NextFunction} next Pasa el error al manejador común
+ */
 export async function cambiarStock(req, res, next) {
     const id = leerId(req, res);
     if (id === null) return;
@@ -119,7 +156,12 @@ export async function cambiarStock(req, res, next) {
     }
 }
 
-/** Habilita o inhabilita un producto sin borrarlo (RF-08). */
+/**
+ * Habilita o inhabilita un producto sin borrarlo (RF-08).
+ * @param {import('express').Request} req Petición de Express
+ * @param {import('express').Response} res Respuesta de Express
+ * @param {import('express').NextFunction} next Pasa el error al manejador común
+ */
 export async function cambiarEstado(req, res, next) {
     const id = leerId(req, res);
     if (id === null) return;
@@ -130,7 +172,12 @@ export async function cambiarEstado(req, res, next) {
     }
 }
 
-/** Borra un producto que nunca se vendió. */
+/**
+ * Borra un producto que nunca se vendió.
+ * @param {import('express').Request} req Petición de Express
+ * @param {import('express').Response} res Respuesta de Express
+ * @param {import('express').NextFunction} next Pasa el error al manejador común
+ */
 export async function eliminar(req, res, next) {
     const id = leerId(req, res);
     if (id === null) return;

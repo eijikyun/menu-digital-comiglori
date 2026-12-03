@@ -39,7 +39,7 @@ async function llamar(metodo, ruta, cuerpo, token = tokenAdmin) {
     const respuesta = await fetch(`${base}/api/v1/productos${ruta}`, {
         method: metodo,
         headers: encabezados,
-        body: cuerpo === undefined ? undefined : (typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo))
+        body: cuerpo === undefined ? undefined : typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo)
     });
     return { estado: respuesta.status, datos: await respuesta.json().catch(() => ({})) };
 }
