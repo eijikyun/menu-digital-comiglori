@@ -10,7 +10,10 @@
     "hash": "node src/hashPassword.js",
     "crear-bd": "node src/crearBaseDatos.js",
     "qr-mesas": "node src/generarQrMesas.js",
-    "test": "node --test \"pruebas/*.test.js\""
+    "test": "node --test \"pruebas/*.test.js\"",
+    "lint": "eslint .",
+    "formato": "prettier --write \"src/**/*.js\" \"pruebas/**/*.js\"",
+    "formato:revisar": "prettier --check \"src/**/*.js\" \"pruebas/**/*.js\""
   },
   "license": "ISC",
   "engines": {
@@ -26,5 +29,12 @@
     "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.24.6",
     "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsdoc": "^65.6.3",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.1"
   }
 }
