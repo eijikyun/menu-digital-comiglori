@@ -36,6 +36,55 @@ export class PedidoRepository {
     }
 
     /**
+     * Inserta la fila del pedido dentro de una transacción abierta.
+     * @param {import('mysql2/promise').PoolConnection} conexion Conexión con la transacción abierta
+     * @param {object} pedido Datos del pedido
+     * @returns {Promise<number>} Número del pedido creado
+     */
+    async insertarPedido(conexion, pedido) {
+        const [resultado] = await conexion.execute(
+            `INSERT INTO pedidos (tipo_pedido, id_atencion, id_cliente, nombre_cliente,
+                                  telefono_cliente, direccion_entrega, costo_envio, total)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+                pedido.tipo,
+                pedido.idAtencion,
+                pedido.idCliente,
+                pedido.nombre,
+                pedido.telefono,
+                pedido.direccion,
+                pedido.costoEnvio,
+                pedido.total
+            ]
+        );
+        return resultado.insertId;
+    }
+
+    /**
+     * Inserta una línea del detalle de un pedido dentro de una transacción abierta.
+     * @param {import('mysql2/promise').PoolConnection} conexion Conexión con la transacción abierta
+     * @param {number} idPedido Número del pedido al que pertenece la línea
+     * @param {object} linea Línea ya calculada
+     * @returns {Promise<void>}
+     */
+    async insertarLinea(conexion, idPedido, linea) {
+        await conexion.execute(
+            `INSERT INTO detalle_pedidos
+                (id_pedido, id_producto, cantidad, precio_unitario, subtotal, opciones, nota)
+             VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            [
+                idPedido,
+                linea.idProducto,
+                linea.cantidad,
+                linea.precioUnitario,
+                linea.subtotal,
+                linea.opciones,
+                linea.nota
+            ]
+        );
+    }
+
+    /**
      * Guarda un pedido con su detalle en una sola transacción.
      * @param {object} pedido Datos del pedido y sus líneas ya calculadas
      * @returns {Promise<number>} Número del pedido creado
@@ -44,24 +93,12 @@ export class PedidoRepository {
         const conexion = await this.db.getConnection();
         try {
             await conexion.beginTransaction();
-            const [resultado] = await conexion.execute(
-                `INSERT INTO pedidos (tipo_pedido, id_atencion, id_cliente, nombre_cliente,
-                                      telefono_cliente, direccion_entrega, costo_envio, total)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-                [pedido.tipo, pedido.idAtencion, pedido.idCliente, pedido.nombre,
-                    pedido.telefono, pedido.direccion, pedido.costoEnvio, pedido.total]
-            );
+            const idPedido = await this.insertarPedido(conexion, pedido);
             for (const linea of pedido.lineas) {
-                await conexion.execute(
-                    `INSERT INTO detalle_pedidos
-                        (id_pedido, id_producto, cantidad, precio_unitario, subtotal, opciones, nota)
-                     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-                    [resultado.insertId, linea.idProducto, linea.cantidad, linea.precioUnitario,
-                        linea.subtotal, linea.opciones, linea.nota]
-                );
+                await this.insertarLinea(conexion, idPedido, linea);
             }
             await conexion.commit();
-            return resultado.insertId;
+            return idPedido;
         } catch (error) {
             await conexion.rollback();
             throw error;
