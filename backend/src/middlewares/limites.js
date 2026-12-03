@@ -16,5 +16,5 @@ export const limiteMesas = rateLimit({ ...comunes, limit: 40 });
 export const limitePedidos = rateLimit({
     ...comunes,
     limit: 6,
-    keyGenerator: (req) => req.body?.tokenMesa || req.headers.authorization || ipKeyGenerator(req.ip)
+    keyGenerator: req => req.body?.tokenMesa || req.headers.authorization || ipKeyGenerator(req.ip)
 });

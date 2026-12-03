@@ -1,7 +1,13 @@
 import { Router } from 'express';
 import {
-    solicitarMesa, consultarAtencion, unirseAMesa,
-    listarMesas, aprobarMesa, rechazarMesa, liberarMesa, bloquearMesa
+    solicitarMesa,
+    consultarAtencion,
+    unirseAMesa,
+    listarMesas,
+    aprobarMesa,
+    rechazarMesa,
+    liberarMesa,
+    bloquearMesa
 } from '../controllers/mesas.controller.js';
 import { verificarToken } from '../middlewares/verificarToken.js';
 import { autorizarRol } from '../middlewares/autorizarRol.js';
