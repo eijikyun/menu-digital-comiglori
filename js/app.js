@@ -25,66 +25,54 @@ import { floatingNav } from './components/floatingNav.js';
 import { renderModals } from './components/modals.js';
 import { UI } from './components/uiComponents.js';
 
+// Pantalla que arma cada valor de Store.currentScreen
+const PANTALLAS = {
+    home: renderHome,
+    category: renderCategory,
+    cart: renderCart,
+    admin_auth: renderAdminAuth,
+    admin_profiles: renderAdminProfiles,
+    admin_dashboard: renderAdminDashboard,
+    admin_inventory: armarInventario,
+    sales: renderSales,
+    kitchen: renderKitchen,
+    admin_reports: renderAdminReports,
+    admin_roles: renderAdminRoles,
+    cliente_auth: renderClienteAuth
+};
+
+/**
+ * Pide los productos la primera vez que se entra al inventario y arma la pantalla.
+ * @returns {string} HTML del inventario
+ */
+function armarInventario() {
+    if (!Store.inventario.intentado) cargarInventario();
+    return renderAdminInventory();
+}
+
+/** Las pantallas del personal piden sesión y solo se abren si el rol las tiene permitidas. */
+function aplicarPermisosDePantalla() {
+    const esDelPersonal = Object.values(ROLES).some(r => r.pantallas.includes(Store.currentScreen));
+    if (!esDelPersonal) return;
+    const permitidas = Store.sesion ? ROLES[Store.sesion.rol].pantallas : [];
+    if (!permitidas.includes(Store.currentScreen)) {
+        Store.currentScreen = Store.sesion ? ROLES[Store.sesion.rol].inicio : 'admin_auth';
+    }
+}
+
 // Orden en que se arma la pantalla
 function renderApp() {
     const app = document.getElementById('app');
     if (!app) return;
 
-    // Las pantallas del personal piden sesión y solo se abren si el rol las tiene permitidas
-    const esDelPersonal = Object.values(ROLES).some(r => r.pantallas.includes(Store.currentScreen));
-    if (esDelPersonal) {
-        const permitidas = Store.sesion ? ROLES[Store.sesion.rol].pantallas : [];
-        if (!permitidas.includes(Store.currentScreen)) {
-            Store.currentScreen = Store.sesion ? ROLES[Store.sesion.rol].inicio : 'admin_auth';
-        }
-    }
+    aplicarPermisosDePantalla();
 
     // El inventario se vuelve a pedir al servidor cada vez que se entra a la pantalla
     if (Store.currentScreen !== 'admin_inventory') Store.inventario.intentado = false;
 
-    // Renderizar la pantalla según el estado actual
-    let screenHtml = '';
-    switch (Store.currentScreen) {
-        case 'home':
-            screenHtml = renderHome();
-            break;
-        case 'category':
-            screenHtml = renderCategory();
-            break;
-        case 'cart':
-            screenHtml = renderCart();
-            break;
-        case 'admin_auth':
-            screenHtml = renderAdminAuth();
-            break;
-        case 'admin_profiles':
-            screenHtml = renderAdminProfiles();
-            break;
-        case 'admin_dashboard':
-            screenHtml = renderAdminDashboard();
-            break;
-        case 'admin_inventory':
-            if (!Store.inventario.intentado) cargarInventario();
-            screenHtml = renderAdminInventory();
-            break;
-        case 'sales':
-            screenHtml = renderSales();
-            break;
-        case 'kitchen':
-            screenHtml = renderKitchen();
-            break;
-        case 'admin_reports':
-            screenHtml = renderAdminReports();
-            break;
-        case 'admin_roles':
-            screenHtml = renderAdminRoles();
-            break;
-        case 'cliente_auth':
-            screenHtml = renderClienteAuth();
-            break;
-        default:
-            screenHtml = renderHome();
-    }
+    // Renderizar la pantalla según el estado actual; un nombre desconocido muestra el inicio
+    const armar = Object.hasOwn(PANTALLAS, Store.currentScreen) ? PANTALLAS[Store.currentScreen] : renderHome;
+    const screenHtml = armar();
 
     // Barra de navegación flotante
     const isShoppingScreen = ['home', 'category'].includes(Store.currentScreen);
@@ -101,565 +89,687 @@ function renderApp() {
 // Gestión global de eventos
 let eventsInitialized = false;
 
+// Ayudas que comparten varios manejadores
+
+/**
+ * Escribe un mensaje de error en su párrafo y lo hace visible.
+ * @param {HTMLElement} elemento Párrafo del error
+ * @param {string} texto Mensaje para la persona
+ */
+function mostrarErrorEn(elemento, texto) {
+    elemento.textContent = texto;
+    elemento.classList.remove('hidden');
+}
+
+/**
+ * Vuelve a habilitar el botón que se envió y explica por qué no se pudo.
+ * @param {HTMLButtonElement} boton Botón que se había deshabilitado
+ * @param {HTMLElement} errorMsg Párrafo del error
+ * @param {string} texto Mensaje para la persona
+ */
+function liberarBotonConError(boton, errorMsg, texto) {
+    boton.disabled = false;
+    mostrarErrorEn(errorMsg, texto);
+}
+
+/**
+ * El formulario del personal no admite cuentas de cliente.
+ * @param {HTMLButtonElement} boton Botón que se había deshabilitado
+ * @param {HTMLElement} errorMsg Párrafo del error
+ */
+function rechazarCuentaDeCliente(boton, errorMsg) {
+    liberarBotonConError(boton, errorMsg, 'Esta es una cuenta de cliente. Para pedir usa el carrito.');
+}
+
+/** Guarda la nota para cocina antes de que el modal de producto se vuelva a pintar. */
+function conservarNotaDeCocina() {
+    const noteInput = document.getElementById('modal-kitchen-note');
+    if (noteInput && Store.productModal) Store.productModal.note = noteInput.value;
+}
+
+/** Cierra la ventana abierta y apaga la cámara si estaba leyendo un QR. */
+function cerrarModal() {
+    detenerEscaner();
+    Store.setModal(null);
+}
+
+// Navegación
+
+// Qué hace cada botón con data-action; un valor que no esté aquí no hace nada
+const ACCIONES_DE_BOTON = {
+    'back-to-home': () => Store.setScreen('home'),
+    'back-to-cart': () => Store.setScreen('cart'),
+    logout: () => {
+        Store.cerrarSesion();
+        Store.setScreen('home');
+    },
+    'back-to-profiles': () => Store.setScreen('admin_profiles'),
+    'back-to-dashboard': () => Store.setScreen('admin_dashboard')
+};
+
+/**
+ * Botones de retroceso y acciones generales.
+ * @param {Element} boton Elemento con data-action
+ */
+function ejecutarAccionDeBoton(boton) {
+    const accion = boton.getAttribute('data-action');
+    if (Object.hasOwn(ACCIONES_DE_BOTON, accion)) ACCIONES_DE_BOTON[accion]();
+}
+
+/** Botón de acceso del personal en el inicio: con sesión va a su pantalla y sin ella al ingreso. */
+function irAlAccesoDelPersonal() {
+    const esPersonal = Store.sesion && Store.sesion.rol !== 'Cliente';
+    Store.setScreen(esPersonal ? ROLES[Store.sesion.rol].inicio : 'admin_auth');
+}
+
+/**
+ * Selección de categoría desde el carrusel superior.
+ * @param {Element} boton Categoría elegida
+ */
+function verCategoria(boton) {
+    Store.selectedCategory = boton.getAttribute('data-select-category');
+    Store.setScreen('category');
+}
+
+// Menú y carrito
+
+/**
+ * Abre el modal de opciones del producto, si está en el catálogo.
+ * @param {string} id Identificador del producto
+ */
+function abrirOpcionesDeProducto(id) {
+    const prod = Store.products.find(p => p.id === id);
+    if (prod) Store.openProductModal(prod);
+}
+
+/**
+ * Botón de agregar: abre las opciones sin que el clic llegue a nada más.
+ * @param {Element} boton Elemento con data-add-product-id
+ * @param {Event} e Evento de clic
+ */
+function agregarProducto(boton, e) {
+    e.stopPropagation();
+    abrirOpcionesDeProducto(boton.getAttribute('data-add-product-id'));
+}
+
+/**
+ * Quita un producto del carrito.
+ * @param {Element} boton Elemento con data-cart-remove
+ */
+function devolverDelCarrito(boton) {
+    Store.removeCartItem(boton.getAttribute('data-cart-remove'));
+    showGlobalToast('Producto devuelto del carrito');
+}
+
+/**
+ * Decide qué ventana se abre al pedir: hace falta una mesa abierta o una cuenta de cliente.
+ * @returns {string} Nombre del modal
+ */
+function modalParaPedir() {
+    if (Store.mesa && Store.mesa.estado === 'Aprobada') return 'order_invoice';
+    if (Store.sesion && Store.sesion.rol === 'Cliente') return 'delivery_question';
+    if (Store.mesa && Store.mesa.estado === 'Pendiente') return 'mesa_estado';
+    return 'pedir_requisito';
+}
+
+/** Botón Hacer pedido del carrito. */
+function hacerPedido() {
+    if (Store.cartItems.length === 0) {
+        showGlobalToast('Tu carrito está vacío');
+        return;
+    }
+    Store.setModal(modalParaPedir());
+}
+
+// Mesa del cliente
+
+/**
+ * Guarda la mesa a la que el cliente se unió y empieza a vigilarla.
+ * @param {{token: string, codigoAcceso: string}} r Respuesta del servidor
+ */
+function entrarALaMesa(r) {
+    Store.guardarMesa({
+        ...Store.mesa,
+        token: r.token,
+        estado: 'Aprobada',
+        codigoAcceso: r.codigoAcceso,
+        mensaje: null
+    });
+    Store.setModal('mesa_estado');
+    vigilarMesa();
+}
+
+/** Se une a una mesa ocupada con el código de 4 dígitos. */
+function unirseConCodigo() {
+    const codigo = document.getElementById('input-codigo-mesa').value.trim();
+    const errorMsg = document.getElementById('mesa-error');
+    if (!/^[0-9]{4}$/.test(codigo)) {
+        mostrarErrorEn(errorMsg, 'Escribe los 4 dígitos del código');
+        return;
+    }
+    unirseAMesa(Store.mesa.codigoQr, codigo)
+        .then(entrarALaMesa)
+        .catch(error => mostrarErrorEn(errorMsg, error.message));
+}
+
+/** Olvida la mesa que ya se cerró. */
+function olvidarMesa() {
+    Store.guardarMesa(null);
+    Store.setModal(null);
+}
+
+// Cuenta del cliente
+
+/**
+ * Cambia entre ingresar y crear cuenta.
+ * @param {Element} boton Pestaña elegida
+ */
+function cambiarModoDeCuenta(boton) {
+    Store.modoCuenta = boton.getAttribute('data-modo-cuenta');
+    renderApp();
+}
+
+/**
+ * Lee un campo sin espacios sobrantes; si no está en pantalla devuelve texto vacío.
+ * @param {string} id Identificador del campo
+ * @returns {string} Valor escrito
+ */
+function leerCampo(id) {
+    return (document.getElementById(id)?.value || '').trim();
+}
+
+/**
+ * Reúne lo escrito en el formulario de cuenta.
+ * @param {boolean} registro true si se está creando la cuenta
+ * @returns {object} Correo y contraseña, y los datos personales en el registro
+ */
+function leerDatosDeCuenta(registro) {
+    const datos = {
+        email: leerCampo('cliente-email'),
+        password: document.getElementById('cliente-password').value
+    };
+    if (registro) {
+        Object.assign(
+            datos,
+            {
+                nombres: leerCampo('cliente-nombres'),
+                apellidos: leerCampo('cliente-apellidos'),
+                telefono: leerCampo('cliente-telefono')
+            }
+        );
+    }
+    return datos;
+}
+
+/**
+ * Revisa los datos que solo pide el registro.
+ * @param {object} datos Datos del formulario
+ * @returns {string|null} Primer error, o null si están bien
+ */
+function errorDeRegistro(datos) {
+    if (datos.nombres.length < 2 || datos.apellidos.length < 2) return 'Escribe tus nombres y apellidos';
+    if (!/^3[0-9]{9}$/.test(datos.telefono)) return 'El celular debe tener 10 dígitos y empezar por 3';
+    if (datos.password.length < 8) return 'La contraseña debe tener al menos 8 caracteres';
+    return null;
+}
+
+/**
+ * Revisa el formulario de cuenta antes de enviarlo.
+ * @param {object} datos Datos del formulario
+ * @param {boolean} registro true si se está creando la cuenta
+ * @returns {string|null} Primer error, o null si se puede enviar
+ */
+function errorDeCuenta(datos, registro) {
+    const error = registro ? errorDeRegistro(datos) : null;
+    if (error) return error;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(datos.email)) return 'El correo no es válido';
+    if (!datos.password) return 'Escribe tu contraseña';
+    return null;
+}
+
+/**
+ * Abre la sesión que devuelve el servidor desde el formulario de cuenta.
+ * @param {{usuario: object, token: string}} sesion Respuesta del servidor
+ * @param {HTMLButtonElement} boton Botón que se envió
+ * @param {HTMLElement} errorMsg Párrafo del error
+ */
+function abrirSesionDeCuenta({ usuario, token }, boton, errorMsg) {
+    if (usuario.rol === 'Cliente') {
+        rechazarCuentaDeCliente(boton, errorMsg);
+        return;
+    }
+    Store.iniciarSesion(usuario, token);
+    if (usuario.rol === 'Cliente') {
+        Store.setScreen('cart');
+        showGlobalToast(`Hola, ${usuario.nombre}`);
+    } else {
+        Store.setScreen(ROLES[usuario.rol].inicio);
+    }
+}
+
+/**
+ * Ingresa o registra al cliente con lo escrito en el formulario.
+ * @param {HTMLButtonElement} boton Botón de envío
+ */
+function enviarCuentaDeCliente(boton) {
+    const errorMsg = document.getElementById('cliente-error');
+    const registro = Store.modoCuenta === 'registro';
+    const datos = leerDatosDeCuenta(registro);
+    const invalido = errorDeCuenta(datos, registro);
+    if (invalido) {
+        mostrarErrorEn(errorMsg, invalido);
+        return;
+    }
+    boton.disabled = true;
+    (registro ? registrarCliente(datos) : iniciarSesion(datos.email, datos.password))
+        .then(sesion => abrirSesionDeCuenta(sesion, boton, errorMsg))
+        .catch(error => liberarBotonConError(boton, errorMsg, error.message));
+}
+
+// Personal: ingreso, Ventas y Cocina
+
+/**
+ * Muestra la respuesta de una acción de Ventas o Cocina y vuelve a pedir los datos.
+ * @param {Promise<{mensaje: string}>} peticion Petición ya enviada
+ */
+function terminarAccionDelPersonal(peticion) {
+    peticion
+        .then(r => showGlobalToast(r.mensaje))
+        .catch(error => showGlobalToast(error.message))
+        .finally(cargarDatosPersonal);
+}
+
+/**
+ * Ventas: aprueba, rechaza, libera, bloquea o desbloquea una mesa.
+ * @param {HTMLButtonElement} boton Elemento con data-mesa-accion
+ */
+function atenderMesa(boton) {
+    const numero = Number(boton.getAttribute('data-mesa-numero'));
+    const accion = boton.getAttribute('data-mesa-accion');
+    const peticion = accion === 'desbloquear'
+        ? accionMesa(numero, 'bloquear', { bloquear: false })
+        : accionMesa(numero, accion);
+    boton.disabled = true;
+    terminarAccionDelPersonal(peticion);
+}
+
+/**
+ * Ventas y Cocina: avanza el estado de un pedido.
+ * @param {HTMLButtonElement} boton Elemento con data-pedido-accion
+ */
+function avanzarPedido(boton) {
+    boton.disabled = true;
+    terminarAccionDelPersonal(cambiarEstadoPedido(
+        Number(boton.getAttribute('data-pedido-id')),
+        boton.getAttribute('data-pedido-accion')
+    ));
+}
+
+/**
+ * Inicio de sesión del personal contra el servidor.
+ * @param {HTMLButtonElement} boton Botón Ingresar
+ */
+function ingresarPersonal(boton) {
+    const email = document.getElementById('admin-auth-email').value.trim();
+    const password = document.getElementById('admin-auth-password').value;
+    const errorMsg = document.getElementById('admin-auth-error');
+    boton.disabled = true;
+    iniciarSesion(email, password)
+        .then(({ usuario, token }) => {
+            if (usuario.rol === 'Cliente') {
+                rechazarCuentaDeCliente(boton, errorMsg);
+                return;
+            }
+            Store.iniciarSesion(usuario, token);
+            Store.setScreen(ROLES[usuario.rol].inicio);
+        })
+        .catch(error => liberarBotonConError(boton, errorMsg, error.message));
+}
+
+// Inventario y reportes del Administrador
+
+/** Enciende o apaga el modo eliminar del inventario. */
+function alternarModoEliminar() {
+    setInventoryDeleteMode(!getInventoryDeleteMode());
+    renderApp();
+}
+
+/** Vuelve a pedir los productos después de un error de carga. */
+function reintentarInventario() {
+    Store.inventario.intentado = false;
+    Store.notify();
+}
+
+/**
+ * Abre el formulario con los datos del producto.
+ * @param {HTMLElement} boton Elemento con data-edit-product-id
+ */
+function editarProducto(boton) {
+    const producto = Store.inventario.productos.find(p => p.id === boton.dataset.editProductId);
+    if (producto) Store.abrirFormularioProducto(producto);
+}
+
+/**
+ * Elimina el producto sin que el clic llegue a nada más.
+ * @param {HTMLElement} boton Elemento con data-delete-product-id
+ * @param {Event} e Evento de clic
+ */
+function eliminarDesdeBoton(boton, e) {
+    e.stopPropagation();
+    borrarProducto(boton.dataset.deleteProductId);
+}
+
+/** Abre o cierra el filtro desplegable de reportes. */
+function alternarFiltroDeReportes() {
+    toggleReportsDropdown();
+    renderApp();
+}
+
+/**
+ * Aplica el filtro elegido en reportes.
+ * @param {Element} boton Opción del desplegable
+ */
+function elegirFiltroDeReportes(boton) {
+    Store.reportsFilter = boton.getAttribute('data-select-report-filter');
+    setReportsDropdownOpen(false);
+    renderApp();
+}
+
+// Modal "¿Cómo lo quieres?"
+
+/**
+ * Elige el tipo de arepa o el tamaño de la bebida.
+ * @param {Element} boton Elemento con data-set-option
+ */
+function elegirOpcion(boton) {
+    conservarNotaDeCocina();
+    Store.setModalOption(boton.getAttribute('data-set-option'), boton.getAttribute('data-value'));
+}
+
+/**
+ * Pone o quita un adicional del producto.
+ * @param {Element} boton Elemento con data-toggle-addon
+ */
+function alternarAdicional(boton) {
+    const addon = boton.getAttribute('data-toggle-addon');
+    conservarNotaDeCocina();
+    Store.toggleProductAddon(addon);
+}
+
+/** Devuelve la cantidad y los adicionales del modal a como estaban. */
+function reiniciarCantidad() {
+    conservarNotaDeCocina();
+    Store.resetProductModalQty();
+}
+
+/**
+ * Suma o resta unidades en el modal de producto.
+ * @param {Element} boton Elemento con data-modal-qty-delta
+ */
+function cambiarCantidad(boton) {
+    const delta = parseInt(boton.getAttribute('data-modal-qty-delta'), 10) || 0;
+    conservarNotaDeCocina();
+    Store.updateProductModalQty(delta);
+}
+
+/** Agrega al carrito el producto personalizado. */
+function confirmarAlCarrito() {
+    conservarNotaDeCocina();
+    const prodName = Store.selectedProduct
+        ? (Store.selectedProduct.title || Store.selectedProduct.name)
+        : 'Producto';
+    Store.confirmAddProductModal();
+    showGlobalToast(`¡${prodName} agregado al carrito!`);
+}
+
+// Domicilio y envío del pedido
+
+/**
+ * Respuesta a "¿Será domicilio?".
+ * @param {boolean} esDomicilio true si el pedido va a domicilio
+ */
+function elegirEntrega(esDomicilio) {
+    Store.isDelivery = esDomicilio;
+    Store.setModal(esDomicilio ? 'delivery_address' : 'order_invoice');
+}
+
+/** Guarda la dirección del domicilio y pasa a la factura. */
+function guardarDireccion() {
+    const direccion = leerCampo('input-delivery-address');
+    if (direccion.length < 5) {
+        showGlobalToast('Escribe la dirección completa: calle, número y barrio');
+        return;
+    }
+    Store.deliveryAddress = direccion;
+    Store.setModal('order_invoice');
+}
+
+/**
+ * Vacía el carrito y avisa el número del pedido.
+ * @param {{numero: number}} r Respuesta del servidor
+ */
+function terminarPedidoEnviado(r) {
+    Store.cartItems = [];
+    Store.setModal(null);
+    Store.setScreen('home');
+    showGlobalToast(`Pedido ${r.numero} enviado. Ventas lo revisará en un momento.`);
+}
+
+/**
+ * Explica por qué no se envió el pedido; si la mesa ya no está abierta la marca como cerrada.
+ * @param {Error & {estado?: number}} error Error de la petición
+ * @param {HTMLButtonElement} boton Botón Enviar pedido
+ * @param {HTMLElement} errorMsg Párrafo del error
+ */
+function mostrarFalloDePedido(error, boton, errorMsg) {
+    boton.disabled = false;
+    if (error.estado === 403 && Store.mesa) {
+        Store.guardarMesa({ ...Store.mesa, estado: 'Cerrada', token: null, mensaje: error.message });
+        Store.setModal('mesa_estado');
+        return;
+    }
+    mostrarErrorEn(errorMsg, error.message);
+}
+
+/**
+ * Envía el pedido del carrito al servidor.
+ * @param {HTMLButtonElement} boton Botón Enviar pedido
+ */
+function enviarPedidoDelCarrito(boton) {
+    const nombreInput = document.getElementById('input-customer-name');
+    if (nombreInput) Store.customerName = nombreInput.value;
+    const errorMsg = document.getElementById('pedido-error');
+    const pedido = armarPedido();
+    if (pedido.tokenMesa && pedido.nombre.length < 2) {
+        mostrarErrorEn(errorMsg, 'Escribe tu nombre para entregarte el pedido');
+        return;
+    }
+    boton.disabled = true;
+    enviarPedido(pedido)
+        .then(terminarPedidoEnviado)
+        .catch(error => mostrarFalloDePedido(error, boton, errorMsg));
+}
+
+// Selector y acción de cada clic. Se revisan en este orden y gana el primero que coincida con el elemento
+// o con alguno de sus padres, por eso el orden importa: varios selectores pueden coincidir.
+const ACCIONES_DE_CLIC = [
+    // Navegación
+    ['[data-nav]', boton => Store.setScreen(boton.getAttribute('data-nav'))],
+    ['[data-action]', ejecutarAccionDeBoton],
+    ['#btn-go-admin', irAlAccesoDelPersonal],
+    ['[data-select-profile]', boton => Store.setScreen(boton.getAttribute('data-select-profile'))],
+    ['[data-admin-dest]', boton => Store.setScreen(boton.getAttribute('data-admin-dest'))],
+    ['[data-select-category]', verCategoria],
+    // Menú y carrito
+    ['[data-add-product-id]', agregarProducto],
+    ['.product-card', tarjeta => abrirOpcionesDeProducto(tarjeta.getAttribute('data-product-id'))],
+    ['[data-cart-remove]', devolverDelCarrito],
+    ['[data-cart-qty-inc]', boton => Store.updateCartQty(boton.getAttribute('data-cart-qty-inc'), 1)],
+    ['[data-cart-qty-dec]', boton => Store.updateCartQty(boton.getAttribute('data-cart-qty-dec'), -1)],
+    ['#btn-hacer-pedido', hacerPedido],
+    // Mesa y cuenta del cliente
+    ['#btn-abrir-escaner, [data-abrir-escaner]', () => iniciarEscaner()],
+    ['[data-cerrar-escaner]', cerrarModal],
+    ['#btn-unirse-mesa', unirseConCodigo],
+    ['[data-olvidar-mesa]', olvidarMesa],
+    ['[data-modo-cuenta]', cambiarModoDeCuenta],
+    ['#btn-cuenta-cliente', enviarCuentaDeCliente],
+    // Personal
+    ['[data-mesa-accion]', atenderMesa],
+    ['[data-pedido-accion]', avanzarPedido],
+    ['#btn-admin-auth-submit', ingresarPersonal],
+    // Inventario
+    ['#btn-inventory-toggle-delete', alternarModoEliminar],
+    ['#btn-inventory-retry', reintentarInventario],
+    ['#btn-inventory-new-product', () => Store.abrirFormularioProducto()],
+    ['[data-edit-product-id]', editarProducto],
+    [
+        '[data-toggle-product-id]',
+        boton => cambiarEstadoDeProducto(boton.dataset.toggleProductId, boton.dataset.activar === 'true')
+    ],
+    ['[data-delete-product-id]', eliminarDesdeBoton],
+    ['[data-set-option]', elegirOpcion],
+    ['[data-stock-delta]', boton => ajustarExistencias(boton.dataset.stockId, Number(boton.dataset.stockDelta))],
+    // Reportes y roles
+    ['#btn-toggle-reports-dropdown', alternarFiltroDeReportes],
+    ['[data-select-report-filter]', elegirFiltroDeReportes],
+    ['[data-toast]', boton => showGlobalToast(boton.getAttribute('data-toast'))],
+    // Ventanas modales: cerrar, opciones del producto, domicilio y envío
+    ['[data-modal-close]', cerrarModal],
+    ['[data-toggle-addon]', alternarAdicional],
+    ['[data-modal-qty-return]', reiniciarCantidad],
+    ['[data-modal-qty-delta]', cambiarCantidad],
+    ['#btn-modal-confirm-add', confirmarAlCarrito],
+    ['#btn-delivery-yes', () => elegirEntrega(true)],
+    ['#btn-delivery-no', () => elegirEntrega(false)],
+    ['#btn-submit-delivery-address', guardarDireccion],
+    ['#btn-enviar-pedido', enviarPedidoDelCarrito]
+];
+
+/**
+ * Ejecuta la primera acción cuyo selector coincide con el elemento del clic.
+ * @param {Event} e Evento de clic
+ */
+function manejarClic(e) {
+    for (const [selector, accion] of ACCIONES_DE_CLIC) {
+        const elemento = e.target.closest(selector);
+        if (elemento) {
+            accion(elemento, e);
+            return;
+        }
+    }
+}
+
+// Entrada de texto, formularios y teclado
+
+/**
+ * Filtra el menú y devuelve el cursor al buscador, que se acaba de volver a pintar.
+ * @param {string} texto Lo escrito en el buscador
+ */
+function buscarEnElMenu(texto) {
+    Store.searchQuery = texto;
+    renderApp();
+    const newInput = document.getElementById('home-search-input');
+    if (newInput) {
+        newInput.focus();
+        newInput.setSelectionRange(newInput.value.length, newInput.value.length);
+    }
+}
+
+/**
+ * Guarda lo que se escribe: búsqueda del inicio, nota para cocina y nombre en la factura.
+ * @param {Event} e Evento de entrada
+ */
+function manejarEntrada(e) {
+    if (e.target.id === 'home-search-input') {
+        buscarEnElMenu(e.target.value);
+    } else if (e.target.id === 'modal-kitchen-note' && Store.productModal) {
+        Store.productModal.note = e.target.value;
+    } else if (e.target.id === 'input-customer-name') {
+        Store.customerName = e.target.value;
+    }
+}
+
+/**
+ * La vista previa de la imagen sigue a la que se elige en el formulario de producto.
+ * @param {Event} e Evento de cambio
+ */
+function actualizarVistaDeImagen(e) {
+    if (e.target.id !== 'pf-imagen') return;
+    const vista = document.getElementById('pf-vista');
+    if (vista && e.target.value) vista.src = e.target.value;
+}
+
+/**
+ * Formulario de producto: se envía al servidor, que valida otra vez.
+ * @param {Event} e Evento de envío
+ */
+function enviarFormulario(e) {
+    if (e.target.id === 'form-producto') {
+        e.preventDefault();
+        guardarProducto(e.target);
+    }
+}
+
+/**
+ * Indica si el campo es el correo o la contraseña del ingreso del personal.
+ * @param {Element} campo Elemento que recibe la escritura
+ * @returns {boolean} true si pertenece al ingreso del personal
+ */
+function esCampoDeIngreso(campo) {
+    return campo.id === 'admin-auth-password' || campo.id === 'admin-auth-email';
+}
+
+// Botón que se pulsa al dar Enter según dónde esté el cursor
+const BOTONES_DE_ENTER = [
+    [esCampoDeIngreso, 'btn-admin-auth-submit'],
+    [campo => campo.id === 'input-delivery-address', 'btn-submit-delivery-address'],
+    [campo => campo.closest('#form-cuenta-cliente'), 'btn-cuenta-cliente'],
+    [campo => campo.id === 'input-codigo-mesa', 'btn-unirse-mesa']
+];
+
+/**
+ * Envía con la tecla Enter los campos de ingreso, dirección, cuenta y código de mesa.
+ * @param {Element} campo Elemento con el cursor
+ */
+function enviarConEnter(campo) {
+    for (const [aplica, idBoton] of BOTONES_DE_ENTER) {
+        if (aplica(campo)) document.getElementById(idBoton)?.click();
+    }
+}
+
+/**
+ * Accesos directos de teclado: Escape cierra el modal y Enter envía.
+ * @param {KeyboardEvent} e Evento de teclado
+ */
+function manejarTecla(e) {
+    if (e.key === 'Escape' && Store.activeModal) cerrarModal();
+    if (e.key === 'Enter') enviarConEnter(e.target);
+}
+
+/**
+ * Limpia el mensaje de error del ingreso al volver a escribir.
+ * @param {Event} e Evento de entrada
+ */
+function ocultarErrorDeIngreso(e) {
+    if (!esCampoDeIngreso(e.target)) return;
+    const errorMsg = document.getElementById('admin-auth-error');
+    if (errorMsg) errorMsg.classList.add('hidden');
+}
+
+/** Conecta una sola vez los eventos de la aplicación. */
 function setupEvents() {
     if (eventsInitialized) return;
     const app = document.getElementById('app');
     if (!app) return;
     eventsInitialized = true;
 
-    // Eventos de entrada de texto
-    app.addEventListener('input', (e) => {
-        // Búsqueda en pantalla de inicio
-        if (e.target.id === 'home-search-input') {
-            Store.searchQuery = e.target.value;
-            renderApp();
-            // Restaurar el foco y la posición del cursor en el input de búsqueda
-            const newInput = document.getElementById('home-search-input');
-            if (newInput) {
-                newInput.focus();
-                newInput.setSelectionRange(newInput.value.length, newInput.value.length);
-            }
-        } 
-        // Nota de cocina en modal de opciones
-        else if (e.target.id === 'modal-kitchen-note' && Store.productModal) {
-            Store.productModal.note = e.target.value;
-        } 
-        // Nombre del cliente en factura
-        else if (e.target.id === 'input-customer-name') {
-            Store.customerName = e.target.value;
-        } 
-    });
-
-    // Eventos de cambio
-    app.addEventListener('change', (e) => {
-        // La vista previa de la imagen sigue a la que se elige en el formulario de producto
-        if (e.target.id === 'pf-imagen') {
-            const vista = document.getElementById('pf-vista');
-            if (vista && e.target.value) vista.src = e.target.value;
-        }
-    });
-
-    // Formulario de producto: se envía al servidor, que valida otra vez
-    app.addEventListener('submit', (e) => {
-        if (e.target.id === 'form-producto') {
-            e.preventDefault();
-            guardarProducto(e.target);
-        }
-    });
-
-    // Eventos de clic
-    app.addEventListener('click', (e) => {
-        // Navegación por data-nav
-        const navBtn = e.target.closest('[data-nav]');
-        if (navBtn) {
-            const dest = navBtn.getAttribute('data-nav');
-            Store.setScreen(dest);
-            return;
-        }
-
-        // Botones de retroceso y acciones generales
-        const actionBtn = e.target.closest('[data-action]');
-        if (actionBtn) {
-            const act = actionBtn.getAttribute('data-action');
-            if (act === 'back-to-home') Store.setScreen('home');
-            if (act === 'back-to-cart') Store.setScreen('cart');
-            if (act === 'logout') {
-                Store.cerrarSesion();
-                Store.setScreen('home');
-            }
-            if (act === 'back-to-profiles') Store.setScreen('admin_profiles');
-            if (act === 'back-to-dashboard') Store.setScreen('admin_dashboard');
-            return;
-        }
-
-        // Botón de acceso administrador en el inicio
-        if (e.target.closest('#btn-go-admin')) {
-            const esPersonal = Store.sesion && Store.sesion.rol !== 'Cliente';
-            Store.setScreen(esPersonal ? ROLES[Store.sesion.rol].inicio : 'admin_auth');
-            return;
-        }
-
-        // Selección de perfil de administración
-        const profileBtn = e.target.closest('[data-select-profile]');
-        if (profileBtn) {
-            const dest = profileBtn.getAttribute('data-select-profile');
-            Store.setScreen(dest);
-            return;
-        }
-
-        // Navegación dentro del panel de administración
-        const adminDestBtn = e.target.closest('[data-admin-dest]');
-        if (adminDestBtn) {
-            const dest = adminDestBtn.getAttribute('data-admin-dest');
-            Store.setScreen(dest);
-            return;
-        }
-
-        // Selección de categoría desde el carrusel superior
-        const catBtn = e.target.closest('[data-select-category]');
-        if (catBtn) {
-            const cat = catBtn.getAttribute('data-select-category');
-            Store.selectedCategory = cat;
-            Store.setScreen('category');
-            return;
-        }
-
-        // Apertura de modal de opciones al hacer clic en producto
-        const addProdBtn = e.target.closest('[data-add-product-id]');
-        if (addProdBtn) {
-            e.stopPropagation();
-            const pId = addProdBtn.getAttribute('data-add-product-id');
-            const prod = Store.products.find(p => p.id === pId);
-            if (prod) {
-                Store.openProductModal(prod);
-            }
-            return;
-        }
-
-        const prodCard = e.target.closest('.product-card');
-        if (prodCard) {
-            const pId = prodCard.getAttribute('data-product-id');
-            const prod = Store.products.find(p => p.id === pId);
-            if (prod) {
-                Store.openProductModal(prod);
-            }
-            return;
-        }
-
-        // Controles de cantidad en el Carrito
-        const removeCartBtn = e.target.closest('[data-cart-remove]');
-        if (removeCartBtn) {
-            const cId = removeCartBtn.getAttribute('data-cart-remove');
-            Store.removeCartItem(cId);
-            showGlobalToast('Producto devuelto del carrito');
-            return;
-        }
-
-        const qtyIncBtn = e.target.closest('[data-cart-qty-inc]');
-        if (qtyIncBtn) {
-            const cId = qtyIncBtn.getAttribute('data-cart-qty-inc');
-            Store.updateCartQty(cId, 1);
-            return;
-        }
-
-        const qtyDecBtn = e.target.closest('[data-cart-qty-dec]');
-        if (qtyDecBtn) {
-            const cId = qtyDecBtn.getAttribute('data-cart-qty-dec');
-            Store.updateCartQty(cId, -1);
-            return;
-        }
-
-        // Pedir: requiere mesa abierta o cuenta de cliente
-        if (e.target.closest('#btn-hacer-pedido')) {
-            if (Store.cartItems.length === 0) {
-                showGlobalToast('Tu carrito está vacío');
-            } else if (Store.mesa && Store.mesa.estado === 'Aprobada') {
-                Store.setModal('order_invoice');
-            } else if (Store.sesion && Store.sesion.rol === 'Cliente') {
-                Store.setModal('delivery_question');
-            } else if (Store.mesa && Store.mesa.estado === 'Pendiente') {
-                Store.setModal('mesa_estado');
-            } else {
-                Store.setModal('pedir_requisito');
-            }
-            return;
-        }
-
-        // Escanear el QR de la mesa
-        if (e.target.closest('#btn-abrir-escaner') || e.target.closest('[data-abrir-escaner]')) {
-            iniciarEscaner();
-            return;
-        }
-
-        if (e.target.closest('[data-cerrar-escaner]')) {
-            detenerEscaner();
-            Store.setModal(null);
-            return;
-        }
-
-        // Unirse a una mesa ocupada con el código de 4 dígitos
-        if (e.target.closest('#btn-unirse-mesa')) {
-            const codigo = document.getElementById('input-codigo-mesa').value.trim();
-            const errorMsg = document.getElementById('mesa-error');
-            if (!/^[0-9]{4}$/.test(codigo)) {
-                errorMsg.textContent = 'Escribe los 4 dígitos del código';
-                errorMsg.classList.remove('hidden');
-                return;
-            }
-            unirseAMesa(Store.mesa.codigoQr, codigo)
-                .then(r => {
-                    Store.guardarMesa({
-                        ...Store.mesa,
-                        token: r.token,
-                        estado: 'Aprobada',
-                        codigoAcceso: r.codigoAcceso,
-                        mensaje: null
-                    });
-                    Store.setModal('mesa_estado');
-                    vigilarMesa();
-                })
-                .catch(error => {
-                    errorMsg.textContent = error.message;
-                    errorMsg.classList.remove('hidden');
-                });
-            return;
-        }
-
-        if (e.target.closest('[data-olvidar-mesa]')) {
-            Store.guardarMesa(null);
-            Store.setModal(null);
-            return;
-        }
-
-        // Cuenta del cliente: cambiar entre ingresar y crear cuenta
-        const modoBtn = e.target.closest('[data-modo-cuenta]');
-        if (modoBtn) {
-            Store.modoCuenta = modoBtn.getAttribute('data-modo-cuenta');
-            renderApp();
-            return;
-        }
-
-        // Cuenta del cliente: ingresar o registrarse
-        if (e.target.closest('#btn-cuenta-cliente')) {
-            const valor = (id) => (document.getElementById(id)?.value || '').trim();
-            const errorMsg = document.getElementById('cliente-error');
-            const mostrarError = (texto) => {
-                errorMsg.textContent = texto;
-                errorMsg.classList.remove('hidden');
-            };
-            const registro = Store.modoCuenta === 'registro';
-            const datos = {
-                email: valor('cliente-email'),
-                password: document.getElementById('cliente-password').value
-            };
-            if (registro) {
-                Object.assign(
-                    datos,
-                    {
-                        nombres: valor('cliente-nombres'),
-                        apellidos: valor('cliente-apellidos'),
-                        telefono: valor('cliente-telefono')
-                    }
-                );
-                if (datos.nombres.length < 2 || datos.apellidos.length < 2) {
-                    return mostrarError('Escribe tus nombres y apellidos');
-                }
-                if (!/^3[0-9]{9}$/.test(datos.telefono)) {
-                    return mostrarError('El celular debe tener 10 dígitos y empezar por 3');
-                }
-                if (datos.password.length < 8) return mostrarError('La contraseña debe tener al menos 8 caracteres');
-            }
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(datos.email)) return mostrarError('El correo no es válido');
-            if (!datos.password) return mostrarError('Escribe tu contraseña');
-
-            const boton = e.target.closest('#btn-cuenta-cliente');
-            boton.disabled = true;
-            (registro ? registrarCliente(datos) : iniciarSesion(datos.email, datos.password))
-                .then(({ usuario, token }) => {
-                    if (usuario.rol === 'Cliente') {
-                        boton.disabled = false;
-                        errorMsg.textContent = 'Esta es una cuenta de cliente. Para pedir usa el carrito.';
-                        errorMsg.classList.remove('hidden');
-                        return;
-                    }
-                    Store.iniciarSesion(usuario, token);
-                    if (usuario.rol === 'Cliente') {
-                        Store.setScreen('cart');
-                        showGlobalToast(`Hola, ${usuario.nombre}`);
-                    } else {
-                        Store.setScreen(ROLES[usuario.rol].inicio);
-                    }
-                })
-                .catch(error => {
-                    boton.disabled = false;
-                    mostrarError(error.message);
-                });
-            return;
-        }
-
-        // Ventas: acciones sobre las mesas
-        const mesaBtn = e.target.closest('[data-mesa-accion]');
-        if (mesaBtn) {
-            const numero = Number(mesaBtn.getAttribute('data-mesa-numero'));
-            const accion = mesaBtn.getAttribute('data-mesa-accion');
-            const peticion = accion === 'desbloquear'
-                ? accionMesa(numero, 'bloquear', { bloquear: false })
-                : accionMesa(numero, accion);
-            mesaBtn.disabled = true;
-            peticion
-                .then(r => showGlobalToast(r.mensaje))
-                .catch(error => showGlobalToast(error.message))
-                .finally(cargarDatosPersonal);
-            return;
-        }
-
-        // Ventas y Cocina: avanzar el estado de un pedido
-        const pedidoBtn = e.target.closest('[data-pedido-accion]');
-        if (pedidoBtn) {
-            pedidoBtn.disabled = true;
-            cambiarEstadoPedido(
-                Number(pedidoBtn.getAttribute('data-pedido-id')),
-                pedidoBtn.getAttribute('data-pedido-accion')
-            )
-                .then(r => showGlobalToast(r.mensaje))
-                .catch(error => showGlobalToast(error.message))
-                .finally(cargarDatosPersonal);
-            return;
-        }
-
-
-        // Inicio de sesión del personal contra el servidor
-        if (e.target.closest('#btn-admin-auth-submit')) {
-            const email = document.getElementById('admin-auth-email').value.trim();
-            const password = document.getElementById('admin-auth-password').value;
-            const errorMsg = document.getElementById('admin-auth-error');
-            const boton = e.target.closest('#btn-admin-auth-submit');
-            boton.disabled = true;
-            iniciarSesion(email, password)
-                .then(({ usuario, token }) => {
-                    if (usuario.rol === 'Cliente') {
-                        boton.disabled = false;
-                        errorMsg.textContent = 'Esta es una cuenta de cliente. Para pedir usa el carrito.';
-                        errorMsg.classList.remove('hidden');
-                        return;
-                    }
-                    Store.iniciarSesion(usuario, token);
-                    Store.setScreen(ROLES[usuario.rol].inicio);
-                })
-                .catch(error => {
-                    boton.disabled = false;
-                    errorMsg.textContent = error.message;
-                    errorMsg.classList.remove('hidden');
-                });
-            return;
-        }
-
-        // Inventario de Administrador: modo eliminar, reintento de carga y formulario de producto
-        if (e.target.closest('#btn-inventory-toggle-delete')) {
-            setInventoryDeleteMode(!getInventoryDeleteMode());
-            renderApp();
-            return;
-        }
-
-        if (e.target.closest('#btn-inventory-retry')) {
-            Store.inventario.intentado = false;
-            Store.notify();
-            return;
-        }
-
-        if (e.target.closest('#btn-inventory-new-product')) {
-            Store.abrirFormularioProducto();
-            return;
-        }
-
-        const editarBtn = e.target.closest('[data-edit-product-id]');
-        if (editarBtn) {
-            const producto = Store.inventario.productos.find(p => p.id === editarBtn.dataset.editProductId);
-            if (producto) Store.abrirFormularioProducto(producto);
-            return;
-        }
-
-        const estadoBtn = e.target.closest('[data-toggle-product-id]');
-        if (estadoBtn) {
-            cambiarEstadoDeProducto(estadoBtn.dataset.toggleProductId, estadoBtn.dataset.activar === 'true');
-            return;
-        }
-
-        const deleteProdBtn = e.target.closest('[data-delete-product-id]');
-        if (deleteProdBtn) {
-            e.stopPropagation();
-            borrarProducto(deleteProdBtn.dataset.deleteProductId);
-            return;
-        }
-
-        // Opciones de "¿Cómo lo quieres?": tipo de arepa o tamaño de bebida
-        const optBtn = e.target.closest('[data-set-option]');
-        if (optBtn) {
-            const noteInput = document.getElementById('modal-kitchen-note');
-            if (noteInput && Store.productModal) Store.productModal.note = noteInput.value;
-            Store.setModalOption(optBtn.getAttribute('data-set-option'), optBtn.getAttribute('data-value'));
-            return;
-        }
-
-        // Inventario: ajustar stock con los botones − y +
-        const stockBtn = e.target.closest('[data-stock-delta]');
-        if (stockBtn) {
-            ajustarExistencias(stockBtn.dataset.stockId, Number(stockBtn.dataset.stockDelta));
-            return;
-        }
-
-        // Pantalla de Reportes: Filtro desplegable
-        if (e.target.closest('#btn-toggle-reports-dropdown')) {
-            toggleReportsDropdown();
-            renderApp();
-            return;
-        }
-
-        const reportFilterBtn = e.target.closest('[data-select-report-filter]');
-        if (reportFilterBtn) {
-            const f = reportFilterBtn.getAttribute('data-select-report-filter');
-            Store.reportsFilter = f;
-            setReportsDropdownOpen(false);
-            renderApp();
-            return;
-        }
-
-        // Notificaciones Toast de Roles
-        const toastBtn = e.target.closest('[data-toast]');
-        if (toastBtn) {
-            const msg = toastBtn.getAttribute('data-toast');
-            showGlobalToast(msg);
-            return;
-        }
-
-        // Acciones dentro de Ventanas Modales
-        // Cerrar modal al hacer clic en el fondo oscuro o botón cerrar
-        if (e.target.closest('[data-modal-close]')) {
-            detenerEscaner();
-            Store.setModal(null);
-            return;
-        }
-
-        // Alternar adicional de producto
-        const toggleAddonBtn = e.target.closest('[data-toggle-addon]');
-        if (toggleAddonBtn) {
-            const addon = toggleAddonBtn.getAttribute('data-toggle-addon');
-            const noteInput = document.getElementById('modal-kitchen-note');
-            if (noteInput && Store.productModal) {
-                Store.productModal.note = noteInput.value;
-            }
-            Store.toggleProductAddon(addon);
-            return;
-        }
-
-        // Reiniciar cantidad en modal de opciones
-        if (e.target.closest('[data-modal-qty-return]')) {
-            const noteInput = document.getElementById('modal-kitchen-note');
-            if (noteInput && Store.productModal) {
-                Store.productModal.note = noteInput.value;
-            }
-            Store.resetProductModalQty();
-            return;
-        }
-
-        // Cambiar cantidad en modal de opciones
-        const qtyDeltaBtn = e.target.closest('[data-modal-qty-delta]');
-        if (qtyDeltaBtn) {
-            const delta = parseInt(qtyDeltaBtn.getAttribute('data-modal-qty-delta'), 10) || 0;
-            const noteInput = document.getElementById('modal-kitchen-note');
-            if (noteInput && Store.productModal) {
-                Store.productModal.note = noteInput.value;
-            }
-            Store.updateProductModalQty(delta);
-            return;
-        }
-
-        // Confirmar adición de producto personalizado al carrito
-        if (e.target.closest('#btn-modal-confirm-add')) {
-            const noteInput = document.getElementById('modal-kitchen-note');
-            if (noteInput && Store.productModal) {
-                Store.productModal.note = noteInput.value;
-            }
-            const prodName = Store.selectedProduct
-                ? (Store.selectedProduct.title || Store.selectedProduct.name)
-                : 'Producto';
-            Store.confirmAddProductModal();
-            showGlobalToast(`¡${prodName} agregado al carrito!`);
-            return;
-        }
-
-        // Flujo de confirmación de domicilio
-        if (e.target.closest('#btn-delivery-yes')) {
-            Store.isDelivery = true;
-            Store.setModal('delivery_address');
-            return;
-        }
-
-        if (e.target.closest('#btn-delivery-no')) {
-            Store.isDelivery = false;
-            Store.setModal('order_invoice');
-            return;
-        }
-
-        if (e.target.closest('#btn-submit-delivery-address')) {
-            const direccion = (document.getElementById('input-delivery-address')?.value || '').trim();
-            if (direccion.length < 5) {
-                showGlobalToast('Escribe la dirección completa: calle, número y barrio');
-                return;
-            }
-            Store.deliveryAddress = direccion;
-            Store.setModal('order_invoice');
-            return;
-        }
-
-        // Enviar el pedido al servidor
-        if (e.target.closest('#btn-enviar-pedido')) {
-            const nombreInput = document.getElementById('input-customer-name');
-            if (nombreInput) Store.customerName = nombreInput.value;
-            const errorMsg = document.getElementById('pedido-error');
-            const pedido = armarPedido();
-            if (pedido.tokenMesa && pedido.nombre.length < 2) {
-                errorMsg.textContent = 'Escribe tu nombre para entregarte el pedido';
-                errorMsg.classList.remove('hidden');
-                return;
-            }
-            const boton = e.target.closest('#btn-enviar-pedido');
-            boton.disabled = true;
-            enviarPedido(pedido)
-                .then(r => {
-                    Store.cartItems = [];
-                    Store.setModal(null);
-                    Store.setScreen('home');
-                    showGlobalToast(`Pedido ${r.numero} enviado. Ventas lo revisará en un momento.`);
-                })
-                .catch(error => {
-                    boton.disabled = false;
-                    if (error.estado === 403 && Store.mesa) {
-                        Store.guardarMesa({ ...Store.mesa, estado: 'Cerrada', token: null, mensaje: error.message });
-                        Store.setModal('mesa_estado');
-                        return;
-                    }
-                    errorMsg.textContent = error.message;
-                    errorMsg.classList.remove('hidden');
-                });
-            return;
-        }
-
-    });
-
-    // Accesos directos de teclado
-    document.addEventListener('keydown', (e) => {
-        // Cerrar modal con la tecla Escape
-        if (e.key === 'Escape' && Store.activeModal) {
-            detenerEscaner();
-            Store.setModal(null);
-        }
-        // Enviar con tecla Enter en contraseñas o direcciones
-        if (e.key === 'Enter') {
-            if (e.target.id === 'admin-auth-password' || e.target.id === 'admin-auth-email') {
-                const submitBtn = document.getElementById('btn-admin-auth-submit');
-                if (submitBtn) submitBtn.click();
-            }
-            if (e.target.id === 'input-delivery-address') {
-                const submitAddrBtn = document.getElementById('btn-submit-delivery-address');
-                if (submitAddrBtn) submitAddrBtn.click();
-            }
-            if (e.target.closest('#form-cuenta-cliente')) {
-                document.getElementById('btn-cuenta-cliente')?.click();
-            }
-            if (e.target.id === 'input-codigo-mesa') {
-                document.getElementById('btn-unirse-mesa')?.click();
-            }
-        }
-    });
-
-    // Limpiar mensaje de error de contraseña al escribir
-    app.addEventListener('input', (e) => {
-        if (e.target.id === 'admin-auth-password' || e.target.id === 'admin-auth-email') {
-            const errorMsg = document.getElementById('admin-auth-error');
-            if (errorMsg) errorMsg.classList.add('hidden');
-        }
-    });
+    app.addEventListener('input', manejarEntrada);
+    app.addEventListener('change', actualizarVistaDeImagen);
+    app.addEventListener('submit', enviarFormulario);
+    app.addEventListener('click', manejarClic);
+    document.addEventListener('keydown', manejarTecla);
+    app.addEventListener('input', ocultarErrorDeIngreso);
 }
 
 // Mesa por QR: solicitud, espera de aprobación, unirse con código y vigilancia del estado
