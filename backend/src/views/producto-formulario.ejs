@@ -1,9 +1,9 @@
 <%- include('parciales/cabecera') %>
-<h1><%= producto ? 'Editar producto' : 'Nuevo producto' %></h1>
-
 <%# novalidate deja que el servidor muestre sus propios mensajes; el servidor siempre vuelve a validar %>
-<form method="post" novalidate class="tarjeta"
+<form method="post" novalidate class="tarjeta formulario"
     action="<%= producto ? '/gestion/productos/' + producto.id + '/editar' : '/gestion/productos' %>">
+
+    <h1><%= producto ? 'Editar producto' : 'Nuevo producto' %></h1>
 
     <div class="campo">
         <label for="nombre">Nombre</label>
