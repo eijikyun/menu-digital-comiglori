@@ -1,0 +1,7 @@
+# Compilados y servidor de trabajo
+build/
+*.class
+*.war
+*.jar
+# Secretos
+.env

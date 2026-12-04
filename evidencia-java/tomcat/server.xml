@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Tomcat solo para esta evidencia. La aplicación no pide contraseña, por eso escucha únicamente
+    en 127.0.0.1 (este equipo) y no se puede abrir desde la red. No cambiar la propiedad address.
+-->
+<Server port="-1" shutdown="SHUTDOWN">
+    <Service name="Catalina">
+        <Connector port="8085" address="127.0.0.1" protocol="HTTP/1.1" URIEncoding="UTF-8" />
+        <Engine name="Catalina" defaultHost="localhost">
+            <Host name="localhost" appBase="webapps" unpackWARs="true" autoDeploy="false">
+                <Valve className="org.apache.catalina.valves.AccessLogValve" directory="logs"
+                       prefix="accesos" suffix=".log" buffered="false" pattern="%h %t &quot;%r&quot; %s %b" />
+            </Host>
+        </Engine>
+    </Service>
+</Server>
