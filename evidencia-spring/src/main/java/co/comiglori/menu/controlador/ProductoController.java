@@ -4,6 +4,7 @@ import co.comiglori.menu.modelo.Categoria;
 import co.comiglori.menu.modelo.Producto;
 import co.comiglori.menu.servicio.ProductoService;
 import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +15,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class ProductoController {
 
     private static final int LARGO_BUSQUEDA = 100;
+
+    /** Los avisos se piden por código, así nunca se muestra un texto escrito por otra persona. */
+    private static final Map<String, String> AVISOS = Map.of(
+            "creado", "Producto creado",
+            "actualizado", "Producto actualizado");
 
     private final ProductoService servicio;
 
@@ -31,7 +37,9 @@ public class ProductoController {
     public String listar(@RequestParam(name = "q", defaultValue = "") String q,
             @RequestParam(name = "categoria", defaultValue = "") String categoria,
             @RequestParam(name = "estado", defaultValue = "todos") String estado,
+            @RequestParam(name = "aviso", defaultValue = "") String aviso,
             Model modelo) {
+        modelo.addAttribute("aviso", AVISOS.get(aviso));
         String texto = q.strip();
         if (texto.length() > LARGO_BUSQUEDA) {
             texto = texto.substring(0, LARGO_BUSQUEDA);

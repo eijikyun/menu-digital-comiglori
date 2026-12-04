@@ -3,7 +3,8 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
-<fmt:setLocale value="es_CO"/>
+<%-- El proyecto muestra los precios con coma de miles --%>
+<fmt:setLocale value="en_US"/>
 <c:set var="base" value="<%= request.getContextPath() %>"/>
 <jsp:include page="parciales/cabecera.jsp">
     <jsp:param name="titulo" value="Productos"/>
@@ -11,7 +12,13 @@
 
 <div class="encabezado">
     <h1>Productos</h1>
+    <a class="boton boton-cuadro" href="${base}/productos/nuevo"
+        aria-label="Nuevo producto" title="Nuevo producto">+</a>
 </div>
+
+<c:if test="${not empty aviso}">
+    <p class="mensaje mensaje-ok" role="status"><c:out value="${aviso}"/></p>
+</c:if>
 
 <%-- Consulta con GET: los filtros viajan en la dirección y la búsqueda se puede guardar --%>
 <form method="get" action="${base}/productos" class="tarjeta filtros" role="search">
@@ -47,7 +54,7 @@
         <c:when test="${total == 1}">1 producto encontrado.</c:when>
         <c:otherwise>${total} productos encontrados.</c:otherwise>
     </c:choose>
-    En rojo, stock crítico de ${stockCritico} unidades o menos.
+    Toca un producto para editarlo. En rojo, stock crítico de ${stockCritico} unidades o menos.
 </p>
 
 <c:if test="${total == 0}">
@@ -61,16 +68,24 @@
         <ul class="productos">
             <c:forEach var="producto" items="${grupo.value}">
                 <li class="producto ${producto.activo ? '' : 'inactivo'}">
-                    <img src="${base}/${fn:escapeXml(fn:replace(producto.imagen, './', ''))}"
-                        alt="<c:out value='${producto.nombre}'/>" width="200" height="130">
-                    <div class="producto-datos">
-                        <h3><c:out value="${producto.nombre}"/></h3>
-                        <c:if test="${not producto.activo}"><p class="estado">Inhabilitado</p></c:if>
-                        <p class="precio">$<fmt:formatNumber value="${producto.precio}" pattern="#,##0"/></p>
-                        <p class="stock ${producto.stock <= stockCritico ? 'critico' : ''}">
-                            Stock: ${producto.stock}
-                        </p>
-                    </div>
+                    <a href="${base}/productos/editar?id=${producto.id}">
+                        <span class="producto-foto">
+                            <img src="${base}/${fn:escapeXml(fn:replace(producto.imagen, './', ''))}"
+                                alt="" width="200" height="130">
+                            <span class="etiqueta-stock ${producto.stock <= stockCritico ? 'critico' : ''}">
+                                Stock: ${producto.stock}
+                            </span>
+                            <c:if test="${not producto.activo}">
+                                <span class="etiqueta-inactivo">Inhabilitado</span>
+                            </c:if>
+                        </span>
+                        <span class="producto-datos">
+                            <h3><c:out value="${producto.nombre}"/></h3>
+                            <span class="precio">
+                                <fmt:formatNumber value="${producto.precio}" pattern="#,##0"/>-COP
+                            </span>
+                        </span>
+                    </a>
                 </li>
             </c:forEach>
         </ul>

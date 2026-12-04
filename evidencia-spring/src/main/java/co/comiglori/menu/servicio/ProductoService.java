@@ -44,6 +44,33 @@ public class ProductoService {
         return productos.buscar(textoSeguro, idCategoria, activo);
     }
 
+    /**
+     * Busca un producto por el identificador que llega en la dirección.
+     *
+     * @return el producto, o null si el texto no es un número o no existe
+     */
+    public Producto buscar(String id) {
+        if (!id.matches("[1-9]\\d{0,8}")) {
+            return null;
+        }
+        return productos.buscarConCategoria(Integer.valueOf(id)).orElse(null);
+    }
+
+    /** Categoría activa con ese identificador, o null. */
+    public Categoria buscarCategoria(Integer id) {
+        return categorias.findById(id).filter(Categoria::isActivo).orElse(null);
+    }
+
+    /** Indica si otro producto distinto de idActual ya usa el nombre. */
+    public boolean nombreRepetido(String nombre, Integer idActual) {
+        return productos.findByNombre(nombre).filter(otro -> !otro.getId().equals(idActual)).isPresent();
+    }
+
+    /** Inserta el producto si es nuevo o lo actualiza si ya existe. */
+    public void guardar(Producto producto) {
+        productos.save(producto);
+    }
+
     public List<Categoria> listarCategorias() {
         return categorias.findByActivoTrueOrderById();
     }

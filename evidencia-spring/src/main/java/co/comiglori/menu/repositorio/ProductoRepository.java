@@ -2,12 +2,20 @@ package co.comiglori.menu.repositorio;
 
 import co.comiglori.menu.modelo.Producto;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 /** Acceso a la tabla productos. Spring Data crea la implementación y las consultas básicas. */
 public interface ProductoRepository extends JpaRepository<Producto, Integer> {
+
+    /** Producto con su categoría cargada. */
+    @Query("SELECT p FROM Producto p JOIN FETCH p.categoria WHERE p.id = :id")
+    Optional<Producto> buscarConCategoria(@Param("id") Integer id);
+
+    /** Producto que ya usa un nombre. MySQL compara sin distinguir mayúsculas. */
+    Optional<Producto> findByNombre(String nombre);
 
     /**
      * Consulta productos con filtros opcionales. Los valores viajan como parámetros, no como parte de la consulta.
