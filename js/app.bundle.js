@@ -3495,14 +3495,8 @@ function errorDeCuenta(datos, registro) {
 /**
  * Abre la sesión que devuelve el servidor desde el formulario de cuenta.
  * @param {{usuario: object, token: string}} sesion Respuesta del servidor
- * @param {HTMLButtonElement} boton Botón que se envió
- * @param {HTMLElement} errorMsg Párrafo del error
  */
-function abrirSesionDeCuenta({ usuario, token }, boton, errorMsg) {
-    if (usuario.rol === 'Cliente') {
-        rechazarCuentaDeCliente(boton, errorMsg);
-        return;
-    }
+function abrirSesionDeCuenta({ usuario, token }) {
     Store.iniciarSesion(usuario, token);
     if (usuario.rol === 'Cliente') {
         Store.setScreen('cart');
@@ -3527,7 +3521,7 @@ function enviarCuentaDeCliente(boton) {
     }
     boton.disabled = true;
     (registro ? registrarCliente(datos) : iniciarSesion(datos.email, datos.password))
-        .then(sesion => abrirSesionDeCuenta(sesion, boton, errorMsg))
+        .then(abrirSesionDeCuenta)
         .catch(error => liberarBotonConError(boton, errorMsg, error.message));
 }
 
