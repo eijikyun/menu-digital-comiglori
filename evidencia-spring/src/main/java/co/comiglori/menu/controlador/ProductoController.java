@@ -19,7 +19,16 @@ public class ProductoController {
     /** Los avisos se piden por código, así nunca se muestra un texto escrito por otra persona. */
     private static final Map<String, String> AVISOS = Map.of(
             "creado", "Producto creado",
-            "actualizado", "Producto actualizado");
+            "actualizado", "Producto actualizado",
+            "stock", "Stock actualizado",
+            "habilitado", "Producto habilitado",
+            "inhabilitado", "Producto inhabilitado",
+            "eliminado", "Producto eliminado");
+    private static final Map<String, String> ERRORES = Map.of(
+            "no-existe", "El producto no existe",
+            "dato", "El dato enviado no es válido",
+            "limite", "El stock no puede quedar por debajo de 0 ni pasar de 100000",
+            "con-ventas", "El producto ya tiene ventas y no se puede borrar, inhabilítalo");
 
     private final ProductoService servicio;
 
@@ -38,8 +47,12 @@ public class ProductoController {
             @RequestParam(name = "categoria", defaultValue = "") String categoria,
             @RequestParam(name = "estado", defaultValue = "todos") String estado,
             @RequestParam(name = "aviso", defaultValue = "") String aviso,
+            @RequestParam(name = "error", defaultValue = "") String error,
+            @RequestParam(name = "modo", defaultValue = "") String modo,
             Model modelo) {
         modelo.addAttribute("aviso", AVISOS.get(aviso));
+        modelo.addAttribute("error", ERRORES.get(error));
+        modelo.addAttribute("eliminando", modo.equals("eliminar"));
         String texto = q.strip();
         if (texto.length() > LARGO_BUSQUEDA) {
             texto = texto.substring(0, LARGO_BUSQUEDA);

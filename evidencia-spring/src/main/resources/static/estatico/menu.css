@@ -18,11 +18,16 @@ body {
     font-size: 2rem;
 }
 
-/* Tarjeta del producto: toda se toca para editar */
-.producto a {
+.botones-inventario {
     display: flex;
-    flex-direction: column;
-    height: 100%;
+    gap: 0.75rem;
+}
+.boton-cuadro.activado {
+    outline: 3px solid #ffffff;
+}
+
+/* Tarjeta del producto: la foto y el nombre llevan a editar */
+.producto a {
     color: inherit;
     text-decoration: none;
 }
@@ -31,6 +36,12 @@ body {
 }
 .producto-foto img {
     display: block;
+    width: 100%;
+}
+.eliminar {
+    padding: 0 0.75rem 0.75rem;
+}
+.eliminar .boton {
     width: 100%;
 }
 .etiqueta-stock,
@@ -44,8 +55,13 @@ body {
     font-weight: 700;
 }
 .etiqueta-stock {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     right: 0.5rem;
     bottom: 0.5rem;
+    margin: 0;
+    padding: 0.15rem 0.25rem;
 }
 .etiqueta-stock.critico {
     background: var(--app-error);

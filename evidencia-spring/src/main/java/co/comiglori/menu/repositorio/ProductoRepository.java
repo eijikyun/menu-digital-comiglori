@@ -4,11 +4,36 @@ import co.comiglori.menu.modelo.Producto;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 /** Acceso a la tabla productos. Spring Data crea la implementación y las consultas básicas. */
 public interface ProductoRepository extends JpaRepository<Producto, Integer> {
+
+    /**
+     * Suma o resta existencias en una sola sentencia, así dos cambios seguidos no se pisan.
+     *
+     * @return 1 si se aplicó, 0 si el stock habría quedado fuera de los límites
+     */
+    @Transactional
+    @Modifying
+    @Query("""
+            UPDATE Producto p SET p.stock = p.stock + :delta
+            WHERE p.id = :id AND p.stock + :delta BETWEEN 0 AND :maximo
+            """)
+    int sumarStock(@Param("id") Integer id, @Param("delta") int delta, @Param("maximo") int maximo);
+
+    /** Habilita o inhabilita un producto sin borrarlo. */
+    @Transactional
+    @Modifying
+    @Query("UPDATE Producto p SET p.activo = :activo WHERE p.id = :id")
+    void cambiarEstado(@Param("id") Integer id, @Param("activo") boolean activo);
+
+    /** Líneas de pedido donde aparece el producto. Consulta SQL porque los pedidos no son de este módulo. */
+    @Query(value = "SELECT COUNT(*) FROM detalle_pedidos WHERE id_producto = :id", nativeQuery = true)
+    long contarVentas(@Param("id") Integer id);
 
     /** Producto con su categoría cargada. */
     @Query("SELECT p FROM Producto p JOIN FETCH p.categoria WHERE p.id = :id")

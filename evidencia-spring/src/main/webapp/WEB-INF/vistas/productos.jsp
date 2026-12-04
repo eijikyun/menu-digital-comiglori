@@ -12,12 +12,24 @@
 
 <div class="encabezado">
     <h1>Productos</h1>
-    <a class="boton boton-cuadro" href="${base}/productos/nuevo"
-        aria-label="Nuevo producto" title="Nuevo producto">+</a>
+    <div class="botones-inventario">
+        <%-- El botón menos activa o quita el modo eliminar --%>
+        <c:url var="cambiarModo" value="/productos">
+            <c:if test="${not eliminando}"><c:param name="modo" value="eliminar"/></c:if>
+        </c:url>
+        <a class="boton boton-cuadro boton-peligro ${eliminando ? 'activado' : ''}" href="${cambiarModo}"
+            aria-label="${eliminando ? 'Salir del modo eliminar' : 'Eliminar productos'}"
+            title="${eliminando ? 'Salir del modo eliminar' : 'Eliminar productos'}">-</a>
+        <a class="boton boton-cuadro" href="${base}/productos/nuevo"
+            aria-label="Nuevo producto" title="Nuevo producto">+</a>
+    </div>
 </div>
 
 <c:if test="${not empty aviso}">
     <p class="mensaje mensaje-ok" role="status"><c:out value="${aviso}"/></p>
+</c:if>
+<c:if test="${not empty error}">
+    <p class="mensaje mensaje-error" role="alert"><c:out value="${error}"/></p>
 </c:if>
 
 <%-- Consulta con GET: los filtros viajan en la dirección y la búsqueda se puede guardar --%>
@@ -54,7 +66,8 @@
         <c:when test="${total == 1}">1 producto encontrado.</c:when>
         <c:otherwise>${total} productos encontrados.</c:otherwise>
     </c:choose>
-    Toca un producto para editarlo. En rojo, stock crítico de ${stockCritico} unidades o menos.
+    Toca un producto para editarlo y usa - y + para el stock.
+    En rojo, stock crítico de ${stockCritico} unidades o menos.
 </p>
 
 <c:if test="${total == 0}">
@@ -68,24 +81,40 @@
         <ul class="productos">
             <c:forEach var="producto" items="${grupo.value}">
                 <li class="producto ${producto.activo ? '' : 'inactivo'}">
-                    <a href="${base}/productos/editar?id=${producto.id}">
-                        <span class="producto-foto">
+                    <c:set var="editar" value="${base}/productos/editar?id=${producto.id}"/>
+                    <div class="producto-foto">
+                        <a href="${editar}" tabindex="-1" aria-hidden="true">
                             <img src="${base}/${fn:escapeXml(fn:replace(producto.imagen, './', ''))}"
                                 alt="" width="200" height="130">
-                            <span class="etiqueta-stock ${producto.stock <= stockCritico ? 'critico' : ''}">
-                                Stock: ${producto.stock}
-                            </span>
-                            <c:if test="${not producto.activo}">
-                                <span class="etiqueta-inactivo">Inhabilitado</span>
-                            </c:if>
-                        </span>
-                        <span class="producto-datos">
-                            <h3><c:out value="${producto.nombre}"/></h3>
-                            <span class="precio">
-                                <fmt:formatNumber value="${producto.precio}" pattern="#,##0"/>-COP
-                            </span>
+                        </a>
+                        <c:if test="${not producto.activo}">
+                            <span class="etiqueta-inactivo">Inhabilitado</span>
+                        </c:if>
+                        <form method="post" action="${base}/productos/stock"
+                            class="etiqueta-stock ${producto.stock <= stockCritico ? 'critico' : ''}">
+                            <input type="hidden" name="id" value="${producto.id}">
+                            <jsp:include page="parciales/filtros.jsp"/>
+                            <button type="submit" name="delta" value="-1" class="boton boton-redondo"
+                                aria-label="Restar una unidad a <c:out value='${producto.nombre}'/>">-</button>
+                            <span>Stock: ${producto.stock}</span>
+                            <button type="submit" name="delta" value="1" class="boton boton-redondo"
+                                aria-label="Sumar una unidad a <c:out value='${producto.nombre}'/>">+</button>
+                        </form>
+                    </div>
+                    <a class="producto-datos" href="${editar}">
+                        <h3><c:out value="${producto.nombre}"/></h3>
+                        <span class="precio">
+                            <fmt:formatNumber value="${producto.precio}" pattern="#,##0"/>-COP
                         </span>
                     </a>
+                    <c:if test="${eliminando}">
+                        <form method="post" action="${base}/productos/eliminar" class="eliminar"
+                            onsubmit="return confirm('¿Eliminar este producto? No se puede deshacer.')">
+                            <input type="hidden" name="id" value="${producto.id}">
+                            <jsp:include page="parciales/filtros.jsp"/>
+                            <button type="submit" class="boton boton-peligro boton-chico">Eliminar</button>
+                        </form>
+                    </c:if>
                 </li>
             </c:forEach>
         </ul>

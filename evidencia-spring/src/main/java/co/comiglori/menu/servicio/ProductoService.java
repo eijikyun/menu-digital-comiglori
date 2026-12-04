@@ -15,14 +15,17 @@ public class ProductoService {
 
     /** A partir de estas unidades el stock se resalta en rojo. */
     public static final int STOCK_CRITICO = 5;
+    public static final int STOCK_MAXIMO = 100_000;
 
     private final ProductoRepository productos;
     private final CategoriaRepository categorias;
+    private final FotoService fotos;
 
-    /** Spring entrega los repositorios al crear el servicio: es la inyección de dependencias. */
-    public ProductoService(ProductoRepository productos, CategoriaRepository categorias) {
+    /** Spring entrega los objetos al crear el servicio: es la inyección de dependencias. */
+    public ProductoService(ProductoRepository productos, CategoriaRepository categorias, FotoService fotos) {
         this.productos = productos;
         this.categorias = categorias;
+        this.fotos = fotos;
     }
 
     /**
@@ -69,6 +72,29 @@ public class ProductoService {
     /** Inserta el producto si es nuevo o lo actualiza si ya existe. */
     public void guardar(Producto producto) {
         productos.save(producto);
+    }
+
+    /** @return false si el stock habría quedado por debajo de cero o por encima del máximo */
+    public boolean sumarStock(Integer id, int delta) {
+        return productos.sumarStock(id, delta, STOCK_MAXIMO) == 1;
+    }
+
+    public void cambiarEstado(Integer id, boolean activo) {
+        productos.cambiarEstado(id, activo);
+    }
+
+    /**
+     * Borra el producto y su foto subida, solo si nunca se vendió.
+     *
+     * @return false si ya tiene ventas
+     */
+    public boolean eliminar(Producto producto) {
+        if (productos.contarVentas(producto.getId()) > 0) {
+            return false;
+        }
+        productos.deleteById(producto.getId());
+        fotos.borrar(producto.getImagen());
+        return true;
     }
 
     public List<Categoria> listarCategorias() {

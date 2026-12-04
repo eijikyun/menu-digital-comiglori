@@ -86,9 +86,22 @@
         </div>
     </div>
 
+    <c:if test="${editando}">
+        <%-- Este botón envía el formulario de estado, que está fuera porque no se pueden anidar --%>
+        <button type="submit" form="form-estado" class="boton boton-claro boton-ancho">
+            ${producto.activo ? 'Inhabilitar producto' : 'Habilitar producto'}
+        </button>
+    </c:if>
     <button type="submit" class="boton boton-ancho">${editando ? 'Guardar cambios' : 'Agregar producto'}</button>
     <a class="cancelar" href="${base}/productos">Cancelar</a>
 </form:form>
+
+<c:if test="${editando}">
+    <form method="post" action="${base}/productos/estado" id="form-estado">
+        <input type="hidden" name="id" value="${producto.id}">
+        <input type="hidden" name="activo" value="${not producto.activo}">
+    </form>
+</c:if>
 
 <script>
     // Muestra en el recuadro la foto elegida antes de enviarla
