@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/portada-comiglori.jpg" alt="Menú Digital de Gestión Comiglori" width="100%">
+</p>
+
 # Menú Digital de Gestión Comiglori
 
 Aplicación web para el restaurante Comiglori. El cliente consulta el menú y arma su pedido desde el celular, y el personal gestiona ventas, cocina, inventario y reportes.
