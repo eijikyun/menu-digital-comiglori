@@ -13,7 +13,8 @@
     <link rel="stylesheet" href="<%= request.getContextPath() %>/estatico/gestion.css">
     <link rel="stylesheet" href="<%= request.getContextPath() %>/estatico/menu.css">
 </head>
-<body class="${param.fondo}">
+<%-- Solo se acepta el fondo oscuro: lo que llegue en la dirección no se escribe en la página --%>
+<body class="${param.fondo == 'oscuro' ? 'oscuro' : ''}">
 <header class="barra">
     <a class="marca" href="<%= request.getContextPath() %>/productos">
         <img src="<%= request.getContextPath() %>/assets/ic_comiglori_logo.png" alt="" width="44" height="44">

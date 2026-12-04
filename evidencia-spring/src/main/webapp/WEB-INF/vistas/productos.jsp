@@ -3,8 +3,6 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
-<%-- El proyecto muestra los precios con coma de miles --%>
-<fmt:setLocale value="en_US"/>
 <c:set var="base" value="<%= request.getContextPath() %>"/>
 <jsp:include page="parciales/cabecera.jsp">
     <jsp:param name="titulo" value="Productos"/>
@@ -53,7 +51,9 @@
         <label for="estado">Estado</label>
         <select id="estado" name="estado">
             <c:forTokens var="opcion" items="todos,activos,inactivos" delims=",">
-                <option value="${opcion}" ${filtroEstado == opcion ? 'selected' : ''}>${opcion}</option>
+                <option value="${opcion}" ${filtroEstado == opcion ? 'selected' : ''}>
+                    ${opcion == 'todos' ? 'Todos' : opcion == 'activos' ? 'Activos' : 'Inactivos'}
+                </option>
             </c:forTokens>
         </select>
     </div>

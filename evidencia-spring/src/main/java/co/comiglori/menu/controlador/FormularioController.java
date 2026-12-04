@@ -118,10 +118,15 @@ public class FormularioController {
         producto.setStock(form.getStock() == null ? 0 : form.getStock());
         producto.setCategoria(servicio.buscarCategoria(form.getIdCategoria()));
         // La foto se guarda al final, así un formulario con errores no deja archivos sueltos
+        String fotoAnterior = producto.getImagen();
         if (haySubida) {
             producto.setImagen(fotos.guardar(foto));
         }
         servicio.guardar(producto);
+        // La foto reemplazada se borra solo después de guardar el cambio en la base
+        if (haySubida && fotoAnterior != null) {
+            fotos.borrar(fotoAnterior);
+        }
         return "redirect:/productos?aviso=" + aviso;
     }
 

@@ -69,7 +69,7 @@ public class FotoService {
         try {
             Files.deleteIfExists(carpeta.resolve(ruta.substring("./fotos/".length())));
         } catch (IOException error) {
-            // El producto ya se borró; un archivo que no se pudo quitar solo se anota
+            // La base ya quedó bien; un archivo que no se pudo quitar solo se anota
             REGISTRO.warn("No se pudo borrar la foto {}", ruta, error);
         }
     }

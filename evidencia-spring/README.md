@@ -85,8 +85,9 @@ El proyecto en Node.js usa la misma base, por lo que muestra esos productos pero
 ## Seguridad
 
 El módulo **no pide usuario ni contraseña** porque la evidencia no lo solicita, y no tiene protección contra
-envíos desde otras páginas, conocida como CSRF. Por eso solo escucha en `127.0.0.1`, es decir en el mismo
-equipo. No se debe publicar ni abrir a la red.
+envíos desde otras páginas, conocida como CSRF. Solo escucha en `127.0.0.1`, es decir en el mismo equipo,
+lo que reduce el riesgo pero no lo evita: otra página abierta en ese navegador podría enviarle peticiones.
+La protección queda pendiente. No se debe publicar ni abrir a la red.
 
 ## Lo que no incluye
 
