@@ -12,6 +12,7 @@ const ANADIDOS = { carne: { precio: 1000, etiqueta: '+Carne' }, queso: { precio:
 const TIPOS_AREPA = { Aliñada: 0, Simple: -200 };
 const TAMANOS = { Pequeño: -300, Mediano: 0, Grande: 500 };
 const COSTO_ENVIO = 2000;
+const MAX_ANADIDO = 5;
 const MAX_PENDIENTES = 3;
 
 const TOKEN_MESA = /^[a-f0-9]{32}$/;
@@ -46,7 +47,22 @@ function leerOpciones(opciones) {
 }
 
 /**
- * Aplica a una arepa el tipo elegido y los adicionales conocidos, sin repetirlos.
+ * Lee cuántas veces se pidió cada añadido. Una lista vale uno de cada uno; un objeto trae las cantidades.
+ * @param {unknown} adicionales Lista de claves, u objeto clave: cantidad
+ * @returns {[string, number][]} Añadidos conocidos con su cantidad, de 1 a 5
+ */
+function leerAdicionales(adicionales) {
+    let pares = [];
+    if (Array.isArray(adicionales)) pares = [...new Set(adicionales)].map(clave => [clave, 1]);
+    else if (adicionales && typeof adicionales === 'object') pares = Object.entries(adicionales);
+    return pares.filter(
+        ([clave, cantidad]) =>
+            Object.hasOwn(ANADIDOS, clave) && Number.isInteger(cantidad) && cantidad >= 1 && cantidad <= MAX_ANADIDO
+    );
+}
+
+/**
+ * Aplica a una arepa el tipo elegido y los adicionales conocidos.
  * @param {number} precio Precio base de la arepa
  * @param {object} opciones Opciones de la línea con tipo y adicionales
  * @returns {{precio: number, etiquetas: string[]}} Precio con las opciones y sus etiquetas
@@ -55,12 +71,10 @@ function aplicarOpcionesDeArepa(precio, opciones) {
     const tipo = Object.hasOwn(TIPOS_AREPA, opciones.tipo) ? opciones.tipo : 'Aliñada';
     let total = precio + TIPOS_AREPA[tipo];
     const etiquetas = [tipo];
-    const elegidos = Array.isArray(opciones.adicionales) ? opciones.adicionales : [];
-    for (const clave of new Set(elegidos)) {
-        if (Object.hasOwn(ANADIDOS, clave)) {
-            total += ANADIDOS[clave].precio;
-            etiquetas.push(ANADIDOS[clave].etiqueta);
-        }
+    for (const [clave, cantidad] of leerAdicionales(opciones.adicionales)) {
+        const { precio: valor, etiqueta } = ANADIDOS[clave];
+        total += valor * cantidad;
+        etiquetas.push(cantidad > 1 ? `${etiqueta} x${cantidad}` : etiqueta);
     }
     return { precio: total, etiquetas };
 }

@@ -100,20 +100,6 @@ export const UI = {
         `;
     },
 
-    // Campo de búsqueda del menú
-    SearchBar({ id, value = '', placeholder = 'Buscar' }) {
-        return `
-            <label for="${id}" class="flex-1 h-[54px] bg-[#EFECE8] rounded-full border border-[#E2DDD7] px-4 flex
-                items-center shadow-sm">
-                <span class="mr-3 flex-shrink-0">${Icons.searchOrange('w-7 h-7')}</span>
-                <input id="${id}" type="text" placeholder="${placeholder}" value="${esc(value)}"
-                    aria-label="Buscar productos"
-                    class="w-full bg-transparent font-bagel text-[20px] text-black placeholder-[#D6CCC2]
-                        focus:outline-none tracking-wide pt-0.5" />
-            </label>
-        `;
-    },
-
     // Botón de categoría con su imagen
     CategoryItem({ name, image = '', active = false, dimInactive = false }) {
         const borde = active
@@ -491,7 +477,7 @@ export const UI = {
     },
 
     // Menú desplegable para elegir una opción
-    Dropdown({ id, options, selected, open = false, optionAttr }) {
+    Dropdown({ id, options, selected, open = false, optionAttr, rotulo = opt => opt }) {
         return `
             <div class="relative">
                 <button type="button" id="${id}" aria-expanded="${open}"
@@ -511,31 +497,13 @@ export const UI = {
                                 class="w-full px-4 py-2 text-left font-poppins text-[13px] font-bold transition-colors
                                     cursor-pointer flex items-center justify-between
                                     ${selected === opt ? 'bg-[#581E19] text-white' : 'text-black hover:bg-black/5'}">
-                                <span>${opt}</span>
+                                <span>${rotulo(opt)}</span>
                                 ${selected === opt ? Icons.check('w-3.5 h-3.5') : ''}
                             </button>
                         `).join('')}
                     </div>
                 ` : ''}
             </div>
-        `;
-    },
-
-    // Casilla de verificación personalizada
-    Checkbox({ checked = false, label = '', extraAttributes = '' }) {
-        return `
-            <button type="button" ${extraAttributes} role="checkbox" aria-checked="${checked}"
-                data-checked="${checked}" class="custom-checkbox-wrapper inline-flex items-center gap-2.5 text-left
-                    cursor-pointer select-none group">
-                <span class="check-icon-container block transition-transform duration-150 group-active:scale-90
-                    flex-shrink-0">
-                    ${checked
-                        ? Icons.checkboxChecked('w-[26px] h-[26px]')
-                        : Icons.checkboxUnchecked('w-[26px] h-[26px]')}
-                </span>
-                ${label ? `<span class="font-poppins text-[15px] font-medium text-black
-                    leading-snug">${label}</span>` : ''}
-            </button>
         `;
     }
 };

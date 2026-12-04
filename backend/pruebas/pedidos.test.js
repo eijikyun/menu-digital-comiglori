@@ -697,6 +697,14 @@ describe('Pedido, cálculo del precio por tipo de producto y por opciones', () =
             ['arepa con opciones en texto', () => arepa, 'carne', 5000, 'Aliñada'],
             ['arepa con opciones nulas', () => arepa, null, 5000, 'Aliñada'],
             ['arepa con adicionales que no son una lista', () => arepa, { adicionales: 'carne' }, 5000, 'Aliñada'],
+            [
+                'arepa con cantidades de añadidos',
+                () => arepa,
+                { adicionales: { queso: 2, carne: 1 } },
+                7000,
+                'Aliñada, +Queso x2, +Carne'
+            ],
+            ['arepa con cantidades no válidas', () => arepa, { adicionales: { queso: 9, carne: 0 } }, 5000, 'Aliñada'],
             ['bebida sin opciones', () => bebida, undefined, 3000, 'Mediano'],
             ['bebida Pequeño', () => bebida, { tamano: 'Pequeño' }, 2700, 'Pequeño'],
             ['bebida Mediano', () => bebida, { tamano: 'Mediano' }, 3000, 'Mediano'],

@@ -1,6 +1,6 @@
 import { Store } from '../store.js';
 import { enviarPedido } from '../api.js';
-import { mostrarErrorEn, leerCampo, showGlobalToast } from './comunes.js';
+import { mostrarErrorEn, leerCampo, showGlobalToast, mostrarAvisoGrande } from './comunes.js';
 
 /**
  * Decide qué ventana se abre al pedir: hace falta una mesa abierta o una cuenta de cliente.
@@ -70,7 +70,7 @@ function terminarPedidoEnviado(r) {
     Store.cartItems = [];
     Store.setModal(null);
     Store.setScreen('home');
-    showGlobalToast(`Pedido ${r.numero} enviado. Ventas lo revisará en un momento.`);
+    mostrarAvisoGrande('ok', 'Pedido enviado', [`Pedido ${r.numero} enviado. Ventas lo revisará en un momento.`]);
 }
 
 /**

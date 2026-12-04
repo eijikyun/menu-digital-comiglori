@@ -287,7 +287,7 @@ export const Store = {
     // Estado del modal de personalización de producto
     productModal: {
         quantity: 1,
-        addons: { queso: false, carne: false },
+        addons: { queso: 0, carne: 0 },
         tipo: 'Aliñada',
         tamano: 'Mediano',
         note: ''
@@ -420,27 +420,18 @@ export const Store = {
         this.selectedProduct = product;
         this.productModal = {
             quantity: 1,
-            addons: { queso: false, carne: false }, tipo: 'Aliñada', tamano: 'Mediano',
+            addons: { queso: 0, carne: 0 }, tipo: 'Aliñada', tamano: 'Mediano',
             note: ''
         };
         this.setModal('product_options');
     },
 
-    // Alternar adicional de producto
-    toggleProductAddon(addon) {
-        if (!this.productModal) {
-            this.productModal = {
-                quantity: 1,
-                addons: { queso: false, carne: false },
-                tipo: 'Aliñada',
-                tamano: 'Mediano',
-                note: ''
-            };
-        }
-        if (this.productModal.addons[addon] !== undefined) {
-            this.productModal.addons[addon] = !this.productModal.addons[addon];
-            this.notify();
-        }
+    // Sumar o restar un añadido, entre 0 y el máximo
+    cambiarAnadido(clave, delta) {
+        const addons = this.productModal?.addons;
+        if (!addons || addons[clave] === undefined) return;
+        addons[clave] = Math.min(this.MAX_ANADIDO, Math.max(0, addons[clave] + delta));
+        this.notify();
     },
 
     // Incrementar o decrementar la cantidad en el modal de producto
@@ -448,7 +439,7 @@ export const Store = {
         if (!this.productModal) {
             this.productModal = {
                 quantity: 1,
-                addons: { queso: false, carne: false },
+                addons: { queso: 0, carne: 0 },
                 tipo: 'Aliñada',
                 tamano: 'Mediano',
                 note: ''
@@ -463,22 +454,32 @@ export const Store = {
         if (!this.productModal) {
             this.productModal = {
                 quantity: 1,
-                addons: { queso: false, carne: false },
+                addons: { queso: 0, carne: 0 },
                 tipo: 'Aliñada',
                 tamano: 'Mediano',
                 note: ''
             };
         }
         this.productModal.quantity = 1;
-        this.productModal.addons = { queso: false, carne: false };
+        this.productModal.addons = { queso: 0, carne: 0 };
         this.notify();
     },
 
     // Opciones de "¿Cómo lo quieres?" según el tipo de producto
-    TIPOS_AREPA: [{ nombre: 'Aliñada', ajuste: 0 }, { nombre: 'Simple', ajuste: -200 }],
+    TIPOS_AREPA: [
+        { nombre: 'Aliñada', ajuste: 0, imagen: './assets/productos/arepa-alinada.jpg' },
+        { nombre: 'Simple', ajuste: -200, imagen: './assets/productos/arepa-simple.jpg' }
+    ],
+    MAX_ANADIDO: 5,
     ANADIDOS: [
-        { clave: 'carne', nombre: 'Carne extra', precio: 1000, etiqueta: '+Carne' },
-        { clave: 'queso', nombre: 'Queso extra', precio: 500, etiqueta: '+Queso' }
+        {
+            clave: 'carne', nombre: 'Carne extra', precio: 1000, etiqueta: '+Carne',
+            imagen: './assets/productos/arepa-carne.jpg'
+        },
+        {
+            clave: 'queso', nombre: 'Queso extra', precio: 500, etiqueta: '+Queso',
+            imagen: './assets/productos/arepa-queso.jpg'
+        }
     ],
     TAMANOS: [
         { nombre: 'Pequeño', ajuste: -300 },
@@ -495,9 +496,10 @@ export const Store = {
             precio += t.ajuste;
             if (t.ajuste) etiquetas.push(t.nombre);
             this.ANADIDOS.forEach(a => {
-                if (m.addons[a.clave]) {
-                    precio += a.precio;
-                    etiquetas.push(a.etiqueta);
+                const cantidad = m.addons[a.clave];
+                if (cantidad) {
+                    precio += a.precio * cantidad;
+                    etiquetas.push(`${a.etiqueta} x${cantidad}`);
                 }
             });
         } else if (p.tipo === 'bebida') {
@@ -522,7 +524,7 @@ export const Store = {
         const { precio, etiquetas } = this.calcularOpciones(p, m);
         const details = (m.note && m.note.trim()) ? m.note.trim() : 'Sin detalles del usuario';
         const opciones = p.tipo === 'arepa'
-            ? { tipo: m.tipo, adicionales: Object.keys(m.addons).filter(k => m.addons[k]) }
+            ? { tipo: m.tipo, adicionales: { ...m.addons } }
             : p.tipo === 'bebida' ? { tamano: m.tamano } : {};
         this.cartItems.push({
             id: 'c_' + Date.now(),

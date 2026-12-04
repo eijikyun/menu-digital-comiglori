@@ -48,16 +48,23 @@ export function verCategoria(boton) {
     Store.setScreen('category');
 }
 
+/** Abre la pantalla de búsqueda vacía y deja el cursor listo para escribir. */
+export function abrirBusqueda() {
+    Store.searchQuery = '';
+    Store.setScreen('search');
+    document.getElementById('input-busqueda')?.focus();
+}
+
 /**
- * Filtra el menú y devuelve el cursor al buscador, que se acaba de volver a pintar.
+ * Filtra los productos y devuelve el cursor al buscador, que se acaba de volver a pintar.
  * @param {string} texto Lo escrito en el buscador
  */
 export function buscarEnElMenu(texto) {
     Store.searchQuery = texto;
     renderApp();
-    const newInput = document.getElementById('home-search-input');
+    const newInput = document.getElementById('input-busqueda');
     if (newInput) {
         newInput.focus();
-        newInput.setSelectionRange(newInput.value.length, newInput.value.length);
+        newInput.setSelectionRange(texto.length, texto.length);
     }
 }

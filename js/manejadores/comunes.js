@@ -1,3 +1,6 @@
+import { esc } from '../store.js';
+import { iconoDeAviso } from '../components/modals/aviso.js';
+
 // Ayudas que comparten varios manejadores
 
 /**
@@ -28,6 +31,33 @@ export function liberarBotonConError(boton, errorMsg, texto) {
  */
 export function leerCampo(id) {
     return (document.getElementById(id)?.value || '').trim();
+}
+
+/**
+ * Muestra un aviso grande en el centro; se cierra solo o al tocarlo.
+ * @param {'ok'|'no'|'espera'|'cocina'} tipo Qué se está avisando
+ * @param {string} titulo Frase principal
+ * @param {string[]} lineas Detalles debajo del título
+ */
+export function mostrarAvisoGrande(tipo, titulo, lineas) {
+    document.getElementById('aviso-grande')?.remove();
+    const aviso = document.createElement('button');
+    aviso.type = 'button';
+    aviso.id = 'aviso-grande';
+    aviso.className = 'fixed inset-0 z-[60] w-full bg-black/50 flex items-center justify-center p-4 cursor-pointer';
+    aviso.innerHTML = `
+        <span role="status" class="w-full max-w-[440px] bg-[#F2EDEC] rounded-[40px] border-[3px] border-black px-7
+            py-8 shadow-2xl flex flex-col items-center gap-3 text-center text-black">
+            ${iconoDeAviso(tipo)}
+            <span class="font-bagel text-[28px] leading-tight">${esc(titulo)}</span>
+            ${lineas.map(l => `<span class="font-poppins text-[16px]">${esc(l)}</span>`).join('')}
+        </span>`;
+    aviso.addEventListener('click', e => {
+        e.stopPropagation();
+        aviso.remove();
+    });
+    document.body.appendChild(aviso);
+    setTimeout(() => aviso.remove(), 3500);
 }
 
 // Notificaciones globales toast

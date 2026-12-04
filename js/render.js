@@ -3,6 +3,7 @@ import { Store, ROLES } from './store.js';
 // Importación de pantallas
 import { renderHome } from './screens/home.js';
 import { renderCategory } from './screens/category.js';
+import { renderSearch } from './screens/search.js';
 import { renderCart } from './screens/cart.js';
 import { renderAdminAuth } from './screens/adminAuth.js';
 import { renderAdminProfiles } from './screens/adminProfiles.js';
@@ -27,6 +28,7 @@ import { vigilarPantallaPersonal } from './manejadores/personal.js';
 const PANTALLAS = {
     home: renderHome,
     category: renderCategory,
+    search: renderSearch,
     cart: renderCart,
     admin_auth: renderAdminAuth,
     admin_profiles: renderAdminProfiles,
@@ -89,7 +91,10 @@ export function renderApp() {
     // Modales y ventanas emergentes
     const modalsHtml = renderModals();
 
-    // Ensamblaje final en el DOM
+    // Ensamblaje final en el DOM; una ventana larga se queda donde la persona la estaba leyendo
+    const desplazado = app.querySelector('[data-conserva-scroll]')?.scrollTop;
     app.innerHTML = `${screenHtml}${navHtml}${modalsHtml}`;
+    const ventana = app.querySelector('[data-conserva-scroll]');
+    if (ventana && desplazado) ventana.scrollTop = desplazado;
     vigilarPantallaPersonal();
 }

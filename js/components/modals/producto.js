@@ -26,46 +26,114 @@ function etiquetasElegidas(etiquetas, cantidad) {
 }
 
 /**
+ * Fila con foto, nombre, lo que cuesta y su control a la derecha o debajo.
+ * @param {{imagen: string, nombre: string, nota: string, extra?: string, control?: string}} datos Contenido
+ * @returns {string} HTML
+ */
+function filaConFoto({ imagen, nombre, nota, extra = '', control = '' }) {
+    return `
+        <span class="flex items-center gap-3 w-full text-left">
+            <img src="${imagen}" alt="" class="w-[80px] h-[76px] shrink-0 object-cover rounded-[18px]
+                border-[1.5px] border-black" />
+            <span class="flex-1 font-poppins text-black">
+                <span class="block font-semibold text-[15px]">${nombre}</span>
+                <span class="block text-[12.5px] text-[#555]">${nota}</span>
+                ${extra}
+            </span>
+            ${control}
+        </span>
+    `;
+}
+
+/**
+ * Texto de lo que suma o resta una opción.
+ * @param {number} valor Pesos
+ * @returns {string} "+500 COP", "-200 COP" o "Incluida"
+ */
+function textoDeAjuste(valor) {
+    if (!valor) return 'Incluida';
+    return `${valor > 0 ? '+' : ''}${valor.toLocaleString('en-US')} COP`;
+}
+
+/**
+ * Botones de - y + de un añadido.
+ * @param {{clave: string, nombre: string}} anadido Añadido
+ * @param {number} cantidad Veces elegido
+ * @returns {string} HTML
+ */
+function cantidadDeAnadido({ clave, nombre }, cantidad) {
+    const boton = (delta, texto, accion) => `
+        <button type="button" data-addon="${clave}" data-addon-delta="${delta}" aria-label="${accion} ${nombre}"
+            class="w-[34px] h-[30px] rounded-full bg-[#EE5622] text-white font-bold cursor-pointer
+                active:scale-95">${texto}</button>`;
+    return `
+        <span class="mt-1 inline-flex items-center gap-2 font-poppins font-bold text-[14px]">
+            ${boton(-1, '-', 'Quitar')}<span class="w-4 text-center">${cantidad}</span>${boton(1, '+', 'Agregar')}
+        </span>`;
+}
+
+/**
  * Tipo de arepa y añadidos; vacío si el producto no es una arepa.
  * @param {object} p Producto
  * @param {object} state Opciones elegidas
  * @returns {string} HTML
  */
 function opcionesDeArepa(p, state) {
-    return p.tipo === 'arepa' ? `
-                        <h3 class="font-poppins font-bold text-[17px] text-black mb-1.5">Tipo de arepa</h3>
-                        <div class="flex gap-2 mb-3">
-                            ${Store.TIPOS_AREPA.map(t => `<button type="button" data-set-option="tipo"
-                                data-value="${t.nombre}" class="${claseDeChip(state.tipo === t.nombre)}">${t.nombre}${
-                                    t.ajuste ? ` (${t.ajuste.toLocaleString('en-US')})` : ''
-                                }</button>`).join('')}
-                        </div>
-                        <h3 class="font-poppins font-bold text-[17px] text-black mb-2">Añadidos</h3>
-                        <div class="flex flex-col space-y-2.5 mb-3">
-                            ${Store.ANADIDOS.map(a => UI.Checkbox({
-                                checked: state.addons[a.clave],
-                                label: `${a.nombre} (+${a.precio.toLocaleString('en-US')} COP)`,
-                                extraAttributes: `data-toggle-addon="${a.clave}"`
-                            })).join('')}
-                        </div>
-                    ` : '';
+    if (p.tipo !== 'arepa') return '';
+    const marca = activo => `
+        <span aria-hidden="true" class="w-[26px] h-[26px] shrink-0 rounded-[8px] border-[2px] border-black flex
+            items-center justify-center font-bold text-white ${activo ? 'bg-[#EE5622]' : 'bg-white'}">
+            ${activo ? '✓' : ''}</span>`;
+    const tipos = Store.TIPOS_AREPA.map(t => `
+        <button type="button" data-set-option="tipo" data-value="${t.nombre}"
+            aria-pressed="${state.tipo === t.nombre}" class="cursor-pointer">
+            ${filaConFoto({
+                imagen: t.imagen,
+                nombre: t.nombre,
+                nota: textoDeAjuste(t.ajuste),
+                control: marca(state.tipo === t.nombre)
+            })}
+        </button>`).join('');
+    const anadidos = Store.ANADIDOS.map(a => filaConFoto({
+        imagen: a.imagen,
+        nombre: a.nombre,
+        nota: textoDeAjuste(a.precio),
+        extra: cantidadDeAnadido(a, state.addons[a.clave])
+    })).join('');
+    return `
+        <h3 class="font-poppins font-bold text-[17px] text-black mb-1.5">Tipo de arepa</h3>
+        <div class="flex flex-col gap-2.5 mb-3">${tipos}</div>
+        <h3 class="font-poppins font-bold text-[17px] text-black mb-2">Añadidos</h3>
+        <div class="flex flex-col gap-2.5 mb-3">${anadidos}</div>
+    `;
 }
 
 /**
- * Tamaños; vacío si el producto no es una bebida.
+ * Desplegable de tamaños con lo que suma o resta cada uno; vacío si el producto no es una bebida.
  * @param {object} p Producto
  * @param {object} state Opciones elegidas
  * @returns {string} HTML
  */
 function opcionesDeBebida(p, state) {
-    return p.tipo === 'bebida' ? `
+    if (p.tipo !== 'bebida') return '';
+    const rotulo = nombre => {
+        const { ajuste } = Store.TAMANOS.find(t => t.nombre === nombre);
+        if (!ajuste) return nombre;
+        return `${nombre} (${ajuste > 0 ? '+' : ''}${ajuste.toLocaleString('en-US')})`;
+    };
+    return `
                         <h3 class="font-poppins font-bold text-[17px] text-black mb-1.5">Tamaño</h3>
-                        <div class="flex flex-wrap gap-2 mb-3">
-                            ${Store.TAMANOS.map(t => `<button type="button" data-set-option="tamano"
-                                data-value="${t.nombre}"
-                                class="${claseDeChip(state.tamano === t.nombre)}">${t.nombre}</button>`).join('')}
+                        <div class="mb-3 ${state.tamanoAbierto ? 'min-h-[180px]' : ''}">
+                            ${UI.Dropdown({
+                                id: 'btn-toggle-tamano',
+                                options: Store.TAMANOS.map(t => t.nombre),
+                                selected: state.tamano,
+                                open: state.tamanoAbierto,
+                                optionAttr: 'data-set-option="tamano" data-value',
+                                rotulo
+                            })}
                         </div>
-                    ` : '';
+                    `;
 }
 
 /**
@@ -132,7 +200,8 @@ function notaParaCocina(nota) {
                         type="text"
                         value="${esc(nota || '')}"
                         placeholder="Mensaje para cocina"
-                        class="w-full h-[44px] bg-white border-[1.5px] border-black rounded-full px-4 font-poppins
+                        class="w-full h-[44px] shrink-0 bg-white border-[1.5px] border-black rounded-full px-4
+                            font-poppins
                             text-[14px] text-black placeholder-[#9E9E9E] outline-none shadow-sm focus:border-[#EE5622]
                             mb-4"
                     />`;
@@ -144,8 +213,8 @@ function notaParaCocina(nota) {
  * @returns {string} HTML
  */
 function barraDeTotal(total) {
-    return `<div class="w-full bg-[#1A1A1A] text-white rounded-[24px] p-3.5 pl-5 pr-3 flex items-center
-                        justify-between shadow-xl select-none">
+    return `<div class="sticky bottom-0 shrink-0 w-full bg-[#1A1A1A] text-white rounded-[24px] p-3.5 pl-5
+                        pr-3 flex items-center justify-between shadow-xl select-none">
                         <div class="flex flex-col">
                             <span class="font-poppins text-[12px] text-[#A0A0A0] block leading-tight">total:</span>
                             <span class="font-poppins font-bold text-[18px] text-white block leading-tight mt-0.5">
@@ -188,7 +257,8 @@ export const MODALES_DE_PRODUCTO = {
                 justify-center p-4 select-none">
                 <button type="button" class="absolute inset-0 w-full h-full cursor-default" tabindex="-1"
                     aria-label="Cerrar" data-modal-close="true"></button>
-                <div class="relative w-full max-w-[362px] max-h-[92vh] overflow-y-auto no-scrollbar bg-[#EFE9E7]
+                <div data-conserva-scroll
+                    class="relative w-full max-w-[362px] max-h-[92vh] overflow-y-auto no-scrollbar bg-[#EFE9E7]
                     rounded-[28px] border-[2px] border-black p-5 pt-6 pb-5 shadow-2xl flex flex-col z-10">
 
                     <h2 class="font-poppins font-bold text-[25px] text-[#EE5622] leading-tight
@@ -200,11 +270,11 @@ export const MODALES_DE_PRODUCTO = {
                         ${etiquetasElegidas(etiquetas, state.quantity)}
                     </div>
 
+                    ${selectorDeCantidad(state.quantity)}
+
                     ${opcionesDeArepa(p, state)}
 
                     ${opcionesDeBebida(p, state)}
-
-                    ${selectorDeCantidad(state.quantity)}
 
                     ${notaParaCocina(state.note)}
 

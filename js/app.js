@@ -5,10 +5,10 @@ import { renderApp } from './render.js';
 // Manejadores por tema
 import { showGlobalToast } from './manejadores/comunes.js';
 import {
-    irAPantalla, ejecutarAccionDeBoton, irAlAccesoDelPersonal, verCategoria, buscarEnElMenu
+    irAPantalla, ejecutarAccionDeBoton, irAlAccesoDelPersonal, verCategoria, buscarEnElMenu, abrirBusqueda
 } from './manejadores/navegacion.js';
 import {
-    abrirOpcionesDeProducto, agregarProducto, devolverDelCarrito, elegirOpcion, alternarAdicional,
+    abrirOpcionesDeProducto, agregarProducto, devolverDelCarrito, elegirOpcion, cambiarAnadido, alternarTamanos,
     reiniciarCantidad, cambiarCantidad, confirmarAlCarrito
 } from './manejadores/carrito.js';
 import { hacerPedido, elegirEntrega, guardarDireccion, enviarPedidoDelCarrito } from './manejadores/pedidos.js';
@@ -40,6 +40,7 @@ const ACCIONES_DE_CLIC = [
     ['[data-select-profile]', boton => Store.setScreen(boton.getAttribute('data-select-profile'))],
     ['[data-admin-dest]', boton => Store.setScreen(boton.getAttribute('data-admin-dest'))],
     ['[data-select-category]', verCategoria],
+    ['#btn-abrir-busqueda', abrirBusqueda],
     // Menú y carrito
     ['[data-add-product-id]', agregarProducto],
     ['.product-card', tarjeta => abrirOpcionesDeProducto(tarjeta.getAttribute('data-product-id'))],
@@ -79,7 +80,8 @@ const ACCIONES_DE_CLIC = [
     ['[data-toast]', boton => showGlobalToast(boton.getAttribute('data-toast'))],
     // Ventanas modales: cerrar, opciones del producto, domicilio y envío
     ['[data-modal-close]', cerrarModal],
-    ['[data-toggle-addon]', alternarAdicional],
+    ['[data-addon-delta]', cambiarAnadido],
+    ['#btn-toggle-tamano', alternarTamanos],
     ['[data-modal-qty-return]', reiniciarCantidad],
     ['[data-modal-qty-delta]', cambiarCantidad],
     ['#btn-modal-confirm-add', confirmarAlCarrito],
@@ -106,11 +108,11 @@ function manejarClic(e) {
 // Entrada de texto, formularios y teclado
 
 /**
- * Guarda lo que se escribe: búsqueda del inicio, nota para cocina y nombre en la factura.
+ * Guarda lo que se escribe: búsqueda, nota para cocina y nombre en la factura.
  * @param {Event} e Evento de entrada
  */
 function manejarEntrada(e) {
-    if (e.target.id === 'home-search-input') {
+    if (e.target.id === 'input-busqueda') {
         buscarEnElMenu(e.target.value);
     } else if (e.target.id === 'modal-kitchen-note' && Store.productModal) {
         Store.productModal.note = e.target.value;

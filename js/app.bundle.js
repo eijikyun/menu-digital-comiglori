@@ -125,21 +125,6 @@ const Icons = {
         return Icons.categoryArepa(className);
     },
 
-    // Casilla de verificación marcada
-    checkboxChecked: (className = 'w-6 h-6') => `
-        <svg class="${className}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2.5" y="2.5" width="27" height="27" rx="8.5" fill="#EE5622" stroke="#000000" stroke-width="2.5"/>
-            <path d="M7 15.5C5.8 13.8 6.8 11.5 8.8 12.2C10.2 12.7 11.5 14.5 13.2 17.5L23.2 5.5C24.5 4 27 4.5 27.8 6.5C28.5 8.2 27.5 10.2 26 12L15 25.5C13.8 27 11.5 27 10.2 25.5L7 21C5.8 19.5 5.8 17.2 7 15.5Z" fill="#EFE9E7" stroke="#000000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-        </svg>
-    `,
-
-    // Casilla de verificación desmarcada
-    checkboxUnchecked: (className = 'w-6 h-6') => `
-        <svg class="${className}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2.5" y="2.5" width="27" height="27" rx="8.5" fill="#EFE9E7" stroke="#000000" stroke-width="2.5"/>
-        </svg>
-    `,
-
     // Ícono de WhatsApp
     whatsapp: (className = 'w-5 h-5') => `
         <svg class="${className}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -551,7 +536,7 @@ const Store = {
     // Estado del modal de personalización de producto
     productModal: {
         quantity: 1,
-        addons: { queso: false, carne: false },
+        addons: { queso: 0, carne: 0 },
         tipo: 'Aliñada',
         tamano: 'Mediano',
         note: ''
@@ -684,27 +669,18 @@ const Store = {
         this.selectedProduct = product;
         this.productModal = {
             quantity: 1,
-            addons: { queso: false, carne: false }, tipo: 'Aliñada', tamano: 'Mediano',
+            addons: { queso: 0, carne: 0 }, tipo: 'Aliñada', tamano: 'Mediano',
             note: ''
         };
         this.setModal('product_options');
     },
 
-    // Alternar adicional de producto
-    toggleProductAddon(addon) {
-        if (!this.productModal) {
-            this.productModal = {
-                quantity: 1,
-                addons: { queso: false, carne: false },
-                tipo: 'Aliñada',
-                tamano: 'Mediano',
-                note: ''
-            };
-        }
-        if (this.productModal.addons[addon] !== undefined) {
-            this.productModal.addons[addon] = !this.productModal.addons[addon];
-            this.notify();
-        }
+    // Sumar o restar un añadido, entre 0 y el máximo
+    cambiarAnadido(clave, delta) {
+        const addons = this.productModal?.addons;
+        if (!addons || addons[clave] === undefined) return;
+        addons[clave] = Math.min(this.MAX_ANADIDO, Math.max(0, addons[clave] + delta));
+        this.notify();
     },
 
     // Incrementar o decrementar la cantidad en el modal de producto
@@ -712,7 +688,7 @@ const Store = {
         if (!this.productModal) {
             this.productModal = {
                 quantity: 1,
-                addons: { queso: false, carne: false },
+                addons: { queso: 0, carne: 0 },
                 tipo: 'Aliñada',
                 tamano: 'Mediano',
                 note: ''
@@ -727,22 +703,32 @@ const Store = {
         if (!this.productModal) {
             this.productModal = {
                 quantity: 1,
-                addons: { queso: false, carne: false },
+                addons: { queso: 0, carne: 0 },
                 tipo: 'Aliñada',
                 tamano: 'Mediano',
                 note: ''
             };
         }
         this.productModal.quantity = 1;
-        this.productModal.addons = { queso: false, carne: false };
+        this.productModal.addons = { queso: 0, carne: 0 };
         this.notify();
     },
 
     // Opciones de "¿Cómo lo quieres?" según el tipo de producto
-    TIPOS_AREPA: [{ nombre: 'Aliñada', ajuste: 0 }, { nombre: 'Simple', ajuste: -200 }],
+    TIPOS_AREPA: [
+        { nombre: 'Aliñada', ajuste: 0, imagen: './assets/productos/arepa-alinada.jpg' },
+        { nombre: 'Simple', ajuste: -200, imagen: './assets/productos/arepa-simple.jpg' }
+    ],
+    MAX_ANADIDO: 5,
     ANADIDOS: [
-        { clave: 'carne', nombre: 'Carne extra', precio: 1000, etiqueta: '+Carne' },
-        { clave: 'queso', nombre: 'Queso extra', precio: 500, etiqueta: '+Queso' }
+        {
+            clave: 'carne', nombre: 'Carne extra', precio: 1000, etiqueta: '+Carne',
+            imagen: './assets/productos/arepa-carne.jpg'
+        },
+        {
+            clave: 'queso', nombre: 'Queso extra', precio: 500, etiqueta: '+Queso',
+            imagen: './assets/productos/arepa-queso.jpg'
+        }
     ],
     TAMANOS: [
         { nombre: 'Pequeño', ajuste: -300 },
@@ -759,9 +745,10 @@ const Store = {
             precio += t.ajuste;
             if (t.ajuste) etiquetas.push(t.nombre);
             this.ANADIDOS.forEach(a => {
-                if (m.addons[a.clave]) {
-                    precio += a.precio;
-                    etiquetas.push(a.etiqueta);
+                const cantidad = m.addons[a.clave];
+                if (cantidad) {
+                    precio += a.precio * cantidad;
+                    etiquetas.push(`${a.etiqueta} x${cantidad}`);
                 }
             });
         } else if (p.tipo === 'bebida') {
@@ -786,7 +773,7 @@ const Store = {
         const { precio, etiquetas } = this.calcularOpciones(p, m);
         const details = (m.note && m.note.trim()) ? m.note.trim() : 'Sin detalles del usuario';
         const opciones = p.tipo === 'arepa'
-            ? { tipo: m.tipo, adicionales: Object.keys(m.addons).filter(k => m.addons[k]) }
+            ? { tipo: m.tipo, adicionales: { ...m.addons } }
             : p.tipo === 'bebida' ? { tamano: m.tamano } : {};
         this.cartItems.push({
             id: 'c_' + Date.now(),
@@ -1167,20 +1154,6 @@ const UI = {
         `;
     },
 
-    // Campo de búsqueda del menú
-    SearchBar({ id, value = '', placeholder = 'Buscar' }) {
-        return `
-            <label for="${id}" class="flex-1 h-[54px] bg-[#EFECE8] rounded-full border border-[#E2DDD7] px-4 flex
-                items-center shadow-sm">
-                <span class="mr-3 flex-shrink-0">${Icons.searchOrange('w-7 h-7')}</span>
-                <input id="${id}" type="text" placeholder="${placeholder}" value="${esc(value)}"
-                    aria-label="Buscar productos"
-                    class="w-full bg-transparent font-bagel text-[20px] text-black placeholder-[#D6CCC2]
-                        focus:outline-none tracking-wide pt-0.5" />
-            </label>
-        `;
-    },
-
     // Botón de categoría con su imagen
     CategoryItem({ name, image = '', active = false, dimInactive = false }) {
         const borde = active
@@ -1558,7 +1531,7 @@ const UI = {
     },
 
     // Menú desplegable para elegir una opción
-    Dropdown({ id, options, selected, open = false, optionAttr }) {
+    Dropdown({ id, options, selected, open = false, optionAttr, rotulo = opt => opt }) {
         return `
             <div class="relative">
                 <button type="button" id="${id}" aria-expanded="${open}"
@@ -1578,31 +1551,13 @@ const UI = {
                                 class="w-full px-4 py-2 text-left font-poppins text-[13px] font-bold transition-colors
                                     cursor-pointer flex items-center justify-between
                                     ${selected === opt ? 'bg-[#581E19] text-white' : 'text-black hover:bg-black/5'}">
-                                <span>${opt}</span>
+                                <span>${rotulo(opt)}</span>
                                 ${selected === opt ? Icons.check('w-3.5 h-3.5') : ''}
                             </button>
                         `).join('')}
                     </div>
                 ` : ''}
             </div>
-        `;
-    },
-
-    // Casilla de verificación personalizada
-    Checkbox({ checked = false, label = '', extraAttributes = '' }) {
-        return `
-            <button type="button" ${extraAttributes} role="checkbox" aria-checked="${checked}"
-                data-checked="${checked}" class="custom-checkbox-wrapper inline-flex items-center gap-2.5 text-left
-                    cursor-pointer select-none group">
-                <span class="check-icon-container block transition-transform duration-150 group-active:scale-90
-                    flex-shrink-0">
-                    ${checked
-                        ? Icons.checkboxChecked('w-[26px] h-[26px]')
-                        : Icons.checkboxUnchecked('w-[26px] h-[26px]')}
-                </span>
-                ${label ? `<span class="font-poppins text-[15px] font-medium text-black
-                    leading-snug">${label}</span>` : ''}
-            </button>
         `;
     }
 };
@@ -1673,19 +1628,47 @@ function floatingNav(activeTab = 'home', cartCount = 1, isEmbedded = false) {
 
 
 // ===== components/modals/aviso.js =====
+// Color y dibujo del icono de cada tipo de aviso
+const ICONOS_DE_AVISO = {
+    ok: ['bg-[#16A34A]', '<path d="M10 25l10 10 19-21"/>'],
+    no: ['bg-[#DC2626]', '<path d="M13 13l22 22M35 13L13 35"/>'],
+    espera: ['bg-[#EE5622]', '<circle cx="24" cy="24" r="17"/><path d="M24 14v11l8 5"/>'],
+    cocina: [
+        'bg-[#EE5622]',
+        '<path d="M11 23h26v12a6 6 0 0 1-6 6H17a6 6 0 0 1-6-6z"/>' +
+            '<path d="M5 27h6M37 27h6M8 23h32M19 15c-3-3 3-5 0-9M29 15c-3-3 3-5 0-9"/>'
+    ]
+};
+
+/**
+ * Círculo de color con el dibujo del aviso.
+ * @param {'ok'|'no'|'espera'|'cocina'} tipo Qué se está avisando
+ * @returns {string} HTML
+ */
+function iconoDeAviso(tipo) {
+    const [color, dibujo] = ICONOS_DE_AVISO[tipo];
+    return `
+        <span class="${color} w-[88px] h-[88px] shrink-0 self-center rounded-full border-[3px] border-black flex
+            items-center justify-center">
+            <svg viewBox="0 0 48 48" class="w-[52px] h-[52px]" fill="none" stroke="#fff" stroke-width="3.5"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${dibujo}</svg>
+        </span>`;
+}
+
 /**
  * Marco común de los avisos de mesa y pedido.
  * @param {string} contenido HTML de adentro
+ * @param {boolean} [centrado] Texto al centro, para los avisos con icono
  * @returns {string} HTML
  */
-function ventanaDeAviso(contenido) {
+function ventanaDeAviso(contenido, centrado = false) {
     return `
         <div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4
             select-none" role="dialog" aria-modal="true">
             <button type="button" class="absolute inset-0 w-full h-full cursor-default" tabindex="-1"
                 aria-label="Cerrar" data-modal-close="true"></button>
             <div class="relative w-full max-w-[360px] bg-[#F7F7F7] rounded-[32px] border-[2.5px] border-black p-6
-                shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col gap-4 z-10">
+                shadow-[0_12px_40px_rgba(0,0,0,0.35)] flex flex-col gap-4 z-10 ${centrado ? 'text-center' : ''}">
                 ${contenido}
             </div>
         </div>
@@ -1702,6 +1685,15 @@ function tituloDeAviso(texto) {
         <h2 class="font-poppins font-extrabold text-black text-[24px] tracking-tight leading-tight">${texto}</h2>
         <div class="w-[150px] h-[5px] bg-[#EE5622] rounded-full -mt-2"></div>
     `;
+}
+
+/**
+ * Título centrado de un aviso con icono.
+ * @param {string} texto Título
+ * @returns {string} HTML
+ */
+function tituloCentrado(texto) {
+    return `<h2 class="font-bagel text-black text-[28px] leading-tight">${texto}</h2>`;
 }
 
 /**
@@ -1740,7 +1732,8 @@ function campoDeCodigoDeMesa() {
 const VISTAS_DE_MESA = {
     Pendiente(m) {
         return `
-                ${tituloDeAviso(`Mesa ${m.numero}`)}
+                ${iconoDeAviso('espera')}
+                ${tituloCentrado(`Mesa ${m.numero}`)}
                 ${parrafoDeAviso(
                     'Le avisamos a Ventas que llegaste. En cuanto abran tu mesa podrás pedir. ' +
                     'Mientras tanto puedes mirar el menú.'
@@ -1757,7 +1750,8 @@ const VISTAS_DE_MESA = {
     },
     Aprobada(m) {
         return `
-                ${tituloDeAviso(`Mesa ${m.numero} abierta`)}
+                ${iconoDeAviso('ok')}
+                ${tituloCentrado(`Mesa ${m.numero} abierta`)}
                 ${parrafoDeAviso(
                     'Ya puedes pedir desde tu celular. Si tus acompañantes también quieren pedir, ' +
                     'compárteles este código:'
@@ -1783,7 +1777,8 @@ const VISTAS_DE_MESA = {
     },
     Cerrada(m) {
         return `
-                ${tituloDeAviso('Tu mesa se cerró')}
+                ${iconoDeAviso('no')}
+                ${tituloCentrado('Tu mesa se cerró')}
                 ${parrafoDeAviso(esc(
                     m.mensaje || 'La atención de esta mesa terminó. ' +
                         'Si sigues en el restaurante, escanea de nuevo el QR.'
@@ -1851,7 +1846,7 @@ const MODALES_DE_MESA = {
         const m = Store.mesa;
         if (!m) return '';
         const vista = Object.hasOwn(VISTAS_DE_MESA, m.estado) ? m.estado : 'Cerrada';
-        return ventanaDeAviso(VISTAS_DE_MESA[vista](m));
+        return ventanaDeAviso(VISTAS_DE_MESA[vista](m), vista !== 'Unirse');
     }
 };
 
@@ -1885,46 +1880,114 @@ function etiquetasElegidas(etiquetas, cantidad) {
 }
 
 /**
+ * Fila con foto, nombre, lo que cuesta y su control a la derecha o debajo.
+ * @param {{imagen: string, nombre: string, nota: string, extra?: string, control?: string}} datos Contenido
+ * @returns {string} HTML
+ */
+function filaConFoto({ imagen, nombre, nota, extra = '', control = '' }) {
+    return `
+        <span class="flex items-center gap-3 w-full text-left">
+            <img src="${imagen}" alt="" class="w-[80px] h-[76px] shrink-0 object-cover rounded-[18px]
+                border-[1.5px] border-black" />
+            <span class="flex-1 font-poppins text-black">
+                <span class="block font-semibold text-[15px]">${nombre}</span>
+                <span class="block text-[12.5px] text-[#555]">${nota}</span>
+                ${extra}
+            </span>
+            ${control}
+        </span>
+    `;
+}
+
+/**
+ * Texto de lo que suma o resta una opción.
+ * @param {number} valor Pesos
+ * @returns {string} "+500 COP", "-200 COP" o "Incluida"
+ */
+function textoDeAjuste(valor) {
+    if (!valor) return 'Incluida';
+    return `${valor > 0 ? '+' : ''}${valor.toLocaleString('en-US')} COP`;
+}
+
+/**
+ * Botones de - y + de un añadido.
+ * @param {{clave: string, nombre: string}} anadido Añadido
+ * @param {number} cantidad Veces elegido
+ * @returns {string} HTML
+ */
+function cantidadDeAnadido({ clave, nombre }, cantidad) {
+    const boton = (delta, texto, accion) => `
+        <button type="button" data-addon="${clave}" data-addon-delta="${delta}" aria-label="${accion} ${nombre}"
+            class="w-[34px] h-[30px] rounded-full bg-[#EE5622] text-white font-bold cursor-pointer
+                active:scale-95">${texto}</button>`;
+    return `
+        <span class="mt-1 inline-flex items-center gap-2 font-poppins font-bold text-[14px]">
+            ${boton(-1, '-', 'Quitar')}<span class="w-4 text-center">${cantidad}</span>${boton(1, '+', 'Agregar')}
+        </span>`;
+}
+
+/**
  * Tipo de arepa y añadidos; vacío si el producto no es una arepa.
  * @param {object} p Producto
  * @param {object} state Opciones elegidas
  * @returns {string} HTML
  */
 function opcionesDeArepa(p, state) {
-    return p.tipo === 'arepa' ? `
-                        <h3 class="font-poppins font-bold text-[17px] text-black mb-1.5">Tipo de arepa</h3>
-                        <div class="flex gap-2 mb-3">
-                            ${Store.TIPOS_AREPA.map(t => `<button type="button" data-set-option="tipo"
-                                data-value="${t.nombre}" class="${claseDeChip(state.tipo === t.nombre)}">${t.nombre}${
-                                    t.ajuste ? ` (${t.ajuste.toLocaleString('en-US')})` : ''
-                                }</button>`).join('')}
-                        </div>
-                        <h3 class="font-poppins font-bold text-[17px] text-black mb-2">Añadidos</h3>
-                        <div class="flex flex-col space-y-2.5 mb-3">
-                            ${Store.ANADIDOS.map(a => UI.Checkbox({
-                                checked: state.addons[a.clave],
-                                label: `${a.nombre} (+${a.precio.toLocaleString('en-US')} COP)`,
-                                extraAttributes: `data-toggle-addon="${a.clave}"`
-                            })).join('')}
-                        </div>
-                    ` : '';
+    if (p.tipo !== 'arepa') return '';
+    const marca = activo => `
+        <span aria-hidden="true" class="w-[26px] h-[26px] shrink-0 rounded-[8px] border-[2px] border-black flex
+            items-center justify-center font-bold text-white ${activo ? 'bg-[#EE5622]' : 'bg-white'}">
+            ${activo ? '✓' : ''}</span>`;
+    const tipos = Store.TIPOS_AREPA.map(t => `
+        <button type="button" data-set-option="tipo" data-value="${t.nombre}"
+            aria-pressed="${state.tipo === t.nombre}" class="cursor-pointer">
+            ${filaConFoto({
+                imagen: t.imagen,
+                nombre: t.nombre,
+                nota: textoDeAjuste(t.ajuste),
+                control: marca(state.tipo === t.nombre)
+            })}
+        </button>`).join('');
+    const anadidos = Store.ANADIDOS.map(a => filaConFoto({
+        imagen: a.imagen,
+        nombre: a.nombre,
+        nota: textoDeAjuste(a.precio),
+        extra: cantidadDeAnadido(a, state.addons[a.clave])
+    })).join('');
+    return `
+        <h3 class="font-poppins font-bold text-[17px] text-black mb-1.5">Tipo de arepa</h3>
+        <div class="flex flex-col gap-2.5 mb-3">${tipos}</div>
+        <h3 class="font-poppins font-bold text-[17px] text-black mb-2">Añadidos</h3>
+        <div class="flex flex-col gap-2.5 mb-3">${anadidos}</div>
+    `;
 }
 
 /**
- * Tamaños; vacío si el producto no es una bebida.
+ * Desplegable de tamaños con lo que suma o resta cada uno; vacío si el producto no es una bebida.
  * @param {object} p Producto
  * @param {object} state Opciones elegidas
  * @returns {string} HTML
  */
 function opcionesDeBebida(p, state) {
-    return p.tipo === 'bebida' ? `
+    if (p.tipo !== 'bebida') return '';
+    const rotulo = nombre => {
+        const { ajuste } = Store.TAMANOS.find(t => t.nombre === nombre);
+        if (!ajuste) return nombre;
+        return `${nombre} (${ajuste > 0 ? '+' : ''}${ajuste.toLocaleString('en-US')})`;
+    };
+    return `
                         <h3 class="font-poppins font-bold text-[17px] text-black mb-1.5">Tamaño</h3>
-                        <div class="flex flex-wrap gap-2 mb-3">
-                            ${Store.TAMANOS.map(t => `<button type="button" data-set-option="tamano"
-                                data-value="${t.nombre}"
-                                class="${claseDeChip(state.tamano === t.nombre)}">${t.nombre}</button>`).join('')}
+                        <div class="mb-3 ${state.tamanoAbierto ? 'min-h-[180px]' : ''}">
+                            ${UI.Dropdown({
+                                id: 'btn-toggle-tamano',
+                                options: Store.TAMANOS.map(t => t.nombre),
+                                selected: state.tamano,
+                                open: state.tamanoAbierto,
+                                optionAttr: 'data-set-option="tamano" data-value',
+                                rotulo
+                            })}
                         </div>
-                    ` : '';
+                    `;
 }
 
 /**
@@ -1991,7 +2054,8 @@ function notaParaCocina(nota) {
                         type="text"
                         value="${esc(nota || '')}"
                         placeholder="Mensaje para cocina"
-                        class="w-full h-[44px] bg-white border-[1.5px] border-black rounded-full px-4 font-poppins
+                        class="w-full h-[44px] shrink-0 bg-white border-[1.5px] border-black rounded-full px-4
+                            font-poppins
                             text-[14px] text-black placeholder-[#9E9E9E] outline-none shadow-sm focus:border-[#EE5622]
                             mb-4"
                     />`;
@@ -2003,8 +2067,8 @@ function notaParaCocina(nota) {
  * @returns {string} HTML
  */
 function barraDeTotal(total) {
-    return `<div class="w-full bg-[#1A1A1A] text-white rounded-[24px] p-3.5 pl-5 pr-3 flex items-center
-                        justify-between shadow-xl select-none">
+    return `<div class="sticky bottom-0 shrink-0 w-full bg-[#1A1A1A] text-white rounded-[24px] p-3.5 pl-5
+                        pr-3 flex items-center justify-between shadow-xl select-none">
                         <div class="flex flex-col">
                             <span class="font-poppins text-[12px] text-[#A0A0A0] block leading-tight">total:</span>
                             <span class="font-poppins font-bold text-[18px] text-white block leading-tight mt-0.5">
@@ -2047,7 +2111,8 @@ const MODALES_DE_PRODUCTO = {
                 justify-center p-4 select-none">
                 <button type="button" class="absolute inset-0 w-full h-full cursor-default" tabindex="-1"
                     aria-label="Cerrar" data-modal-close="true"></button>
-                <div class="relative w-full max-w-[362px] max-h-[92vh] overflow-y-auto no-scrollbar bg-[#EFE9E7]
+                <div data-conserva-scroll
+                    class="relative w-full max-w-[362px] max-h-[92vh] overflow-y-auto no-scrollbar bg-[#EFE9E7]
                     rounded-[28px] border-[2px] border-black p-5 pt-6 pb-5 shadow-2xl flex flex-col z-10">
 
                     <h2 class="font-poppins font-bold text-[25px] text-[#EE5622] leading-tight
@@ -2059,11 +2124,11 @@ const MODALES_DE_PRODUCTO = {
                         ${etiquetasElegidas(etiquetas, state.quantity)}
                     </div>
 
+                    ${selectorDeCantidad(state.quantity)}
+
                     ${opcionesDeArepa(p, state)}
 
                     ${opcionesDeBebida(p, state)}
-
-                    ${selectorDeCantidad(state.quantity)}
 
                     ${notaParaCocina(state.note)}
 
@@ -2556,20 +2621,21 @@ function renderModals() {
 
 
 
+
 // Pantalla principal del menú
 function renderHome() {
     const categories = Store.categories || CATEGORIES;
-
-    // Filtrar productos según el término de búsqueda actual
-    const filteredProducts = Store.searchQuery
-        ? Store.products.filter(p => p.title.toLowerCase().includes(Store.searchQuery.toLowerCase()))
-        : Store.products;
 
     return `
         <div class="w-full min-h-screen bg-[#F2EDEC] flex flex-col select-none pb-32">
 
             <header class="w-full max-w-2xl mx-auto px-4 pt-5 pb-3 flex items-center gap-3">
-                ${UI.SearchBar({ id: 'home-search-input', value: Store.searchQuery })}
+                <button type="button" id="btn-abrir-busqueda" aria-label="Buscar productos"
+                    class="flex-1 h-[54px] bg-[#EFECE8] rounded-full border border-[#E2DDD7] px-4 flex items-center
+                        shadow-sm cursor-pointer">
+                    <span class="mr-3 flex-shrink-0">${Icons.searchOrange('w-7 h-7')}</span>
+                    <span class="font-bagel text-[20px] text-[#D6CCC2] tracking-wide pt-0.5">Buscar</span>
+                </button>
 
                 <button type="button" id="btn-go-admin" title="Acceso Administración" aria-label="Acceso del personal"
                     class="w-[54px] h-[54px] rounded-[18px] border-[2.5px] border-black bg-[#F5F2F0] flex items-center
@@ -2590,7 +2656,7 @@ function renderHome() {
 
             <main class="w-full max-w-2xl mx-auto px-4 space-y-6 mt-3">
                 ${categories.map(cat => {
-                    const items = filteredProducts.filter(p => (p.category || '').toLowerCase() === cat.toLowerCase());
+                    const items = Store.products.filter(p => (p.category || '').toLowerCase() === cat.toLowerCase());
                     if (items.length === 0) return '';
                     return `
                         <section>
@@ -2664,6 +2730,56 @@ function renderCategory() {
                 ` : ''}
             </main>
 
+        </div>
+    `;
+}
+
+
+// ===== screens/search.js =====
+
+
+
+
+// Pantalla de búsqueda: el campo arriba y debajo los productos que coinciden
+
+/**
+ * Deja el texto en minúsculas y sin tildes, para que "cafe" encuentre "Café".
+ * @param {string} texto Texto
+ * @returns {string} Texto comparable
+ */
+function sinTildes(texto) {
+    return texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+}
+
+function renderSearch() {
+    const buscado = sinTildes(Store.searchQuery);
+    const encontrados = buscado ? Store.products.filter(p => sinTildes(p.title).includes(buscado)) : [];
+    const aviso = (texto) => `<p role="status" class="font-poppins text-[15px] text-black/60 text-center
+        py-10">${texto}</p>`;
+    let resultados = aviso('Escribe el nombre de un producto');
+    if (encontrados.length) {
+        resultados = `<div class="grid grid-cols-2 gap-3.5 sm:gap-5">
+            ${encontrados.map(p => UI.ProductCard({ product: p })).join('')}
+        </div>`;
+    } else if (buscado) {
+        resultados = aviso(`No encontramos "${esc(Store.searchQuery)}"`);
+    }
+
+    return `
+        <div class="w-full min-h-screen bg-[#F2EDEC] flex flex-col select-none pb-16">
+            <header class="w-full max-w-2xl mx-auto px-4 pt-5 pb-4">
+                <div class="h-[54px] bg-[#EFECE8] rounded-full border border-[#C9C3BD] px-3 flex items-center
+                    gap-3 shadow-md">
+                    <button type="button" data-action="back-to-home" aria-label="Volver al menú"
+                        class="shrink-0 cursor-pointer active:scale-90">${Icons.arrowBackGreyCircle('w-8 h-8')}</button>
+                    <input id="input-busqueda" type="text" inputmode="search" value="${esc(Store.searchQuery)}"
+                        placeholder="Buscar"
+                        aria-label="Buscar productos" autocomplete="off"
+                        class="w-full bg-transparent font-bagel text-[20px] text-black placeholder-[#D6CCC2]
+                            focus:outline-none tracking-wide pt-0.5" />
+                </div>
+            </header>
+            <main class="w-full max-w-2xl mx-auto px-4">${resultados}</main>
         </div>
     `;
 }
@@ -3396,6 +3512,9 @@ function renderClienteAuth() {
 
 
 // ===== manejadores/comunes.js =====
+
+
+
 // Ayudas que comparten varios manejadores
 
 /**
@@ -3426,6 +3545,33 @@ function liberarBotonConError(boton, errorMsg, texto) {
  */
 function leerCampo(id) {
     return (document.getElementById(id)?.value || '').trim();
+}
+
+/**
+ * Muestra un aviso grande en el centro; se cierra solo o al tocarlo.
+ * @param {'ok'|'no'|'espera'|'cocina'} tipo Qué se está avisando
+ * @param {string} titulo Frase principal
+ * @param {string[]} lineas Detalles debajo del título
+ */
+function mostrarAvisoGrande(tipo, titulo, lineas) {
+    document.getElementById('aviso-grande')?.remove();
+    const aviso = document.createElement('button');
+    aviso.type = 'button';
+    aviso.id = 'aviso-grande';
+    aviso.className = 'fixed inset-0 z-[60] w-full bg-black/50 flex items-center justify-center p-4 cursor-pointer';
+    aviso.innerHTML = `
+        <span role="status" class="w-full max-w-[440px] bg-[#F2EDEC] rounded-[40px] border-[3px] border-black px-7
+            py-8 shadow-2xl flex flex-col items-center gap-3 text-center text-black">
+            ${iconoDeAviso(tipo)}
+            <span class="font-bagel text-[28px] leading-tight">${esc(titulo)}</span>
+            ${lineas.map(l => `<span class="font-poppins text-[16px]">${esc(l)}</span>`).join('')}
+        </span>`;
+    aviso.addEventListener('click', e => {
+        e.stopPropagation();
+        aviso.remove();
+    });
+    document.body.appendChild(aviso);
+    setTimeout(() => aviso.remove(), 3500);
 }
 
 // Notificaciones globales toast
@@ -3631,15 +3777,56 @@ function atenderMesa(boton) {
 }
 
 /**
+ * Cómo se nombra el destino de un pedido en un aviso.
+ * @param {object} pedido Pedido
+ * @returns {string} "Mesa 3", "domicilio" o "para recoger"
+ */
+function destinoDelPedido(pedido) {
+    if (pedido.tipo_pedido === 'Mesa') return `Mesa ${pedido.mesa}`;
+    return pedido.tipo_pedido === 'Domicilio' ? 'domicilio' : 'para recoger';
+}
+
+// Aviso grande de cada acción sobre un pedido: tipo, título y detalles
+const AVISOS_DE_PEDIDO = {
+    aceptar: p => [
+        'cocina',
+        'Producto agregado a la cola de cocina',
+        [`Pedido ${p.id_pedido}, ${destinoDelPedido(p)}, ${p.nombre_cliente}`]
+    ],
+    rechazar: p => [
+        'no',
+        'Pedido rechazado',
+        [`Pedido ${p.id_pedido}, ${destinoDelPedido(p)}, ${p.nombre_cliente}`]
+    ],
+    listo: p => [
+        'ok',
+        'Producto realizado',
+        [
+            `Pedido ${p.id_pedido}, ${destinoDelPedido(p)}, ${p.lineas[0].nombre_producto}`,
+            'Continúe con el siguiente producto en la cola'
+        ]
+    ]
+};
+
+/**
  * Ventas y Cocina: avanza el estado de un pedido.
  * @param {HTMLButtonElement} boton Elemento con data-pedido-accion
  */
 function avanzarPedido(boton) {
     boton.disabled = true;
-    terminarAccionDelPersonal(cambiarEstadoPedido(
-        Number(boton.getAttribute('data-pedido-id')),
-        boton.getAttribute('data-pedido-accion')
-    ));
+    const id = Number(boton.getAttribute('data-pedido-id'));
+    const accion = boton.getAttribute('data-pedido-accion');
+    // El pedido se busca antes de la petición, porque después ya salió de la lista
+    const pedido = Store.personal.pedidos.find(p => p.id_pedido === id);
+    const peticion = cambiarEstadoPedido(id, accion);
+    if (!pedido || !Object.hasOwn(AVISOS_DE_PEDIDO, accion)) {
+        terminarAccionDelPersonal(peticion);
+        return;
+    }
+    peticion
+        .then(() => mostrarAvisoGrande(...AVISOS_DE_PEDIDO[accion](pedido)))
+        .catch(error => showGlobalToast(error.message))
+        .finally(cargarDatosPersonal);
 }
 
 /**
@@ -3847,6 +4034,7 @@ function consultarRango() {
 
 
 
+
 // Componentes globales
 
 
@@ -3860,6 +4048,7 @@ function consultarRango() {
 const PANTALLAS = {
     home: renderHome,
     category: renderCategory,
+    search: renderSearch,
     cart: renderCart,
     admin_auth: renderAdminAuth,
     admin_profiles: renderAdminProfiles,
@@ -3922,8 +4111,11 @@ function renderApp() {
     // Modales y ventanas emergentes
     const modalsHtml = renderModals();
 
-    // Ensamblaje final en el DOM
+    // Ensamblaje final en el DOM; una ventana larga se queda donde la persona la estaba leyendo
+    const desplazado = app.querySelector('[data-conserva-scroll]')?.scrollTop;
     app.innerHTML = `${screenHtml}${navHtml}${modalsHtml}`;
+    const ventana = app.querySelector('[data-conserva-scroll]');
+    if (ventana && desplazado) ventana.scrollTop = desplazado;
     vigilarPantallaPersonal();
 }
 
@@ -3979,17 +4171,24 @@ function verCategoria(boton) {
     Store.setScreen('category');
 }
 
+/** Abre la pantalla de búsqueda vacía y deja el cursor listo para escribir. */
+function abrirBusqueda() {
+    Store.searchQuery = '';
+    Store.setScreen('search');
+    document.getElementById('input-busqueda')?.focus();
+}
+
 /**
- * Filtra el menú y devuelve el cursor al buscador, que se acaba de volver a pintar.
+ * Filtra los productos y devuelve el cursor al buscador, que se acaba de volver a pintar.
  * @param {string} texto Lo escrito en el buscador
  */
 function buscarEnElMenu(texto) {
     Store.searchQuery = texto;
     renderApp();
-    const newInput = document.getElementById('home-search-input');
+    const newInput = document.getElementById('input-busqueda');
     if (newInput) {
         newInput.focus();
-        newInput.setSelectionRange(newInput.value.length, newInput.value.length);
+        newInput.setSelectionRange(texto.length, texto.length);
     }
 }
 
@@ -4042,17 +4241,24 @@ function conservarNotaDeCocina() {
  */
 function elegirOpcion(boton) {
     conservarNotaDeCocina();
+    // Al elegir, el desplegable de tamaños se cierra
+    Store.productModal.tamanoAbierto = false;
     Store.setModalOption(boton.getAttribute('data-set-option'), boton.getAttribute('data-value'));
 }
 
-/**
- * Pone o quita un adicional del producto.
- * @param {Element} boton Elemento con data-toggle-addon
- */
-function alternarAdicional(boton) {
-    const addon = boton.getAttribute('data-toggle-addon');
+/** Abre o cierra el desplegable de tamaños de la bebida. */
+function alternarTamanos() {
     conservarNotaDeCocina();
-    Store.toggleProductAddon(addon);
+    Store.setModalOption('tamanoAbierto', !Store.productModal.tamanoAbierto);
+}
+
+/**
+ * Suma o resta un añadido del producto.
+ * @param {Element} boton Elemento con data-addon y data-addon-delta
+ */
+function cambiarAnadido(boton) {
+    conservarNotaDeCocina();
+    Store.cambiarAnadido(boton.dataset.addon, Number(boton.dataset.addonDelta));
 }
 
 /** Devuelve la cantidad y los adicionales del modal a como estaban. */
@@ -4155,7 +4361,7 @@ function terminarPedidoEnviado(r) {
     Store.cartItems = [];
     Store.setModal(null);
     Store.setScreen('home');
-    showGlobalToast(`Pedido ${r.numero} enviado. Ventas lo revisará en un momento.`);
+    mostrarAvisoGrande('ok', 'Pedido enviado', [`Pedido ${r.numero} enviado. Ventas lo revisará en un momento.`]);
 }
 
 /**
@@ -4501,6 +4707,7 @@ const ACCIONES_DE_CLIC = [
     ['[data-select-profile]', boton => Store.setScreen(boton.getAttribute('data-select-profile'))],
     ['[data-admin-dest]', boton => Store.setScreen(boton.getAttribute('data-admin-dest'))],
     ['[data-select-category]', verCategoria],
+    ['#btn-abrir-busqueda', abrirBusqueda],
     // Menú y carrito
     ['[data-add-product-id]', agregarProducto],
     ['.product-card', tarjeta => abrirOpcionesDeProducto(tarjeta.getAttribute('data-product-id'))],
@@ -4540,7 +4747,8 @@ const ACCIONES_DE_CLIC = [
     ['[data-toast]', boton => showGlobalToast(boton.getAttribute('data-toast'))],
     // Ventanas modales: cerrar, opciones del producto, domicilio y envío
     ['[data-modal-close]', cerrarModal],
-    ['[data-toggle-addon]', alternarAdicional],
+    ['[data-addon-delta]', cambiarAnadido],
+    ['#btn-toggle-tamano', alternarTamanos],
     ['[data-modal-qty-return]', reiniciarCantidad],
     ['[data-modal-qty-delta]', cambiarCantidad],
     ['#btn-modal-confirm-add', confirmarAlCarrito],
@@ -4567,11 +4775,11 @@ function manejarClic(e) {
 // Entrada de texto, formularios y teclado
 
 /**
- * Guarda lo que se escribe: búsqueda del inicio, nota para cocina y nombre en la factura.
+ * Guarda lo que se escribe: búsqueda, nota para cocina y nombre en la factura.
  * @param {Event} e Evento de entrada
  */
 function manejarEntrada(e) {
-    if (e.target.id === 'home-search-input') {
+    if (e.target.id === 'input-busqueda') {
         buscarEnElMenu(e.target.value);
     } else if (e.target.id === 'modal-kitchen-note' && Store.productModal) {
         Store.productModal.note = e.target.value;

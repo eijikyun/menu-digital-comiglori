@@ -1,6 +1,7 @@
 import { Store, esc } from '../../store.js';
 import { UI } from '../uiComponents.js';
-import { ventanaDeAviso, tituloDeAviso, parrafoDeAviso } from './aviso.js';
+import { ventanaDeAviso, tituloDeAviso, parrafoDeAviso, iconoDeAviso, tituloCentrado }
+    from './aviso.js';
 
 /**
  * Campo para unirse a la mesa con el código de 4 dígitos.
@@ -23,7 +24,8 @@ function campoDeCodigoDeMesa() {
 const VISTAS_DE_MESA = {
     Pendiente(m) {
         return `
-                ${tituloDeAviso(`Mesa ${m.numero}`)}
+                ${iconoDeAviso('espera')}
+                ${tituloCentrado(`Mesa ${m.numero}`)}
                 ${parrafoDeAviso(
                     'Le avisamos a Ventas que llegaste. En cuanto abran tu mesa podrás pedir. ' +
                     'Mientras tanto puedes mirar el menú.'
@@ -40,7 +42,8 @@ const VISTAS_DE_MESA = {
     },
     Aprobada(m) {
         return `
-                ${tituloDeAviso(`Mesa ${m.numero} abierta`)}
+                ${iconoDeAviso('ok')}
+                ${tituloCentrado(`Mesa ${m.numero} abierta`)}
                 ${parrafoDeAviso(
                     'Ya puedes pedir desde tu celular. Si tus acompañantes también quieren pedir, ' +
                     'compárteles este código:'
@@ -66,7 +69,8 @@ const VISTAS_DE_MESA = {
     },
     Cerrada(m) {
         return `
-                ${tituloDeAviso('Tu mesa se cerró')}
+                ${iconoDeAviso('no')}
+                ${tituloCentrado('Tu mesa se cerró')}
                 ${parrafoDeAviso(esc(
                     m.mensaje || 'La atención de esta mesa terminó. ' +
                         'Si sigues en el restaurante, escanea de nuevo el QR.'
@@ -134,6 +138,6 @@ export const MODALES_DE_MESA = {
         const m = Store.mesa;
         if (!m) return '';
         const vista = Object.hasOwn(VISTAS_DE_MESA, m.estado) ? m.estado : 'Cerrada';
-        return ventanaDeAviso(VISTAS_DE_MESA[vista](m));
+        return ventanaDeAviso(VISTAS_DE_MESA[vista](m), vista !== 'Unirse');
     }
 };

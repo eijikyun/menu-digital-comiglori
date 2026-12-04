@@ -1,6 +1,6 @@
 import { Store, ROLES } from '../store.js';
 import { iniciarSesion, listarMesas, accionMesa, listarPedidos, cambiarEstadoPedido } from '../api.js';
-import { liberarBotonConError, showGlobalToast } from './comunes.js';
+import { liberarBotonConError, showGlobalToast, mostrarAvisoGrande } from './comunes.js';
 
 // Personal: ingreso, Ventas y Cocina
 
@@ -39,15 +39,56 @@ export function atenderMesa(boton) {
 }
 
 /**
+ * Cómo se nombra el destino de un pedido en un aviso.
+ * @param {object} pedido Pedido
+ * @returns {string} "Mesa 3", "domicilio" o "para recoger"
+ */
+function destinoDelPedido(pedido) {
+    if (pedido.tipo_pedido === 'Mesa') return `Mesa ${pedido.mesa}`;
+    return pedido.tipo_pedido === 'Domicilio' ? 'domicilio' : 'para recoger';
+}
+
+// Aviso grande de cada acción sobre un pedido: tipo, título y detalles
+const AVISOS_DE_PEDIDO = {
+    aceptar: p => [
+        'cocina',
+        'Producto agregado a la cola de cocina',
+        [`Pedido ${p.id_pedido}, ${destinoDelPedido(p)}, ${p.nombre_cliente}`]
+    ],
+    rechazar: p => [
+        'no',
+        'Pedido rechazado',
+        [`Pedido ${p.id_pedido}, ${destinoDelPedido(p)}, ${p.nombre_cliente}`]
+    ],
+    listo: p => [
+        'ok',
+        'Producto realizado',
+        [
+            `Pedido ${p.id_pedido}, ${destinoDelPedido(p)}, ${p.lineas[0].nombre_producto}`,
+            'Continúe con el siguiente producto en la cola'
+        ]
+    ]
+};
+
+/**
  * Ventas y Cocina: avanza el estado de un pedido.
  * @param {HTMLButtonElement} boton Elemento con data-pedido-accion
  */
 export function avanzarPedido(boton) {
     boton.disabled = true;
-    terminarAccionDelPersonal(cambiarEstadoPedido(
-        Number(boton.getAttribute('data-pedido-id')),
-        boton.getAttribute('data-pedido-accion')
-    ));
+    const id = Number(boton.getAttribute('data-pedido-id'));
+    const accion = boton.getAttribute('data-pedido-accion');
+    // El pedido se busca antes de la petición, porque después ya salió de la lista
+    const pedido = Store.personal.pedidos.find(p => p.id_pedido === id);
+    const peticion = cambiarEstadoPedido(id, accion);
+    if (!pedido || !Object.hasOwn(AVISOS_DE_PEDIDO, accion)) {
+        terminarAccionDelPersonal(peticion);
+        return;
+    }
+    peticion
+        .then(() => mostrarAvisoGrande(...AVISOS_DE_PEDIDO[accion](pedido)))
+        .catch(error => showGlobalToast(error.message))
+        .finally(cargarDatosPersonal);
 }
 
 /**

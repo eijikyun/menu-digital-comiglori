@@ -45,17 +45,24 @@ function conservarNotaDeCocina() {
  */
 export function elegirOpcion(boton) {
     conservarNotaDeCocina();
+    // Al elegir, el desplegable de tamaños se cierra
+    Store.productModal.tamanoAbierto = false;
     Store.setModalOption(boton.getAttribute('data-set-option'), boton.getAttribute('data-value'));
 }
 
-/**
- * Pone o quita un adicional del producto.
- * @param {Element} boton Elemento con data-toggle-addon
- */
-export function alternarAdicional(boton) {
-    const addon = boton.getAttribute('data-toggle-addon');
+/** Abre o cierra el desplegable de tamaños de la bebida. */
+export function alternarTamanos() {
     conservarNotaDeCocina();
-    Store.toggleProductAddon(addon);
+    Store.setModalOption('tamanoAbierto', !Store.productModal.tamanoAbierto);
+}
+
+/**
+ * Suma o resta un añadido del producto.
+ * @param {Element} boton Elemento con data-addon y data-addon-delta
+ */
+export function cambiarAnadido(boton) {
+    conservarNotaDeCocina();
+    Store.cambiarAnadido(boton.dataset.addon, Number(boton.dataset.addonDelta));
 }
 
 /** Devuelve la cantidad y los adicionales del modal a como estaban. */
