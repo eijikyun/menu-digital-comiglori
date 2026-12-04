@@ -135,6 +135,15 @@ function cerrarModal() {
 
 // Navegación
 
+/**
+ * Cambia de pantalla y cierra la ventana desde la que se pidió, para que no quede encima.
+ * @param {Element} boton Elemento con data-nav
+ */
+function irAPantalla(boton) {
+    Store.activeModal = null;
+    Store.setScreen(boton.getAttribute('data-nav'));
+}
+
 // Qué hace cada botón con data-action; un valor que no esté aquí no hace nada
 const ACCIONES_DE_BOTON = {
     'back-to-home': () => Store.setScreen('home'),
@@ -588,7 +597,7 @@ function enviarPedidoDelCarrito(boton) {
 // o con alguno de sus padres, por eso el orden importa: varios selectores pueden coincidir.
 const ACCIONES_DE_CLIC = [
     // Navegación
-    ['[data-nav]', boton => Store.setScreen(boton.getAttribute('data-nav'))],
+    ['[data-nav]', irAPantalla],
     ['[data-action]', ejecutarAccionDeBoton],
     ['#btn-go-admin', irAlAccesoDelPersonal],
     ['[data-select-profile]', boton => Store.setScreen(boton.getAttribute('data-select-profile'))],
