@@ -295,34 +295,8 @@ export const Store = {
     // Elementos en el carrito de compras
     cartItems: [],
 
-    // Datos estadísticos para la pantalla de Reportes
-    reportsFilter: 'Mes',
-    reportsStats: {
-        'Día': {
-            total: '300,000-COP',
-            units: '67 productos vendidos',
-            topProduct: 'Arepa con queso',
-            topUnits: '12 unidades'
-        },
-        'Semana': {
-            total: '1,200,000-COP',
-            units: '142 productos vendidos',
-            topProduct: 'Arepa con pollo',
-            topUnits: '28 unidades'
-        },
-        'Mes': {
-            total: '3,000,000-COP',
-            units: '345 productos vendidos',
-            topProduct: 'Arepa con queso',
-            topUnits: '45 unidades'
-        },
-        'Año': {
-            total: '36,000,000-COP',
-            units: '4,120 productos vendidos',
-            topProduct: 'Arepa con queso',
-            topUnits: '540 unidades'
-        }
-    },
+    // Reportes del Administrador: las ventas de hoy y las del filtro; desde y hasta son del rango
+    reportes: { filtro: 'Mes', desde: '', hasta: '', hoy: null, periodo: null, intentado: false, error: null },
 
     // Sistema de Suscripción Reactiva
     listeners: [],

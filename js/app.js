@@ -22,7 +22,7 @@ import {
     eliminarDesdeBoton, actualizarVistaDeImagen
 } from './manejadores/productos.js';
 import {
-    alternarModoEliminar, alternarFiltroDeReportes, elegirFiltroDeReportes
+    alternarModoEliminar, alternarFiltroDeReportes, elegirFiltroDeReportes, consultarRango
 } from './manejadores/inventarioReportes.js';
 
 // Gestión global de eventos
@@ -71,6 +71,7 @@ const ACCIONES_DE_CLIC = [
     // Reportes y roles
     ['#btn-toggle-reports-dropdown', alternarFiltroDeReportes],
     ['[data-select-report-filter]', elegirFiltroDeReportes],
+    ['#btn-consultar-reporte', consultarRango],
     ['[data-toast]', boton => showGlobalToast(boton.getAttribute('data-toast'))],
     // Ventanas modales: cerrar, opciones del producto, domicilio y envío
     ['[data-modal-close]', cerrarModal],

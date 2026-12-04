@@ -103,6 +103,16 @@ export function enviarPedido(pedido) {
 }
 
 /**
+ * Consulta las ventas entre dos fechas. Solo para el Administrador.
+ * @param {string} desde Primer día, AAAA-MM-DD
+ * @param {string} hasta Último día, AAAA-MM-DD
+ * @returns {Promise<{ingresos: number, pedidos: number, unidades: number, masVendidos: object[]}>} Reporte
+ */
+export function consultarVentas(desde, hasta) {
+    return llamarApi(`/reportes/ventas?desde=${desde}&hasta=${hasta}`);
+}
+
+/**
  * Lista las mesas con su estado, para Ventas.
  * @returns {Promise<{mesas: object[]}>} Mesas del restaurante
  */

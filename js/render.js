@@ -20,6 +20,7 @@ import { renderModals } from './components/modals.js';
 import { UI } from './components/uiComponents.js';
 
 import { cargarInventario } from './manejadores/productos.js';
+import { cargarReportes } from './manejadores/inventarioReportes.js';
 import { vigilarPantallaPersonal } from './manejadores/personal.js';
 
 // Pantalla que arma cada valor de Store.currentScreen
@@ -33,7 +34,7 @@ const PANTALLAS = {
     admin_inventory: armarInventario,
     sales: renderSales,
     kitchen: renderKitchen,
-    admin_reports: renderAdminReports,
+    admin_reports: armarReportes,
     admin_roles: renderAdminRoles,
     cliente_auth: renderClienteAuth
 };
@@ -45,6 +46,15 @@ const PANTALLAS = {
 function armarInventario() {
     if (!Store.inventario.intentado) cargarInventario();
     return renderAdminInventory();
+}
+
+/**
+ * Pide las ventas la primera vez que se entra a reportes y arma la pantalla.
+ * @returns {string} HTML de los reportes
+ */
+function armarReportes() {
+    if (!Store.reportes.intentado) cargarReportes();
+    return renderAdminReports();
 }
 
 /** Las pantallas del personal piden sesión y solo se abren si el rol las tiene permitidas. */
@@ -64,8 +74,9 @@ export function renderApp() {
 
     aplicarPermisosDePantalla();
 
-    // El inventario se vuelve a pedir al servidor cada vez que se entra a la pantalla
+    // El inventario y los reportes se vuelven a pedir al servidor cada vez que se entra a la pantalla
     if (Store.currentScreen !== 'admin_inventory') Store.inventario.intentado = false;
+    if (Store.currentScreen !== 'admin_reports') Store.reportes.intentado = false;
 
     // Renderizar la pantalla según el estado actual; un nombre desconocido muestra el inicio
     const armar = Object.hasOwn(PANTALLAS, Store.currentScreen) ? PANTALLAS[Store.currentScreen] : renderHome;

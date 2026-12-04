@@ -448,22 +448,6 @@ export const UI = {
         `;
     },
 
-    // Tarjeta de cifra para los reportes
-    StatCard({ label, value, detail, valueFont = 'bagel' }) {
-        const fuente = valueFont === 'bagel'
-            ? 'font-bagel text-[18px] sm:text-[20px] lg:text-[32px]'
-            : 'font-poppins font-bold text-[13px] sm:text-[14px] lg:text-[17px]';
-        return `
-            <div class="min-h-[135px] lg:min-h-[190px] bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-4
-                lg:p-6 shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col justify-start select-none">
-                <span class="font-bagel text-black text-[14px] lg:text-[18px] leading-tight">${label}</span>
-                <span class="${fuente} text-black mt-1 leading-tight">${value}</span>
-                <span class="font-poppins text-black text-[12px] sm:text-[13px] lg:text-[16px] mt-1 font-normal
-                    leading-tight">${detail}</span>
-            </div>
-        `;
-    },
-
     // Menú desplegable para elegir una opción
     Dropdown({ id, options, selected, open = false, optionAttr }) {
         return `
