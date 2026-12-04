@@ -272,6 +272,8 @@ export const Store = {
     personal: { mesas: [], pedidos: [], cargado: false },
     // Pedido que Cocina tocó en la cola; sin elegir, el actual es el más antiguo
     pedidoDeCocina: null,
+    // Lista que Ventas está viendo: pendientes, mesas o listos
+    pestanaVentas: 'pendientes',
 
     // Lista dinámica de categorías
     categories: [...CATEGORIES],

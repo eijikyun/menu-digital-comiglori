@@ -16,7 +16,9 @@ import {
     unirseConCodigo, olvidarMesa, procesarCodigoMesa, vigilarMesa, iniciarEscaner, cerrarModal
 } from './manejadores/mesas.js';
 import { cambiarModoDeCuenta, enviarCuentaDeCliente } from './manejadores/cuenta.js';
-import { atenderMesa, avanzarPedido, elegirPedidoDeCocina, ingresarPersonal } from './manejadores/personal.js';
+import {
+    atenderMesa, avanzarPedido, elegirPedidoDeCocina, elegirPestanaDeVentas, ingresarPersonal
+} from './manejadores/personal.js';
 import {
     cargarMenu, ajustarExistencias, cambiarEstadoDeProducto, guardarProducto, reintentarInventario, editarProducto,
     eliminarDesdeBoton, actualizarVistaDeImagen
@@ -56,6 +58,7 @@ const ACCIONES_DE_CLIC = [
     ['[data-mesa-accion]', atenderMesa],
     ['[data-pedido-accion]', avanzarPedido],
     ['[data-pedido-elegir]', elegirPedidoDeCocina],
+    ['[data-ventas-pestana]', elegirPestanaDeVentas],
     ['#btn-admin-auth-submit', ingresarPersonal],
     // Inventario
     ['#btn-inventory-toggle-delete', alternarModoEliminar],

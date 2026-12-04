@@ -51,6 +51,15 @@ export function avanzarPedido(boton) {
 }
 
 /**
+ * Ventas: cambia entre pedidos por aceptar, mesas y listos.
+ * @param {Element} boton Botón con data-ventas-pestana
+ */
+export function elegirPestanaDeVentas(boton) {
+    Store.pestanaVentas = boton.getAttribute('data-ventas-pestana');
+    Store.notify();
+}
+
+/**
  * Cocina: deja como actual el pedido que se tocó en la cola.
  * @param {Element} tarjeta Tarjeta con data-pedido-elegir
  */

@@ -536,6 +536,8 @@ const Store = {
     personal: { mesas: [], pedidos: [], cargado: false },
     // Pedido que Cocina tocó en la cola; sin elegir, el actual es el más antiguo
     pedidoDeCocina: null,
+    // Lista que Ventas está viendo: pendientes, mesas o listos
+    pestanaVentas: 'pendientes',
 
     // Lista dinámica de categorías
     categories: [...CATEGORIES],
@@ -1068,6 +1070,18 @@ function eliminarProducto(id) {
 
 
 // Componentes reutilizables de la interfaz de Comiglori
+/**
+ * Hora corta de un pedido, como en el diseño: 3:50pm.
+ * @param {string} fecha Fecha del pedido
+ * @returns {string} Hora
+ */
+function horaCorta(fecha) {
+    return new Date(fecha)
+        .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+        .replace(/\s/g, '')
+        .toLowerCase();
+}
+
 const UI = {
     // Encabezado con botón de regreso: naranja para el cliente, negro para el personal
     Header({ title, backAction, backLabel = 'Volver', variant = 'admin' }) {
@@ -1132,7 +1146,8 @@ const UI = {
         const colores = {
             orange: 'bg-[#EE5622] hover:bg-[#d94716]',
             burgundy: 'bg-[#581E19] hover:bg-[#451612]',
-            dark: 'bg-[#3B1513] hover:bg-[#2d100e]'
+            dark: 'bg-[#3B1513] hover:bg-[#2d100e]',
+            white: 'bg-white hover:bg-[#f1f1f1] !text-black'
         };
         const tamanos = {
             lg: 'h-[54px] lg:h-[78px] rounded-full border-[2.5px] font-bagel text-[20px] lg:text-[30px] ' +
@@ -1310,33 +1325,66 @@ const UI = {
         `;
     },
 
-    // Tarjeta de pedido para Ventas: aceptar, rechazar o entregar
+    // Pedido por aceptar: foto del primer producto, datos del cliente y los botones al lado
+    PendingOrderCard({ order }) {
+        const [primera, ...resto] = order.lineas;
+        const mas = resto.length ? ` y ${resto.length} más` : '';
+        const destinos = {
+            Mesa: `Mesa ${order.mesa}, sin envío`,
+            Domicilio: esc(order.direccion_entrega),
+            Recoger: 'Para recoger'
+        };
+        const lineas = order.lineas.map(l => {
+            const detalle = [resto.length ? l.nombre_producto : '', l.opciones].filter(Boolean).join(', ');
+            const nota = l.nota ? `<span class="block text-[#B23A12]">Nota: ${esc(l.nota)}</span>` : '';
+            return `<li>${l.cantidad} x ${esc(detalle || l.nombre_producto)}${nota}</li>`;
+        }).join('');
+        const boton = (label, accion, variant) => UI.Button({
+            label,
+            variant,
+            size: 'sm',
+            attrs: `data-pedido-accion="${accion}" data-pedido-id="${order.id_pedido}"`,
+            extraClasses: 'w-[110px] lg:w-[130px]'
+        });
+        return `
+            <article data-sales-order-id="${order.id_pedido}"
+                class="w-[300px] lg:w-[400px] bg-[#EFE9E7] rounded-[36px] border-[2.5px] border-black p-5
+                    shadow-[0_8px_20px_rgba(0,0,0,0.35)] flex flex-col gap-1 flex-shrink-0 snap-start
+                    font-poppins text-black text-[15px] lg:text-[18px]">
+                <div class="flex items-start justify-between gap-3 mb-1">
+                    <img src="${esc(primera.imagen)}" alt="" class="w-[140px] lg:w-[170px] h-[90px] lg:h-[104px]
+                        object-cover rounded-[14px]" />
+                    <div class="flex flex-col gap-2">
+                        ${boton('Aceptar', 'aceptar', 'orange')}
+                        ${boton('Rechazar', 'rechazar', 'dark')}
+                    </div>
+                </div>
+                <div>${UI.Tag({ text: order.tipo_pedido })}</div>
+                <h3 class="font-bold text-[19px] lg:text-[24px] leading-tight">
+                    ${esc(primera.nombre_producto)}${mas}</h3>
+                <p class="font-bold text-[#EE5622]">Pedido ${order.id_pedido}</p>
+                <p>Cliente: ${esc(order.nombre_cliente)}</p>
+                <p>${horaCorta(order.fecha)}</p>
+                <ul>${lineas}</ul>
+                <p>${destinos[order.tipo_pedido]}</p>
+                <p class="font-bold">Total: ${precioCOP(order.total)}</p>
+            </article>
+        `;
+    },
+
+    // Tarjeta de pedido listo para Ventas: se marca como entregado
     SalesOrderCard({ order }) {
         const destino = order.tipo_pedido === 'Mesa'
             ? `Mesa ${order.mesa}`
             : order.tipo_pedido === 'Domicilio' ? `Domicilio: ${esc(order.direccion_entrega)}` : 'Para recoger';
-        const hora = new Date(order.fecha).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
-        const acciones = order.estado === 'Pendiente'
-            ? `${UI.Button({
-                label: 'Aceptar',
-                size: 'md',
-                attrs: `data-pedido-accion="aceptar" data-pedido-id="${order.id_pedido}"`,
-                extraClasses: 'flex-1'
-            })}
-               ${UI.Button({
-                   label: 'Rechazar',
-                   variant: 'dark',
-                   size: 'md',
-                   attrs: `data-pedido-accion="rechazar" data-pedido-id="${order.id_pedido}"`,
-                   extraClasses: 'flex-1'
-               })}`
-            : UI.Button({
-                label: 'Entregado',
-                variant: 'burgundy',
-                size: 'md',
-                attrs: `data-pedido-accion="entregar" data-pedido-id="${order.id_pedido}"`,
-                extraClasses: 'flex-1'
-            });
+        const hora = horaCorta(order.fecha);
+        const acciones = UI.Button({
+            label: 'Entregado',
+            variant: 'burgundy',
+            size: 'md',
+            attrs: `data-pedido-accion="entregar" data-pedido-id="${order.id_pedido}"`,
+            extraClasses: 'flex-1'
+        });
         return `
             <article data-sales-order-id="${order.id_pedido}"
                 class="w-[290px] lg:w-[360px] bg-[#EFE9E7] rounded-[28px] border-[2.5px] border-black p-4
@@ -1347,7 +1395,7 @@ const UI = {
                             leading-tight">Pedido ${order.id_pedido}</h3>
                         <p class="font-poppins text-[14px] text-black">${esc(order.nombre_cliente)} · ${hora}</p>
                     </div>
-                    ${UI.Tag({ text: order.estado === 'Listo' ? 'Listo' : order.tipo_pedido })}
+                    ${UI.Tag({ text: 'Listo' })}
                 </header>
                 <p class="font-poppins font-bold text-[15px] text-[#EE5622]">${destino}</p>
                 ${UI.LineasPedido({ lineas: order.lineas })}
@@ -1361,10 +1409,7 @@ const UI = {
     KitchenCard({ order, elegido }) {
         const [primera, ...resto] = order.lineas;
         const mas = resto.length ? ` y ${resto.length} más` : '';
-        const hora = new Date(order.fecha)
-            .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
-            .replace(/\s/g, '')
-            .toLowerCase();
+        const hora = horaCorta(order.fecha);
         return `
             <button type="button" data-pedido-elegir="${order.id_pedido}" aria-pressed="${elegido}"
                 class="w-[220px] lg:w-[300px] bg-[#EFE9E7] rounded-[28px] border-[2.5px] border-black p-2.5 text-left
@@ -2914,7 +2959,23 @@ function renderAdminInventory() {
 
 
 
-// Pantalla de Ventas: mesas por abrir, pedidos por aceptar y pedidos listos para entregar
+/**
+ * Botones para cambiar entre las tres listas, con cuántos elementos esperan en cada una.
+ * @param {string} activa Lista que se está viendo
+ * @param {{id: string, texto: string}[]} pestanas Las tres listas
+ * @returns {string} HTML
+ */
+function barraDePestanas(activa, pestanas) {
+    return pestanas.map(p => UI.Button({
+        label: p.texto,
+        variant: p.id === activa ? 'orange' : 'white',
+        size: 'sm',
+        attrs: `data-ventas-pestana="${p.id}" aria-pressed="${p.id === activa}"`,
+        extraClasses: 'px-4'
+    })).join('');
+}
+
+// Pantalla de Ventas: pedidos por aceptar, mesas por abrir y pedidos listos para entregar
 function renderSales() {
     const { pedidos, cargado } = Store.personal;
     // Primero las mesas que piden apertura, luego las ocupadas
@@ -2922,38 +2983,48 @@ function renderSales() {
     const mesas = [...Store.personal.mesas].sort((x, y) => orden[x.estado] - orden[y.estado] || x.numero - y.numero);
     const pendientes = pedidos.filter(p => p.estado === 'Pendiente');
     const listos = pedidos.filter(p => p.estado === 'Listo');
-    const fila = 'w-full flex flex-nowrap sm:flex-wrap items-start gap-4 overflow-x-auto sm:overflow-visible px-6 ' +
-        'py-2 snap-x no-scrollbar';
-    const vacio = (texto) => `<p class="font-poppins text-white text-[15px] px-6">${texto}</p>`;
+    const vacio = (texto) => `<p class="font-poppins text-white text-[15px]">${texto}</p>`;
+    const porAprobar = mesas.filter(m => m.estado === 'Solicitada').length;
+    const cargando = cargado ? '' : 'Cargando pedidos...';
+
+    const listas = {
+        pendientes: {
+            titulo: 'Pedidos',
+            nota: 'Recuerda verificar bien los pedidos',
+            texto: `Pedidos por aceptar (${pendientes.length})`,
+            tarjetas: pendientes.map(order => UI.PendingOrderCard({ order })).join('')
+                || vacio(cargando || 'No hay pedidos pendientes')
+        },
+        mesas: {
+            titulo: 'Mesas',
+            nota: 'Aprueba la mesa solo si ves a alguien sentado',
+            texto: `Mesas (${porAprobar} por aprobar)`,
+            tarjetas: mesas.map(mesa => UI.MesaCard({ mesa })).join('')
+        },
+        listos: {
+            titulo: 'Listos para entregar',
+            texto: `Listos para entregar (${listos.length})`,
+            tarjetas: listos.map(order => UI.SalesOrderCard({ order })).join('') || vacio('Nada listo por ahora')
+        }
+    };
+    const activa = listas[Store.pestanaVentas];
 
     const content = `
-        <section class="mb-6">
-            <div class="px-6 mb-3">${UI.SectionTitle({
-                text: 'Mesas',
-                subtitle: 'Aprueba la mesa solo si ves a alguien sentado'
-            })}</div>
-            <div class="${fila}">
-                ${mesas.map(mesa => UI.MesaCard({ mesa })).join('')}
-            </div>
-        </section>
-
-        <section class="mb-6">
-            <div class="px-6 mb-3">${UI.SectionTitle({ text: 'Pedidos por aceptar' })}</div>
-            <div class="${fila}">
-                ${pendientes.map(order => UI.SalesOrderCard({ order })).join('')
-                    || vacio(cargado ? 'No hay pedidos pendientes' : 'Cargando pedidos...')}
-            </div>
-        </section>
-
-        <section>
-            <div class="px-6 mb-3">${UI.SectionTitle({ text: 'Listos para entregar' })}</div>
-            <div class="${fila}">
-                ${listos.map(order => UI.SalesOrderCard({ order })).join('') || vacio('Nada listo por ahora')}
-            </div>
-        </section>
+        <div class="px-4 sm:px-6 mb-4 flex flex-wrap items-center gap-3">
+            ${UI.SectionTitle({ text: activa.titulo, subtitle: activa.nota })}
+            ${barraDePestanas(Store.pestanaVentas, Object.entries(listas).map(([id, l]) => ({ id, texto: l.texto })))}
+        </div>
+        <div class="w-full flex flex-wrap items-start gap-4 lg:gap-6 px-4 sm:px-6 py-2">
+            ${activa.tarjetas}
+        </div>
     `;
 
-    return UI.AdminLayout({ title: 'Ventas', ...salidaDelPersonal(), content });
+    return UI.AdminLayout({
+        title: 'Ventas',
+        ...salidaDelPersonal(),
+        content,
+        contentClass: 'items-stretch justify-start pt-7 pb-16'
+    });
 }
 
 
@@ -3569,6 +3640,15 @@ function avanzarPedido(boton) {
         Number(boton.getAttribute('data-pedido-id')),
         boton.getAttribute('data-pedido-accion')
     ));
+}
+
+/**
+ * Ventas: cambia entre pedidos por aceptar, mesas y listos.
+ * @param {Element} boton Botón con data-ventas-pestana
+ */
+function elegirPestanaDeVentas(boton) {
+    Store.pestanaVentas = boton.getAttribute('data-ventas-pestana');
+    Store.notify();
 }
 
 /**
@@ -4439,6 +4519,7 @@ const ACCIONES_DE_CLIC = [
     ['[data-mesa-accion]', atenderMesa],
     ['[data-pedido-accion]', avanzarPedido],
     ['[data-pedido-elegir]', elegirPedidoDeCocina],
+    ['[data-ventas-pestana]', elegirPestanaDeVentas],
     ['#btn-admin-auth-submit', ingresarPersonal],
     // Inventario
     ['#btn-inventory-toggle-delete', alternarModoEliminar],
