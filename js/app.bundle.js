@@ -534,6 +534,8 @@ const Store = {
     mesa: null,
     // Datos que el personal consulta al servidor: mesas y pedidos
     personal: { mesas: [], pedidos: [], cargado: false },
+    // Pedido que Cocina tocó en la cola; sin elegir, el actual es el más antiguo
+    pedidoDeCocina: null,
 
     // Lista dinámica de categorías
     categories: [...CATEGORIES],
@@ -1355,26 +1357,25 @@ const UI = {
         `;
     },
 
-    // Tarjeta de comanda en cocina con su botón de listo
-    KitchenCard({ order }) {
-        const destino = order.tipo_pedido === 'Mesa' ? `Mesa ${order.mesa}` : order.tipo_pedido;
+    // Tarjeta de la cola de cocina: foto, producto y hora; al tocarla queda como pedido actual
+    KitchenCard({ order, elegido }) {
+        const [primera, ...resto] = order.lineas;
+        const mas = resto.length ? ` y ${resto.length} más` : '';
+        const hora = new Date(order.fecha)
+            .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+            .replace(/\s/g, '')
+            .toLowerCase();
         return `
-            <article data-kitchen-order-id="${order.id_pedido}"
-                class="w-[260px] lg:w-[320px] bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-4
-                    shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col gap-3 flex-shrink-0 select-none snap-start">
-                <header class="flex items-center justify-between">
-                    <h3 class="font-bagel text-black text-[20px] lg:text-[24px]
-                        leading-tight">Pedido ${order.id_pedido}</h3>
-                    ${UI.Tag({ text: destino })}
-                </header>
-                ${UI.LineasPedido({ lineas: order.lineas })}
-                ${UI.Button({
-                    label: 'Marcar listo',
-                    size: 'md',
-                    attrs: `data-pedido-accion="listo" data-pedido-id="${order.id_pedido}"`,
-                    extraClasses: 'w-full'
-                })}
-            </article>
+            <button type="button" data-pedido-elegir="${order.id_pedido}" aria-pressed="${elegido}"
+                class="w-[220px] lg:w-[300px] bg-[#EFE9E7] rounded-[28px] border-[2.5px] border-black p-2.5 text-left
+                    shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col flex-shrink-0 snap-start cursor-pointer
+                    ${elegido ? 'outline outline-[6px] outline-white' : ''}">
+                <img src="${esc(primera.imagen)}" alt="" class="w-full h-[130px] lg:h-[180px] object-cover
+                    rounded-[20px]" />
+                <span class="font-poppins font-bold text-black text-[16px] lg:text-[20px] leading-tight mt-2 px-1">
+                    ${esc(primera.nombre_producto)}${mas}</span>
+                <span class="font-poppins font-bold text-[#EE5622] text-[15px] lg:text-[18px] px-1">${hora}</span>
+            </button>
         `;
     },
 
@@ -2961,32 +2962,65 @@ function renderSales() {
 
 
 // Pantalla de Cocina: pedidos aceptados por Ventas, del más antiguo al más nuevo
+
+/**
+ * Una línea del pedido actual con su cantidad, sus opciones y la nota del cliente.
+ * @param {object} linea Línea del pedido
+ * @returns {string} HTML
+ */
+function lineaDelActual(linea) {
+    const unidades = `${linea.cantidad} ${linea.cantidad === 1 ? 'unidad' : 'unidades'}`;
+    const opciones = linea.opciones ? `, ${esc(linea.opciones)}` : '';
+    const nota = linea.nota ? `<span class="block text-[#FFB59A]">Nota: ${esc(linea.nota)}</span>` : '';
+    return `<li><b>${esc(linea.nombre_producto)}</b>: ${unidades}${opciones}${nota}</li>`;
+}
+
+/**
+ * Detalle del pedido elegido y el botón grande para marcarlo.
+ * @param {object} pedido Pedido actual
+ * @returns {string} HTML
+ */
+function pedidoActual(pedido) {
+    const destino = pedido.tipo_pedido === 'Mesa' ? `Mesa ${pedido.mesa}` : pedido.tipo_pedido;
+    return `
+        <section aria-live="polite" class="mx-4 sm:mx-6 mt-4 max-w-[800px] bg-black rounded-[40px] px-6 py-4
+            text-white shadow-lg">
+            <h2 class="font-bagel text-[22px] lg:text-[30px] leading-tight">Actual:
+                <span class="text-[#EE5622] uppercase">${esc(pedido.lineas[0].nombre_producto)}</span></h2>
+            <p class="font-poppins font-bold text-[14px] lg:text-[16px]">
+                Pedido ${pedido.id_pedido}, ${esc(destino)}</p>
+            <ul class="font-poppins text-[14px] lg:text-[16px]">${pedido.lineas.map(lineaDelActual).join('')}</ul>
+        </section>
+        <button type="button" data-pedido-accion="listo" data-pedido-id="${pedido.id_pedido}"
+            class="self-center mt-5 bg-[#EE5622] text-white font-poppins font-bold text-[22px] lg:text-[30px]
+                rounded-[24px] border-[6px] border-black px-8 lg:px-16 py-4 shadow-lg cursor-pointer
+                active:scale-95 transition-transform">Marcar Realizado</button>
+    `;
+}
+
 function renderKitchen() {
     const { pedidos, cargado } = Store.personal;
+    // Si el elegido ya salió de la cola, el actual vuelve a ser el más antiguo
+    const actual = pedidos.find(p => p.id_pedido === Store.pedidoDeCocina) || pedidos[0];
 
-    const content = `
-        <div class="w-full px-6 mb-4">
-            ${UI.SectionTitle({
-                text: 'Pedidos en preparación',
-                subtitle: 'El primero de la izquierda es el más antiguo'
-            })}
+    const cola = `
+        <div class="w-full flex items-start gap-4 lg:gap-6 overflow-x-auto px-4 sm:px-6 py-3 snap-x scroll-px-4 sm:scroll-px-6 no-scrollbar">
+            ${pedidos.map(order => UI.KitchenCard({ order, elegido: order === actual })).join('')}
         </div>
-
-        <div class="w-full flex flex-nowrap sm:flex-wrap items-start justify-start gap-4 overflow-x-auto
-            sm:overflow-visible px-6 py-2 snap-x snap-mandatory no-scrollbar">
-            ${pedidos.map(order => UI.KitchenCard({ order })).join('')}
-
-            ${pedidos.length === 0 ? `
-                <p class="w-full text-center py-12 font-bagel text-white text-[20px]
-                    drop-shadow-md">${cargado ? 'No hay pedidos en preparación' : 'Cargando pedidos...'}</p>
-            ` : ''}
-        </div>
+        ${actual ? pedidoActual(actual) : ''}
+    `;
+    const vacio = `
+        <p class="w-full text-center py-12 font-bagel text-white text-[20px] drop-shadow-md">
+            ${cargado ? 'No hay pedidos en preparación' : 'Cargando pedidos...'}</p>
     `;
 
     return UI.AdminLayout({
         title: 'Cocina',
         ...salidaDelPersonal(),
-        content,
+        content: `
+            <div class="px-4 sm:px-6 mb-2">${UI.SectionTitle({ text: 'Pedidos' })}</div>
+            ${actual ? cola : vacio}
+        `,
         contentClass: 'items-stretch justify-start pt-7 pb-16'
     });
 }
@@ -3535,6 +3569,15 @@ function avanzarPedido(boton) {
         Number(boton.getAttribute('data-pedido-id')),
         boton.getAttribute('data-pedido-accion')
     ));
+}
+
+/**
+ * Cocina: deja como actual el pedido que se tocó en la cola.
+ * @param {Element} tarjeta Tarjeta con data-pedido-elegir
+ */
+function elegirPedidoDeCocina(tarjeta) {
+    Store.pedidoDeCocina = Number(tarjeta.getAttribute('data-pedido-elegir'));
+    Store.notify();
 }
 
 /**
@@ -4395,6 +4438,7 @@ const ACCIONES_DE_CLIC = [
     // Personal
     ['[data-mesa-accion]', atenderMesa],
     ['[data-pedido-accion]', avanzarPedido],
+    ['[data-pedido-elegir]', elegirPedidoDeCocina],
     ['#btn-admin-auth-submit', ingresarPersonal],
     // Inventario
     ['#btn-inventory-toggle-delete', alternarModoEliminar],

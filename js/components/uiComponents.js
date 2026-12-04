@@ -292,26 +292,25 @@ export const UI = {
         `;
     },
 
-    // Tarjeta de comanda en cocina con su botón de listo
-    KitchenCard({ order }) {
-        const destino = order.tipo_pedido === 'Mesa' ? `Mesa ${order.mesa}` : order.tipo_pedido;
+    // Tarjeta de la cola de cocina: foto, producto y hora; al tocarla queda como pedido actual
+    KitchenCard({ order, elegido }) {
+        const [primera, ...resto] = order.lineas;
+        const mas = resto.length ? ` y ${resto.length} más` : '';
+        const hora = new Date(order.fecha)
+            .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+            .replace(/\s/g, '')
+            .toLowerCase();
         return `
-            <article data-kitchen-order-id="${order.id_pedido}"
-                class="w-[260px] lg:w-[320px] bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-4
-                    shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col gap-3 flex-shrink-0 select-none snap-start">
-                <header class="flex items-center justify-between">
-                    <h3 class="font-bagel text-black text-[20px] lg:text-[24px]
-                        leading-tight">Pedido ${order.id_pedido}</h3>
-                    ${UI.Tag({ text: destino })}
-                </header>
-                ${UI.LineasPedido({ lineas: order.lineas })}
-                ${UI.Button({
-                    label: 'Marcar listo',
-                    size: 'md',
-                    attrs: `data-pedido-accion="listo" data-pedido-id="${order.id_pedido}"`,
-                    extraClasses: 'w-full'
-                })}
-            </article>
+            <button type="button" data-pedido-elegir="${order.id_pedido}" aria-pressed="${elegido}"
+                class="w-[220px] lg:w-[300px] bg-[#EFE9E7] rounded-[28px] border-[2.5px] border-black p-2.5 text-left
+                    shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col flex-shrink-0 snap-start cursor-pointer
+                    ${elegido ? 'outline outline-[6px] outline-white' : ''}">
+                <img src="${esc(primera.imagen)}" alt="" class="w-full h-[130px] lg:h-[180px] object-cover
+                    rounded-[20px]" />
+                <span class="font-poppins font-bold text-black text-[16px] lg:text-[20px] leading-tight mt-2 px-1">
+                    ${esc(primera.nombre_producto)}${mas}</span>
+                <span class="font-poppins font-bold text-[#EE5622] text-[15px] lg:text-[18px] px-1">${hora}</span>
+            </button>
         `;
     },
 

@@ -51,6 +51,15 @@ export function avanzarPedido(boton) {
 }
 
 /**
+ * Cocina: deja como actual el pedido que se tocó en la cola.
+ * @param {Element} tarjeta Tarjeta con data-pedido-elegir
+ */
+export function elegirPedidoDeCocina(tarjeta) {
+    Store.pedidoDeCocina = Number(tarjeta.getAttribute('data-pedido-elegir'));
+    Store.notify();
+}
+
+/**
  * Inicio de sesión del personal contra el servidor.
  * @param {HTMLButtonElement} boton Botón Ingresar
  */

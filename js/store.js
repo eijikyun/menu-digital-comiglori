@@ -270,6 +270,8 @@ export const Store = {
     mesa: null,
     // Datos que el personal consulta al servidor: mesas y pedidos
     personal: { mesas: [], pedidos: [], cargado: false },
+    // Pedido que Cocina tocó en la cola; sin elegir, el actual es el más antiguo
+    pedidoDeCocina: null,
 
     // Lista dinámica de categorías
     categories: [...CATEGORIES],
