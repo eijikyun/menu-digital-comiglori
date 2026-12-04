@@ -61,6 +61,37 @@
 
     <build>
         <plugins>
+            <!-- Copia los estilos y las fotos del proyecto principal, para no tenerlos repetidos -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copiar-estilos-e-imagenes</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.outputDirectory}/static</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${project.basedir}/../backend/src/public</directory>
+                                    <targetPath>estatico</targetPath>
+                                </resource>
+                                <resource>
+                                    <directory>${project.basedir}/../assets</directory>
+                                    <targetPath>assets</targetPath>
+                                    <includes>
+                                        <include>ic_comiglori_logo.png</include>
+                                        <include>productos/**</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
