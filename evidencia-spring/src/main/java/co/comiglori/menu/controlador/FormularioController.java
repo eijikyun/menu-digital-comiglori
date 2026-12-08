@@ -6,7 +6,6 @@ import co.comiglori.menu.servicio.ProductoService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
 import org.springframework.stereotype.Controller;
@@ -66,7 +65,7 @@ public class FormularioController {
         form.setDescripcion(producto.getDescripcion());
         form.setSubcategoria(producto.getSubcategoria());
         form.setTipo(producto.getTipo());
-        form.setPrecio(producto.getPrecio().intValue());
+        form.setPrecio(producto.getPrecio());
         form.setStock(producto.getStock());
         form.setIdCategoria(producto.getCategoria().getId());
         modelo.addAttribute("form", form);
@@ -114,7 +113,7 @@ public class FormularioController {
         producto.setDescripcion(vacioComoNulo(form.getDescripcion()));
         producto.setSubcategoria(vacioComoNulo(form.getSubcategoria()));
         producto.setTipo(form.getTipo());
-        producto.setPrecio(BigDecimal.valueOf(form.getPrecio()));
+        producto.setPrecio(form.getPrecio());
         producto.setStock(form.getStock() == null ? 0 : form.getStock());
         producto.setCategoria(servicio.buscarCategoria(form.getIdCategoria()));
         // La foto se guarda al final, así un formulario con errores no deja archivos sueltos

@@ -75,7 +75,7 @@
             </div>
             <div class="campo">
                 <label for="precio">Precio en pesos</label>
-                <form:input path="precio" inputmode="numeric" placeholder="0000-COP"/>
+                <form:input path="precio" inputmode="decimal" placeholder="0000-COP"/>
                 <form:errors path="precio" cssClass="error"/>
             </div>
             <div class="campo">

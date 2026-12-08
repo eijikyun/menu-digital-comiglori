@@ -104,7 +104,7 @@
                     <a class="producto-datos" href="${editar}">
                         <h3><c:out value="${producto.nombre}"/></h3>
                         <span class="precio">
-                            <fmt:formatNumber value="${producto.precio}" pattern="#,##0"/>-COP
+                            <fmt:formatNumber value="${producto.precio}" pattern="#,##0.##"/>-COP
                         </span>
                     </a>
                     <c:if test="${eliminando}">

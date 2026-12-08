@@ -54,7 +54,7 @@ Nombres: paquetes en minúscula, clases en `PascalCase`, métodos y variables en
 | Subcategoría | Máximo 50 caracteres, con los mismos signos del nombre |
 | Tipo | Arepa, Bebida o Simple |
 | Categoría | Debe existir y estar activa |
-| Precio | Número entero de 1 a 1000000 |
+| Precio | Número de 1 a 1000000, con máximo 2 decimales |
 | Stock | Número entero de 0 a 100000 |
 | Foto | Obligatoria al crear, JPG o PNG de máximo 2 MB. Se revisa el contenido, no solo el nombre |
 
@@ -76,6 +76,11 @@ Las rutas por defecto del script son las del equipo de desarrollo. En otro equip
 `-Jdk`, `-Maven`, `-Repositorio` y `-RutaEnv`.
 
 Abrir `http://127.0.0.1:8086/menu/`. Para detener, `Ctrl+C`.
+
+## Pruebas automáticas
+
+Están en `src/test` y usan JUnit 5 y Mockito. No necesitan la base de datos. Se ejecutan desde esta carpeta con
+`mvn test`.
 
 ## Fotos subidas
 

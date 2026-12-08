@@ -1,10 +1,14 @@
 package co.comiglori.menu.controlador;
 
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
 
 /** Lo que se escribe en el formulario de producto. Las anotaciones son las validaciones de cada campo. */
 public class ProductoForm {
@@ -29,10 +33,12 @@ public class ProductoForm {
     @Pattern(regexp = "Arepa|Bebida|Simple", message = "El tipo debe ser Arepa, Bebida o Simple")
     private String tipo = "Simple";
 
+    /** BigDecimal, igual que el DECIMAL(10,2) de la base, para no perder los centavos. */
     @NotNull(message = "Escribe el precio en pesos")
-    @Min(value = 1, message = "El precio debe ser mayor que 0")
-    @Max(value = 1_000_000, message = "El precio no puede pasar de 1000000")
-    private Integer precio;
+    @DecimalMin(value = "1", message = "El precio debe ser mayor que 0")
+    @DecimalMax(value = "1000000", message = "El precio no puede pasar de 1000000")
+    @Digits(integer = 7, fraction = 2, message = "El precio puede tener máximo 2 decimales")
+    private BigDecimal precio;
 
     /** Un stock vacío se toma como 0. */
     @Min(value = 0, message = "El stock no puede ser negativo")
@@ -77,11 +83,11 @@ public class ProductoForm {
         this.tipo = tipo;
     }
 
-    public Integer getPrecio() {
+    public BigDecimal getPrecio() {
         return precio;
     }
 
-    public void setPrecio(Integer precio) {
+    public void setPrecio(BigDecimal precio) {
         this.precio = precio;
     }
 
