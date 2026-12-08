@@ -1,0 +1,793 @@
+/* Estilos del Menú Digital Comiglori con los colores y las fuentes del diseño COMIGLORI en Figma */
+:root {
+    --fondo: #f2ede9;
+    --naranja: #ee5622;
+    --naranja-oscuro: #d94716;
+    --tarjeta: #efe9e7;
+    --tarjeta-activa: #ffe7df;
+    --negro: #000000;
+    --gris-texto: #6b6b6b;
+    --oscuro: #1a1a1a;
+    --cafe: #581e19;
+    --rojo: #c62828;
+    --verde: #2e7d32;
+    --sombra: 3px 3px 0 var(--negro);
+    --sombra-pequena: 2px 2px 0 var(--negro);
+    --borde: 2px solid var(--negro);
+    --radio: 16px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #d9d2cf;
+    color: var(--negro);
+    font-family: 'Poppins', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+:focus-visible {
+    outline: 3px solid var(--naranja);
+    outline-offset: 2px;
+}
+
+.solo-lectores {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Marco de celular: la app se diseñó para móvil y en el computador se ve centrada */
+.contenedor-app {
+    position: relative;
+    max-width: 480px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: var(--fondo);
+}
+
+.pantalla {
+    padding: 0 16px 120px;
+}
+
+.pantalla-admin {
+    padding-bottom: 40px;
+}
+
+.titulo-bagel,
+.ventana h2,
+.vacio h2 {
+    font-family: 'Bagel Fat One', 'Poppins', sans-serif;
+    font-weight: 400;
+}
+
+/* Encabezado naranja */
+.encabezado {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 -16px 16px;
+    padding: 18px 16px;
+    background: var(--naranja);
+    color: #fff;
+    border-bottom: var(--borde);
+}
+
+.encabezado h1 {
+    flex: 1;
+    margin: 0;
+    font-size: 1.7rem;
+}
+
+.boton-volver {
+    width: 40px;
+    height: 40px;
+    border: var(--borde);
+    border-radius: 50%;
+    background: var(--oscuro);
+    color: #fff;
+    font-size: 1.3rem;
+}
+
+/* Cabecera del menú con el buscador y el acceso del personal */
+.cabecera-menu {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding-top: 20px;
+}
+
+.buscador-falso {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex: 1;
+    padding: 10px 16px;
+    border: var(--borde);
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: var(--sombra-pequena);
+    color: var(--negro);
+    font-family: 'Bagel Fat One', sans-serif;
+    font-size: 1.1rem;
+    text-decoration: none;
+}
+
+.acceso-personal img {
+    width: 44px;
+    height: 44px;
+    border: var(--borde);
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.formulario-busqueda {
+    margin-bottom: 8px;
+}
+
+.formulario-busqueda input {
+    width: 100%;
+    padding: 12px 16px;
+    border: var(--borde);
+    border-radius: 999px;
+    box-shadow: var(--sombra-pequena);
+    font-weight: 600;
+}
+
+/* Categorías */
+.barra-categorias {
+    display: flex;
+    gap: 18px;
+    margin: 18px 0 6px;
+    overflow-x: auto;
+}
+
+.acceso-categoria {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    color: var(--negro);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.acceso-categoria img {
+    width: 56px;
+    height: 56px;
+    border: var(--borde);
+    border-radius: 14px;
+    object-fit: cover;
+}
+
+.acceso-categoria.active img {
+    outline: 3px solid var(--naranja);
+}
+
+/* Tarjetas de producto */
+.seccion-productos h2 {
+    margin: 22px 0 10px;
+    font-size: 1.15rem;
+}
+
+.grilla {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.tarjeta-producto button,
+.tarjeta-inventario {
+    position: relative;
+    width: 100%;
+    padding: 8px;
+    border: var(--borde);
+    border-radius: var(--radio);
+    background: var(--tarjeta);
+    box-shadow: var(--sombra);
+    text-align: left;
+    transition:
+        transform 0.15s,
+        box-shadow 0.15s,
+        background 0.15s;
+}
+
+.tarjeta-producto button:not(:disabled):hover {
+    background: var(--tarjeta-activa);
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--negro);
+}
+
+.tarjeta-producto img,
+.tarjeta-inventario img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border: var(--borde);
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.tarjeta-producto h3,
+.tarjeta-inventario h3 {
+    margin: 8px 0 0;
+    font-size: 0.85rem;
+    line-height: 1.2;
+}
+
+.precio {
+    margin: 2px 0 0;
+    color: var(--naranja);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.agotado img,
+.inhabilitado img {
+    filter: grayscale(1);
+}
+
+.etiqueta-agotado {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    padding: 2px 10px;
+    border: var(--borde);
+    border-radius: 999px;
+    background: var(--oscuro);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+/* Barra inferior flotante */
+.navegacion-inferior {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    display: flex;
+    gap: 8px;
+    width: min(360px, calc(100% - 32px));
+    padding: 8px;
+    transform: translateX(-50%);
+    border: var(--borde);
+    border-radius: 999px;
+    background: var(--oscuro);
+    box-shadow: var(--sombra);
+}
+
+.enlace-navegacion {
+    position: relative;
+    flex: 1;
+    display: grid;
+    justify-items: center;
+    padding: 6px;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.enlace-navegacion.active {
+    background: var(--naranja);
+}
+
+.burbuja {
+    position: absolute;
+    top: 0;
+    right: 24%;
+    min-width: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--naranja);
+    font-size: 0.7rem;
+}
+
+/* Botones */
+.boton-principal,
+.boton-secundario {
+    display: inline-block;
+    padding: 12px 20px;
+    border: var(--borde);
+    border-radius: 999px;
+    background: var(--naranja);
+    box-shadow: var(--sombra-pequena);
+    color: #fff;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+
+.boton-principal:not(:disabled):hover {
+    background: var(--naranja-oscuro);
+}
+
+.boton-secundario {
+    margin-top: 14px;
+    background: var(--cafe);
+}
+
+.boton-peligro {
+    margin-top: 10px;
+    padding: 10px 20px;
+    border: var(--borde);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--rojo);
+    font-weight: 700;
+}
+
+.ancho {
+    width: 100%;
+}
+
+.boton-texto {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--naranja-oscuro);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.boton-texto.claro {
+    color: #fff;
+}
+
+/* Ventana ¿Cómo lo quieres? */
+.ventana {
+    width: min(420px, calc(100% - 32px));
+    padding: 20px;
+    border: var(--borde);
+    border-radius: 22px;
+    background: var(--fondo);
+    box-shadow: 5px 5px 0 var(--negro);
+}
+
+.ventana::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.cabecera-ventana {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ventana h2 {
+    margin: 0;
+    color: var(--naranja);
+    font-size: 1.6rem;
+}
+
+.boton-cerrar {
+    width: 34px;
+    height: 34px;
+    border: var(--borde);
+    border-radius: 50%;
+    background: #fff;
+}
+
+.nombre-producto {
+    margin: 4px 0 0;
+    font-weight: 700;
+}
+
+.descripcion {
+    margin: 4px 0 8px;
+    color: var(--gris-texto);
+    font-size: 0.8rem;
+}
+
+.grupo-opciones {
+    margin: 10px 0;
+    padding: 10px 12px;
+    border: var(--borde);
+    border-radius: 14px;
+}
+
+.grupo-opciones legend {
+    padding: 0 6px;
+    font-weight: 700;
+}
+
+.opcion {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 4px 0;
+    font-size: 0.9rem;
+}
+
+.opcion input {
+    accent-color: var(--naranja);
+}
+
+.control-cantidad {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 10px 0;
+}
+
+.control-cantidad button {
+    padding: 6px 12px;
+    white-space: nowrap;
+    border: var(--borde);
+    border-radius: 999px;
+    background: var(--oscuro);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.control-cantidad button:last-child {
+    background: var(--naranja);
+}
+
+.control-cantidad output {
+    min-width: 24px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.pie-ventana,
+.barra-total {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+}
+
+.total {
+    margin: 0;
+    font-size: 0.8rem;
+}
+
+.total strong {
+    display: block;
+    white-space: nowrap;
+    font-size: 1.3rem;
+}
+
+/* Formularios */
+.campo {
+    display: grid;
+    gap: 4px;
+    margin: 10px 0;
+}
+
+.campo label {
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: var(--borde);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.campo [aria-invalid='true'] {
+    border-color: var(--rojo);
+    background: #fff5f5;
+}
+
+.error-campo {
+    color: var(--rojo);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.tarjeta-formulario {
+    margin-bottom: 16px;
+    padding: 16px;
+    border: var(--borde);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: var(--sombra);
+}
+
+.tarjeta-formulario .boton-principal {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.tarjeta-formulario h2 {
+    margin: 0 0 8px;
+    font-size: 1.1rem;
+}
+
+.logo {
+    width: 90px;
+    margin: 0 auto 8px;
+}
+
+.fila-campos {
+    display: grid;
+    align-items: start;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.pestanas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.pestanas button {
+    padding: 10px;
+    border: var(--borde);
+    border-radius: 999px;
+    background: #fff;
+    font-weight: 700;
+}
+
+.pestanas [aria-selected='true'] {
+    background: var(--oscuro);
+    color: #fff;
+}
+
+/* Carrito y resumen */
+.lista-carrito,
+.lista-resumen {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.linea-carrito {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 10px;
+    border: var(--borde);
+    border-radius: var(--radio);
+    background: #fff;
+    box-shadow: var(--sombra);
+}
+
+.linea-carrito img {
+    width: 72px;
+    height: 72px;
+    border: var(--borde);
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.detalle-linea {
+    flex: 1;
+    min-width: 0;
+}
+
+.detalle-linea .control-cantidad button {
+    padding: 4px 10px;
+    font-size: 0.7rem;
+}
+
+.detalle-linea h3 {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.etiquetas {
+    display: inline-block;
+    margin: 4px 0 0;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--naranja);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.nota {
+    margin: 4px 0 0;
+    color: var(--gris-texto);
+    font-size: 0.75rem;
+}
+
+.barra-total {
+    position: sticky;
+    bottom: 96px;
+    padding: 12px 16px;
+    border: var(--borde);
+    border-radius: 20px;
+    background: var(--oscuro);
+    color: #fff;
+    box-shadow: var(--sombra);
+}
+
+.lista-resumen li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px dashed #bbb;
+    font-size: 0.85rem;
+}
+
+.lista-resumen li > span:last-child {
+    white-space: nowrap;
+}
+
+.lista-resumen small {
+    color: var(--gris-texto);
+}
+
+.vacio {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 60px 16px;
+    text-align: center;
+}
+
+.vacio h2 {
+    margin: 0;
+    color: var(--naranja);
+}
+
+/* Inventario */
+.barra-acciones {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.barra-acciones h2 {
+    margin: 0;
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: var(--oscuro);
+    color: #fff;
+    font-size: 1rem;
+}
+
+.tarjeta-inventario > a {
+    display: block;
+    color: var(--negro);
+    text-decoration: none;
+}
+
+.control-stock {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.control-stock button {
+    width: 30px;
+    height: 30px;
+    border: var(--borde);
+    border-radius: 50%;
+    background: var(--naranja);
+    color: #fff;
+    font-weight: 700;
+}
+
+.control-stock button:first-child {
+    background: var(--cafe);
+}
+
+.stock-critico {
+    color: var(--rojo);
+}
+
+.nota-ayuda {
+    margin-top: 20px;
+    color: var(--gris-texto);
+    font-size: 0.75rem;
+}
+
+.selector-imagen {
+    margin: 10px 0;
+    padding: 0;
+    border: 0;
+}
+
+.selector-imagen legend {
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.opciones-imagen {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.opciones-imagen label {
+    border: var(--borde);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.opciones-imagen label.elegida {
+    outline: 4px solid var(--naranja);
+}
+
+.opciones-imagen img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+}
+
+/* Mensajes */
+.mensaje-estado {
+    margin: 16px 0;
+    color: var(--gris-texto);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.mensaje-estado.error {
+    color: var(--rojo);
+    font-weight: 600;
+}
+
+.aviso {
+    position: fixed;
+    bottom: 96px;
+    left: 50%;
+    z-index: 10;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    margin: 0;
+    padding: 10px 18px;
+    transform: translateX(-50%);
+    border: var(--borde);
+    border-radius: 999px;
+    box-shadow: var(--sombra);
+    color: #fff;
+    font-weight: 600;
+}
+
+.aviso-exito {
+    background: var(--verde);
+}
+
+.aviso-error {
+    background: var(--rojo);
+}
