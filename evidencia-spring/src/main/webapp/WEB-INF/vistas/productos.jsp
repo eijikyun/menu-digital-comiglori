@@ -80,7 +80,7 @@
         <h2 class="categoria" id="categoria-${grupo.key.id}"><c:out value="${grupo.key.nombre}"/></h2>
         <ul class="productos">
             <c:forEach var="producto" items="${grupo.value}">
-                <li class="producto ${producto.activo ? '' : 'inactivo'}">
+                <li class="producto ${producto.activo ? '' : 'inactivo'}" id="producto-${producto.id}">
                     <c:set var="editar" value="${base}/productos/editar?id=${producto.id}"/>
                     <div class="producto-foto">
                         <a href="${editar}" tabindex="-1" aria-hidden="true">
