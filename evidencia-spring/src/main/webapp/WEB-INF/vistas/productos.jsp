@@ -120,4 +120,22 @@
         </ul>
     </section>
 </c:forEach>
+<script>
+    // Al tocar - o + se guarda dónde estaba la tarjeta en la pantalla; al recargar, se deja en el mismo sitio.
+    document.querySelectorAll('.etiqueta-stock').forEach(function (formulario) {
+        formulario.addEventListener('submit', function () {
+            var tarjeta = formulario.closest('li');
+            sessionStorage.setItem('tarjeta', tarjeta.id + '|' + tarjeta.getBoundingClientRect().top);
+        });
+    });
+    var guardada = sessionStorage.getItem('tarjeta');
+    sessionStorage.removeItem('tarjeta');
+    if (guardada) {
+        var partes = guardada.split('|');
+        var tarjeta = document.getElementById(partes[0]);
+        if (tarjeta) {
+            window.scrollBy(0, tarjeta.getBoundingClientRect().top - Number(partes[1]));
+        }
+    }
+</script>
 <jsp:include page="parciales/pie.jsp"/>

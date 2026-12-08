@@ -33,10 +33,8 @@ public class AccionController {
             return volver(direccion, filtros, "error", "dato");
         }
         boolean cambiado = servicio.sumarStock(producto.getId(), Integer.parseInt(delta));
-        String vista = cambiado ? volver(direccion, filtros, "aviso", "stock")
+        return cambiado ? volver(direccion, filtros, "aviso", "stock")
                 : volver(direccion, filtros, "error", "limite");
-        // El ancla hace que el navegador vuelva a la tarjeta y no al inicio de la página.
-        return vista + "#producto-" + producto.getId();
     }
 
     @PostMapping("/productos/estado")
