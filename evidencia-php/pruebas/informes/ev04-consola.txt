@@ -1,0 +1,482 @@
+
+> proyecto
+> newman run ../postman/AA5-EV04-proyecto.postman_collection.json -e ../postman/entorno.local.json -r cli,json,junit --reporter-json-export informes/ev04.json --reporter-junit-export informes/ev04.xml
+
+(node:1384) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+AA5-EV04 API del proyecto Menú Digital
+
+□ 1. Sesiones
+└ Inicio de sesión Administrador
+  POST http://127.0.0.1:8088/api/v1/auth/login [200 OK, 634B, 105ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Mensaje: Autenticación satisfactoria
+  √  El rol es Administrador
+
+└ Inicio de sesión Ventas
+  POST http://127.0.0.1:8088/api/v1/auth/login [200 OK, 615B, 74ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Mensaje: Autenticación satisfactoria
+  √  El rol es Ventas
+
+└ Inicio de sesión Cocina
+  POST http://127.0.0.1:8088/api/v1/auth/login [200 OK, 613B, 74ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Mensaje: Autenticación satisfactoria
+  √  El rol es Cocina
+
+└ Registro exitoso
+  POST http://127.0.0.1:8088/api/v1/auth/registro [201 Created, 421B, 263ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 201
+  √  Mensaje: Registro exitoso
+  √  Devuelve el usuario con rol Cliente
+  √  No devuelve la contraseña ni su hash
+
+└ Inicio de sesión correcto
+  POST http://127.0.0.1:8088/api/v1/auth/login [200 OK, 624B, 235ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Mensaje: Autenticación satisfactoria
+  √  Entrega un token JWT
+
+□ 2. Catálogo
+└ Listar categorías
+  GET http://127.0.0.1:8088/api/v1/categorias [200 OK, 613B, 17ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Trae Arepas, Bebidas y Fritos
+
+└ Listar productos
+  GET http://127.0.0.1:8088/api/v1/productos [200 OK, 4.21kB, 17ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Trae productos activos
+  √  El precio llega con 2 decimales
+
+└ Filtrar productos por categoría
+  GET http://127.0.0.1:8088/api/v1/productos?categoria=2 [200 OK, 1.76kB, 16ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Todos son de Bebidas
+
+└ Filtrar con categoría en letras
+  GET http://127.0.0.1:8088/api/v1/productos?categoria=abc [400 Bad Request, 395B, 5ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+└ Consultar un producto
+  GET http://127.0.0.1:8088/api/v1/productos/1 [200 OK, 673B, 17ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Es el producto 1
+
+└ Consultar un producto que no existe
+  GET http://127.0.0.1:8088/api/v1/productos/999999 [404 Not Found, 373B, 17ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 404
+  √  Mensaje: El producto no existe
+
+□ 3. Crear productos
+└ Crear producto sin token
+  POST http://127.0.0.1:8088/api/v1/productos [401 Unauthorized, 376B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 401
+  √  Mensaje: Debes iniciar sesión
+
+└ Crear producto con rol Ventas
+  POST http://127.0.0.1:8088/api/v1/productos [403 Forbidden, 393B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 403
+
+└ Crear producto
+  POST http://127.0.0.1:8088/api/v1/productos [201 Created, 679B, 17ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 201
+  √  Mensaje: Producto creado
+  √  Guarda el precio con centavos, sin truncar
+
+└ Crear producto con nombre repetido
+  POST http://127.0.0.1:8088/api/v1/productos [409 Conflict, 387B, 17ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 409
+  √  Mensaje: Ya existe un producto con ese nombre
+
+└ Crear producto con precio negativo
+  POST http://127.0.0.1:8088/api/v1/productos [400 Bad Request, 412B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+└ Crear producto con precio en cero
+  POST http://127.0.0.1:8088/api/v1/productos [400 Bad Request, 412B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+└ Crear producto con precio en letras
+  POST http://127.0.0.1:8088/api/v1/productos [400 Bad Request, 412B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+└ Crear producto con tres decimales
+  POST http://127.0.0.1:8088/api/v1/productos [400 Bad Request, 412B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+└ Crear producto con stock negativo
+  POST http://127.0.0.1:8088/api/v1/productos [400 Bad Request, 396B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+└ Crear producto con categoría que no existe
+  POST http://127.0.0.1:8088/api/v1/productos [400 Bad Request, 377B, 17ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  Mensaje: La categoría no existe
+
+└ Crear producto sin nombre
+  POST http://127.0.0.1:8088/api/v1/productos [400 Bad Request, 399B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+□ 4. Editar y eliminar productos
+└ Actualizar producto
+  PUT http://127.0.0.1:8088/api/v1/productos/1007 [200 OK, 661B, 23ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Mensaje: Producto actualizado
+  √  El precio cambió a 5200.00
+
+└ Actualizar producto que no existe
+  PUT http://127.0.0.1:8088/api/v1/productos/999999 [404 Not Found, 373B, 17ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 404
+
+└ Cambiar stock
+  PATCH http://127.0.0.1:8088/api/v1/productos/1007/stock [200 OK, 658B, 20ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Stock en 25
+
+└ Cambiar stock a negativo
+  PATCH http://127.0.0.1:8088/api/v1/productos/1007/stock [400 Bad Request, 396B, 18ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+└ Cambiar stock con letras
+  PATCH http://127.0.0.1:8088/api/v1/productos/1007/stock [400 Bad Request, 396B, 16ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+
+└ Inhabilitar producto
+  PATCH http://127.0.0.1:8088/api/v1/productos/1007/estado [200 OK, 663B, 23ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Mensaje: Producto inhabilitado
+
+└ Cambiar estado con un texto
+  PATCH http://127.0.0.1:8088/api/v1/productos/1007/estado [400 Bad Request, 391B, 6ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+
+└ Producto inhabilitado no sale en el menú
+  GET http://127.0.0.1:8088/api/v1/productos [200 OK, 4.21kB, 17ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  No aparece en la lista
+
+└ Eliminar producto
+  DELETE http://127.0.0.1:8088/api/v1/productos/1007 [200 OK, 363B, 19ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Mensaje: Producto eliminado
+
+└ Eliminar producto ya eliminado
+  DELETE http://127.0.0.1:8088/api/v1/productos/1007 [404 Not Found, 373B, 16ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 404
+
+□ 5. Crear pedidos
+└ Crear arepa para los pedidos
+  POST http://127.0.0.1:8088/api/v1/productos [201 Created, 671B, 19ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 201
+
+└ Crear pedido sin token
+  POST http://127.0.0.1:8088/api/v1/pedidos [401 Unauthorized, 376B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 401
+
+└ Crear pedido con rol Administrador
+  POST http://127.0.0.1:8088/api/v1/pedidos [403 Forbidden, 393B, 3ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 403
+
+└ Crear pedido con tipo inválido
+  POST http://127.0.0.1:8088/api/v1/pedidos [400 Bad Request, 400B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+└ Crear pedido a domicilio sin dirección
+  POST http://127.0.0.1:8088/api/v1/pedidos [400 Bad Request, 412B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+└ Crear pedido sin productos
+  POST http://127.0.0.1:8088/api/v1/pedidos [400 Bad Request, 397B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+└ Crear pedido con cantidad en cero
+  POST http://127.0.0.1:8088/api/v1/pedidos [400 Bad Request, 399B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+└ Crear pedido con cantidad negativa
+  POST http://127.0.0.1:8088/api/v1/pedidos [400 Bad Request, 399B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+└ Crear pedido con cantidad en letras
+  POST http://127.0.0.1:8088/api/v1/pedidos [400 Bad Request, 399B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+└ Crear pedido con producto que no existe
+  POST http://127.0.0.1:8088/api/v1/pedidos [400 Bad Request, 406B, 17ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+└ Crear pedido con más unidades que el stock
+  POST http://127.0.0.1:8088/api/v1/pedidos [409 Conflict, 408B, 16ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 409
+  √  El mensaje explica el error
+
+└ Crear pedido a domicilio
+  POST http://127.0.0.1:8088/api/v1/pedidos [201 Created, 840B, 11ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 201
+  √  Mensaje: Pedido recibido
+  √  Precio unitario calculado en el servidor: 6300.00
+  √  Total: 2 x 6300 + 2000 de envío = 14600.00
+  √  Queda Pendiente
+
+└ Crear pedido para recoger
+  POST http://127.0.0.1:8088/api/v1/pedidos [201 Created, 788B, 9ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 201
+  √  Sin costo de envío
+
+□ 6. Atender pedidos
+└ Listar pedidos pendientes como Ventas
+  GET http://127.0.0.1:8088/api/v1/pedidos?estado=Pendiente [200 OK, 4.2kB, 22ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Aparece el pedido nuevo
+
+└ Listar pedidos con estado inválido
+  GET http://127.0.0.1:8088/api/v1/pedidos?estado=Volando [400 Bad Request, 432B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+└ Listar pedidos como Cliente
+  GET http://127.0.0.1:8088/api/v1/pedidos [403 Forbidden, 393B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 403
+
+└ Consultar mi pedido como Cliente
+  GET http://127.0.0.1:8088/api/v1/pedidos/901 [200 OK, 807B, 17ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+
+└ Cocina intenta aceptar el pedido
+  PATCH http://127.0.0.1:8088/api/v1/pedidos/901/estado [403 Forbidden, 383B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 403
+
+└ Acción que no existe
+  PATCH http://127.0.0.1:8088/api/v1/pedidos/901/estado [400 Bad Request, 409B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+
+└ Ventas acepta el pedido
+  PATCH http://127.0.0.1:8088/api/v1/pedidos/901/estado [200 OK, 856B, 23ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Mensaje: Pedido en estado En preparacion
+
+└ El stock bajó al aceptar
+  GET http://127.0.0.1:8088/api/v1/productos/1008 [200 OK, 638B, 17ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Quedan 3 de 5 unidades
+
+└ Ventas intenta aceptar otra vez
+  PATCH http://127.0.0.1:8088/api/v1/pedidos/901/estado [409 Conflict, 389B, 19ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 409
+
+└ Cocina marca el pedido listo
+  PATCH http://127.0.0.1:8088/api/v1/pedidos/901/estado [200 OK, 838B, 23ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Mensaje: Pedido en estado Listo
+
+└ Ventas entrega el pedido
+  PATCH http://127.0.0.1:8088/api/v1/pedidos/901/estado [200 OK, 846B, 19ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Mensaje: Pedido en estado Entregado
+
+└ Ventas rechaza el pedido para recoger
+  PATCH http://127.0.0.1:8088/api/v1/pedidos/902/estado [200 OK, 794B, 20ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Mensaje: Pedido en estado Rechazado
+
+└ Consultar pedido que no existe
+  GET http://127.0.0.1:8088/api/v1/pedidos/999999 [404 Not Found, 371B, 6ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 404
+
+□ 7. Reportes
+└ Reporte de ventas de hoy
+  GET http://127.0.0.1:8088/api/v1/reportes/ventas?desde=2026-12-08&hasta=2026-12-08 [200 OK, 526B, 19ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Cuenta el pedido entregado
+  √  Total con 2 decimales
+
+└ Reporte con fecha mal escrita
+  GET http://127.0.0.1:8088/api/v1/reportes/ventas?desde=2026-13-45&hasta=2026-12-08 [400 Bad Request, 401B, 5ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+└ Reporte con fechas al revés
+  GET http://127.0.0.1:8088/api/v1/reportes/ventas?desde=2026-12-08&hasta=2020-01-01 [400 Bad Request, 406B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+└ Reporte con rol Ventas
+  GET http://127.0.0.1:8088/api/v1/reportes/ventas?desde=2026-12-08&hasta=2026-12-08 [403 Forbidden, 393B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 403
+
+□ 8. Limpieza
+└ No se puede borrar un producto vendido
+  DELETE http://127.0.0.1:8088/api/v1/productos/1008 [409 Conflict, 412B, 17ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 409
+  √  El mensaje explica el error
+
+└ Inhabilitar la arepa de prueba
+  PATCH http://127.0.0.1:8088/api/v1/productos/1008/estado [200 OK, 673B, 19ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                64 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │               128 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 4 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │               253 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 6.8s                                       │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 23.02kB (approx)                          │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 22ms [min: 3ms, max: 263ms, s.d.: 44ms] │
+└────────────────────────────────────────────────────────────────┘

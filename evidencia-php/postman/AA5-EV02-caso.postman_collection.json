@@ -1,0 +1,625 @@
+{
+  "info": {
+    "name": "AA5-EV02 Caso registro e inicio de sesión",
+    "description": "Pruebas del servicio web de registro e inicio de sesión del Menú Digital, versión PHP.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Registro",
+      "description": "",
+      "item": [
+        {
+          "name": "Registro exitoso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/registro",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombres\": \"Laura\",\n    \"apellidos\": \"Gómez\",\n    \"email\": \"{{cliente_email}}\",\n    \"telefono\": \"3104567890\",\n    \"password\": \"{{cliente_password}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Correo y clave nuevos en cada ejecución, así la prueba se puede repetir",
+                  "const marca = Date.now();",
+                  "pm.collectionVariables.set('cliente_email', 'cliente.' + marca + '@comiglori.test');",
+                  "pm.collectionVariables.set('cliente_password', 'Prueba-' + marca);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Mensaje: Registro exitoso', () => pm.expect(pm.response.json().mensaje).to.eql('Registro exitoso'));",
+                  "const datos = pm.response.json();",
+                  "pm.test('Devuelve el usuario con rol Cliente', () => pm.expect(datos.usuario.rol).to.eql('Cliente'));",
+                  "pm.test('No devuelve la contraseña ni su hash', () => {",
+                  "    pm.expect(pm.response.text()).to.not.include('password');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro con correo repetido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/registro",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombres\": \"Laura\",\n    \"apellidos\": \"Gómez\",\n    \"email\": \"{{cliente_email}}\",\n    \"telefono\": \"3104567890\",\n    \"password\": \"{{cliente_password}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Mensaje: Ya existe una cuenta con ese correo', () => pm.expect(pm.response.json().mensaje).to.eql('Ya existe una cuenta con ese correo'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro con correo inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/registro",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombres\": \"Laura\",\n    \"apellidos\": \"Gómez\",\n    \"email\": \"laura.gomez\",\n    \"telefono\": \"3104567890\",\n    \"password\": \"{{cliente_password}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: El correo no es válido', () => pm.expect(pm.response.json().mensaje).to.eql('El correo no es válido'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro con campos vacíos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/registro",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: Escribe tus nombres, solo letras', () => pm.expect(pm.response.json().mensaje).to.eql('Escribe tus nombres, solo letras'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro con números en el nombre",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/registro",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombres\": \"Laura123\",\n    \"apellidos\": \"Gómez\",\n    \"email\": \"{{cliente_email}}\",\n    \"telefono\": \"3104567890\",\n    \"password\": \"{{cliente_password}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: Escribe tus nombres, solo letras', () => pm.expect(pm.response.json().mensaje).to.eql('Escribe tus nombres, solo letras'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro con celular inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/registro",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombres\": \"Laura\",\n    \"apellidos\": \"Gómez\",\n    \"email\": \"{{cliente_email}}\",\n    \"telefono\": \"12345\",\n    \"password\": \"{{cliente_password}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('El mensaje explica el error', () => pm.expect(pm.response.json().mensaje).to.include('10 dígitos'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro con contraseña corta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/registro",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombres\": \"Laura\",\n    \"apellidos\": \"Gómez\",\n    \"email\": \"{{cliente_email}}\",\n    \"telefono\": \"3104567890\",\n    \"password\": \"123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('El mensaje explica el error', () => pm.expect(pm.response.json().mensaje).to.include('entre 8 y 72'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Inicio de sesión",
+      "description": "",
+      "item": [
+        {
+          "name": "Inicio de sesión correcto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{cliente_email}}\",\n    \"password\": \"{{cliente_password}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje: Autenticación satisfactoria', () => pm.expect(pm.response.json().mensaje).to.eql('Autenticación satisfactoria'));",
+                  "const datos = pm.response.json();",
+                  "pm.test('Entrega un token JWT', () => pm.expect(datos.token.split('.')).to.have.lengthOf(3));",
+                  "pm.collectionVariables.set('token_cliente', datos.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inicio de sesión con contraseña incorrecta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{cliente_email}}\",\n    \"password\": \"ClaveEquivocada1\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Mensaje: Error en la autenticación', () => pm.expect(pm.response.json().mensaje).to.eql('Error en la autenticación'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inicio de sesión con correo que no existe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"noexiste@comiglori.test\",\n    \"password\": \"Cualquiera123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Mensaje: Error en la autenticación', () => pm.expect(pm.response.json().mensaje).to.eql('Error en la autenticación'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inicio de sesión sin datos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"\",\n    \"password\": \"\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: Escribe el correo y la contraseña', () => pm.expect(pm.response.json().mensaje).to.eql('Escribe el correo y la contraseña'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inicio de sesión con JSON mal formado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"a@b.co\","
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: El cuerpo debe ser un JSON válido', () => pm.expect(pm.response.json().mensaje).to.eql('El cuerpo debe ser un JSON válido'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Perfil",
+      "description": "",
+      "item": [
+        {
+          "name": "Perfil con token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_cliente}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/perfil",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "perfil"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('El perfil es del cliente registrado', () => {",
+                  "    pm.expect(pm.response.json().usuario.rol).to.eql('Cliente');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perfil sin token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/perfil",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "perfil"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Mensaje: Debes iniciar sesión', () => pm.expect(pm.response.json().mensaje).to.eql('Debes iniciar sesión'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perfil con token alterado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_alterado}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/perfil",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "perfil"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Se cambia la última letra de la firma para simular un token falso",
+                  "const token = pm.collectionVariables.get('token_cliente') || 'a.b.c';",
+                  "const ultima = token.slice(-1) === 'A' ? 'B' : 'A';",
+                  "pm.collectionVariables.set('token_alterado', token.slice(0, -1) + ultima);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Responde en JSON', () => pm.response.to.have.header('Content-Type'));",
+          "pm.test('Responde en menos de 2 segundos', () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+        ]
+      }
+    }
+  ]
+}

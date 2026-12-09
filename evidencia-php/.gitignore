@@ -1,0 +1,5 @@
+# Entorno con las claves de prueba: nunca va al repositorio
+postman/entorno.local.json
+pruebas/node_modules/
+# Informes JSON de Newman: guardan el entorno y los tokens
+pruebas/informes/*.json

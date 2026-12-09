@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="AA5-EV04 API del proyecto Menú Digital" tests="64" time="1.451">
+  <testsuite name="1. Sesiones / Inicio de sesión Administrador" id="2ecd8bb5-3379-4ea0-9c33-8e6d5c2c82e1" timestamp="2026-12-09T00:24:23.707Z" tests="5" failures="0" errors="0" time="0.105">
+    <testcase name="Responde en JSON" time="0.105" classname="1SesionesInicioDeSesionAdministrador"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.105" classname="1SesionesInicioDeSesionAdministrador"/>
+    <testcase name="Responde 200" time="0.105" classname="1SesionesInicioDeSesionAdministrador"/>
+    <testcase name="Mensaje: Autenticación satisfactoria" time="0.105" classname="1SesionesInicioDeSesionAdministrador"/>
+    <testcase name="El rol es Administrador" time="0.105" classname="1SesionesInicioDeSesionAdministrador"/>
+  </testsuite>
+  <testsuite name="1. Sesiones / Inicio de sesión Ventas" id="a89af243-6e74-4545-8829-743e00a8d6b5" timestamp="2026-12-09T00:24:23.707Z" tests="5" failures="0" errors="0" time="0.074">
+    <testcase name="Responde en JSON" time="0.074" classname="1SesionesInicioDeSesionVentas"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.074" classname="1SesionesInicioDeSesionVentas"/>
+    <testcase name="Responde 200" time="0.074" classname="1SesionesInicioDeSesionVentas"/>
+    <testcase name="Mensaje: Autenticación satisfactoria" time="0.074" classname="1SesionesInicioDeSesionVentas"/>
+    <testcase name="El rol es Ventas" time="0.074" classname="1SesionesInicioDeSesionVentas"/>
+  </testsuite>
+  <testsuite name="1. Sesiones / Inicio de sesión Cocina" id="1c8f9b0f-a301-4ecf-8cdd-6f4a7b8d914d" timestamp="2026-12-09T00:24:23.707Z" tests="5" failures="0" errors="0" time="0.074">
+    <testcase name="Responde en JSON" time="0.074" classname="1SesionesInicioDeSesionCocina"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.074" classname="1SesionesInicioDeSesionCocina"/>
+    <testcase name="Responde 200" time="0.074" classname="1SesionesInicioDeSesionCocina"/>
+    <testcase name="Mensaje: Autenticación satisfactoria" time="0.074" classname="1SesionesInicioDeSesionCocina"/>
+    <testcase name="El rol es Cocina" time="0.074" classname="1SesionesInicioDeSesionCocina"/>
+  </testsuite>
+  <testsuite name="1. Sesiones / Registro exitoso" id="0d939a11-8123-4df0-b2b0-083f1e4fc31e" timestamp="2026-12-09T00:24:23.707Z" tests="6" failures="0" errors="0" time="0.263">
+    <testcase name="Responde en JSON" time="0.263" classname="1SesionesRegistroExitoso"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.263" classname="1SesionesRegistroExitoso"/>
+    <testcase name="Responde 201" time="0.263" classname="1SesionesRegistroExitoso"/>
+    <testcase name="Mensaje: Registro exitoso" time="0.263" classname="1SesionesRegistroExitoso"/>
+    <testcase name="Devuelve el usuario con rol Cliente" time="0.263" classname="1SesionesRegistroExitoso"/>
+    <testcase name="No devuelve la contraseña ni su hash" time="0.263" classname="1SesionesRegistroExitoso"/>
+  </testsuite>
+  <testsuite name="1. Sesiones / Inicio de sesión correcto" id="e4d3aec0-ee29-4fc6-8190-3bb711b208bb" timestamp="2026-12-09T00:24:23.707Z" tests="5" failures="0" errors="0" time="0.235">
+    <testcase name="Responde en JSON" time="0.235" classname="1SesionesInicioDeSesionCorrecto"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.235" classname="1SesionesInicioDeSesionCorrecto"/>
+    <testcase name="Responde 200" time="0.235" classname="1SesionesInicioDeSesionCorrecto"/>
+    <testcase name="Mensaje: Autenticación satisfactoria" time="0.235" classname="1SesionesInicioDeSesionCorrecto"/>
+    <testcase name="Entrega un token JWT" time="0.235" classname="1SesionesInicioDeSesionCorrecto"/>
+  </testsuite>
+  <testsuite name="2. Catálogo / Listar categorías" id="fe3ad488-0d27-4796-93ea-d54fb667223c" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.017">
+    <testcase name="Responde en JSON" time="0.017" classname="2CatalogoListarCategorias"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.017" classname="2CatalogoListarCategorias"/>
+    <testcase name="Responde 200" time="0.017" classname="2CatalogoListarCategorias"/>
+    <testcase name="Trae Arepas, Bebidas y Fritos" time="0.017" classname="2CatalogoListarCategorias"/>
+  </testsuite>
+  <testsuite name="2. Catálogo / Listar productos" id="e7bb6abf-44bd-4ff8-a8ac-fdad2609334f" timestamp="2026-12-09T00:24:23.707Z" tests="5" failures="0" errors="0" time="0.017">
+    <testcase name="Responde en JSON" time="0.017" classname="2CatalogoListarProductos"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.017" classname="2CatalogoListarProductos"/>
+    <testcase name="Responde 200" time="0.017" classname="2CatalogoListarProductos"/>
+    <testcase name="Trae productos activos" time="0.017" classname="2CatalogoListarProductos"/>
+    <testcase name="El precio llega con 2 decimales" time="0.017" classname="2CatalogoListarProductos"/>
+  </testsuite>
+  <testsuite name="2. Catálogo / Filtrar productos por categoría" id="667f3da0-788a-4190-a65f-e56c956d8bbd" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.016">
+    <testcase name="Responde en JSON" time="0.016" classname="2CatalogoFiltrarProductosPorCategoria"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.016" classname="2CatalogoFiltrarProductosPorCategoria"/>
+    <testcase name="Responde 200" time="0.016" classname="2CatalogoFiltrarProductosPorCategoria"/>
+    <testcase name="Todos son de Bebidas" time="0.016" classname="2CatalogoFiltrarProductosPorCategoria"/>
+  </testsuite>
+  <testsuite name="2. Catálogo / Filtrar con categoría en letras" id="8486b3bc-cc21-4f3a-8872-198964f59d11" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.005">
+    <testcase name="Responde en JSON" time="0.005" classname="2CatalogoFiltrarConCategoriaEnLetras"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.005" classname="2CatalogoFiltrarConCategoriaEnLetras"/>
+    <testcase name="Responde 400" time="0.005" classname="2CatalogoFiltrarConCategoriaEnLetras"/>
+    <testcase name="El mensaje explica el error" time="0.005" classname="2CatalogoFiltrarConCategoriaEnLetras"/>
+  </testsuite>
+  <testsuite name="2. Catálogo / Consultar un producto" id="d02ad7b2-b2fc-4ac7-bb62-fb164eb5b97e" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.017">
+    <testcase name="Responde en JSON" time="0.017" classname="2CatalogoConsultarUnProducto"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.017" classname="2CatalogoConsultarUnProducto"/>
+    <testcase name="Responde 200" time="0.017" classname="2CatalogoConsultarUnProducto"/>
+    <testcase name="Es el producto 1" time="0.017" classname="2CatalogoConsultarUnProducto"/>
+  </testsuite>
+  <testsuite name="2. Catálogo / Consultar un producto que no existe" id="714af5ca-964d-4b37-85e1-97a01eda9407" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.017">
+    <testcase name="Responde en JSON" time="0.017" classname="2CatalogoConsultarUnProductoQueNoExiste"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.017" classname="2CatalogoConsultarUnProductoQueNoExiste"/>
+    <testcase name="Responde 404" time="0.017" classname="2CatalogoConsultarUnProductoQueNoExiste"/>
+    <testcase name="Mensaje: El producto no existe" time="0.017" classname="2CatalogoConsultarUnProductoQueNoExiste"/>
+  </testsuite>
+  <testsuite name="3. Crear productos / Crear producto sin token" id="82d588ff-8656-45fc-b3ba-c0c4ada8deb7" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="3CrearProductosCrearProductoSinToken"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="3CrearProductosCrearProductoSinToken"/>
+    <testcase name="Responde 401" time="0.004" classname="3CrearProductosCrearProductoSinToken"/>
+    <testcase name="Mensaje: Debes iniciar sesión" time="0.004" classname="3CrearProductosCrearProductoSinToken"/>
+  </testsuite>
+  <testsuite name="3. Crear productos / Crear producto con rol Ventas" id="3f0464f6-771e-408c-81e6-d83a660762a2" timestamp="2026-12-09T00:24:23.707Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="3CrearProductosCrearProductoConRolVentas"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="3CrearProductosCrearProductoConRolVentas"/>
+    <testcase name="Responde 403" time="0.004" classname="3CrearProductosCrearProductoConRolVentas"/>
+  </testsuite>
+  <testsuite name="3. Crear productos / Crear producto" id="1743e1fc-c072-403a-ae21-853978d56fe4" timestamp="2026-12-09T00:24:23.707Z" tests="5" failures="0" errors="0" time="0.017">
+    <testcase name="Responde en JSON" time="0.017" classname="3CrearProductosCrearProducto"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.017" classname="3CrearProductosCrearProducto"/>
+    <testcase name="Responde 201" time="0.017" classname="3CrearProductosCrearProducto"/>
+    <testcase name="Mensaje: Producto creado" time="0.017" classname="3CrearProductosCrearProducto"/>
+    <testcase name="Guarda el precio con centavos, sin truncar" time="0.017" classname="3CrearProductosCrearProducto"/>
+  </testsuite>
+  <testsuite name="3. Crear productos / Crear producto con nombre repetido" id="bfa4195b-c2b3-4883-ae1d-1b0ce7714cba" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.017">
+    <testcase name="Responde en JSON" time="0.017" classname="3CrearProductosCrearProductoConNombreRepetido"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.017" classname="3CrearProductosCrearProductoConNombreRepetido"/>
+    <testcase name="Responde 409" time="0.017" classname="3CrearProductosCrearProductoConNombreRepetido"/>
+    <testcase name="Mensaje: Ya existe un producto con ese nombre" time="0.017" classname="3CrearProductosCrearProductoConNombreRepetido"/>
+  </testsuite>
+  <testsuite name="3. Crear productos / Crear producto con precio negativo" id="5d1b2431-82ad-4bf3-b222-0042ed3d87ea" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="3CrearProductosCrearProductoConPrecioNegativo"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="3CrearProductosCrearProductoConPrecioNegativo"/>
+    <testcase name="Responde 400" time="0.004" classname="3CrearProductosCrearProductoConPrecioNegativo"/>
+    <testcase name="El mensaje explica el error" time="0.004" classname="3CrearProductosCrearProductoConPrecioNegativo"/>
+  </testsuite>
+  <testsuite name="3. Crear productos / Crear producto con precio en cero" id="b97bf652-3700-458e-a3bd-3c3180daca2b" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="3CrearProductosCrearProductoConPrecioEnCero"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="3CrearProductosCrearProductoConPrecioEnCero"/>
+    <testcase name="Responde 400" time="0.004" classname="3CrearProductosCrearProductoConPrecioEnCero"/>
+    <testcase name="El mensaje explica el error" time="0.004" classname="3CrearProductosCrearProductoConPrecioEnCero"/>
+  </testsuite>
+  <testsuite name="3. Crear productos / Crear producto con precio en letras" id="a0f701ef-b078-469a-977a-bc7cefe65ad8" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="3CrearProductosCrearProductoConPrecioEnLetras"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="3CrearProductosCrearProductoConPrecioEnLetras"/>
+    <testcase name="Responde 400" time="0.004" classname="3CrearProductosCrearProductoConPrecioEnLetras"/>
+    <testcase name="El mensaje explica el error" time="0.004" classname="3CrearProductosCrearProductoConPrecioEnLetras"/>
+  </testsuite>
+  <testsuite name="3. Crear productos / Crear producto con tres decimales" id="f5f1ab20-8a01-4198-996d-46baf362e1b4" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="3CrearProductosCrearProductoConTresDecimales"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="3CrearProductosCrearProductoConTresDecimales"/>
+    <testcase name="Responde 400" time="0.004" classname="3CrearProductosCrearProductoConTresDecimales"/>
+    <testcase name="El mensaje explica el error" time="0.004" classname="3CrearProductosCrearProductoConTresDecimales"/>
+  </testsuite>
+  <testsuite name="3. Crear productos / Crear producto con stock negativo" id="c498e1ab-60b4-4c45-b8da-73aa67b0a729" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="3CrearProductosCrearProductoConStockNegativo"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="3CrearProductosCrearProductoConStockNegativo"/>
+    <testcase name="Responde 400" time="0.004" classname="3CrearProductosCrearProductoConStockNegativo"/>
+    <testcase name="El mensaje explica el error" time="0.004" classname="3CrearProductosCrearProductoConStockNegativo"/>
+  </testsuite>
+  <testsuite name="3. Crear productos / Crear producto con categoría que no existe" id="90e2c448-5384-4a07-82d1-29688044b608" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.017">
+    <testcase name="Responde en JSON" time="0.017" classname="3CrearProductosCrearProductoConCategoriaQueNoExiste"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.017" classname="3CrearProductosCrearProductoConCategoriaQueNoExiste"/>
+    <testcase name="Responde 400" time="0.017" classname="3CrearProductosCrearProductoConCategoriaQueNoExiste"/>
+    <testcase name="Mensaje: La categoría no existe" time="0.017" classname="3CrearProductosCrearProductoConCategoriaQueNoExiste"/>
+  </testsuite>
+  <testsuite name="3. Crear productos / Crear producto sin nombre" id="e96e0e79-9390-48a5-972f-a87fae14140a" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="3CrearProductosCrearProductoSinNombre"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="3CrearProductosCrearProductoSinNombre"/>
+    <testcase name="Responde 400" time="0.004" classname="3CrearProductosCrearProductoSinNombre"/>
+    <testcase name="El mensaje explica el error" time="0.004" classname="3CrearProductosCrearProductoSinNombre"/>
+  </testsuite>
+  <testsuite name="4. Editar y eliminar productos / Actualizar producto" id="82f97c1a-c632-44ce-88bd-1189c41cbc37" timestamp="2026-12-09T00:24:23.707Z" tests="5" failures="0" errors="0" time="0.023">
+    <testcase name="Responde en JSON" time="0.023" classname="4EditarYEliminarProductosActualizarProducto"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.023" classname="4EditarYEliminarProductosActualizarProducto"/>
+    <testcase name="Responde 200" time="0.023" classname="4EditarYEliminarProductosActualizarProducto"/>
+    <testcase name="Mensaje: Producto actualizado" time="0.023" classname="4EditarYEliminarProductosActualizarProducto"/>
+    <testcase name="El precio cambió a 5200.00" time="0.023" classname="4EditarYEliminarProductosActualizarProducto"/>
+  </testsuite>
+  <testsuite name="4. Editar y eliminar productos / Actualizar producto que no existe" id="f5bb6ec0-11fa-4ffb-96b2-d504c4873024" timestamp="2026-12-09T00:24:23.707Z" tests="3" failures="0" errors="0" time="0.017">
+    <testcase name="Responde en JSON" time="0.017" classname="4EditarYEliminarProductosActualizarProductoQueNoExiste"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.017" classname="4EditarYEliminarProductosActualizarProductoQueNoExiste"/>
+    <testcase name="Responde 404" time="0.017" classname="4EditarYEliminarProductosActualizarProductoQueNoExiste"/>
+  </testsuite>
+  <testsuite name="4. Editar y eliminar productos / Cambiar stock" id="b0b6c7b2-780a-4c83-9701-03acbc2c0af3" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.020">
+    <testcase name="Responde en JSON" time="0.020" classname="4EditarYEliminarProductosCambiarStock"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.020" classname="4EditarYEliminarProductosCambiarStock"/>
+    <testcase name="Responde 200" time="0.020" classname="4EditarYEliminarProductosCambiarStock"/>
+    <testcase name="Stock en 25" time="0.020" classname="4EditarYEliminarProductosCambiarStock"/>
+  </testsuite>
+  <testsuite name="4. Editar y eliminar productos / Cambiar stock a negativo" id="fcaca5c3-c9db-4df6-9def-36d4f1b46c08" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.018">
+    <testcase name="Responde en JSON" time="0.018" classname="4EditarYEliminarProductosCambiarStockANegativo"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.018" classname="4EditarYEliminarProductosCambiarStockANegativo"/>
+    <testcase name="Responde 400" time="0.018" classname="4EditarYEliminarProductosCambiarStockANegativo"/>
+    <testcase name="El mensaje explica el error" time="0.018" classname="4EditarYEliminarProductosCambiarStockANegativo"/>
+  </testsuite>
+  <testsuite name="4. Editar y eliminar productos / Cambiar stock con letras" id="d00ca21b-a0b1-419c-a13c-ccb5e48a87e1" timestamp="2026-12-09T00:24:23.707Z" tests="3" failures="0" errors="0" time="0.016">
+    <testcase name="Responde en JSON" time="0.016" classname="4EditarYEliminarProductosCambiarStockConLetras"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.016" classname="4EditarYEliminarProductosCambiarStockConLetras"/>
+    <testcase name="Responde 400" time="0.016" classname="4EditarYEliminarProductosCambiarStockConLetras"/>
+  </testsuite>
+  <testsuite name="4. Editar y eliminar productos / Inhabilitar producto" id="aca039d1-19b8-4d9f-96f8-fd78133414eb" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.023">
+    <testcase name="Responde en JSON" time="0.023" classname="4EditarYEliminarProductosInhabilitarProducto"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.023" classname="4EditarYEliminarProductosInhabilitarProducto"/>
+    <testcase name="Responde 200" time="0.023" classname="4EditarYEliminarProductosInhabilitarProducto"/>
+    <testcase name="Mensaje: Producto inhabilitado" time="0.023" classname="4EditarYEliminarProductosInhabilitarProducto"/>
+  </testsuite>
+  <testsuite name="4. Editar y eliminar productos / Cambiar estado con un texto" id="1e3f498f-c275-48e7-8bf4-2a0d02bf6ce9" timestamp="2026-12-09T00:24:23.707Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="Responde en JSON" time="0.006" classname="4EditarYEliminarProductosCambiarEstadoConUnTexto"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.006" classname="4EditarYEliminarProductosCambiarEstadoConUnTexto"/>
+    <testcase name="Responde 400" time="0.006" classname="4EditarYEliminarProductosCambiarEstadoConUnTexto"/>
+  </testsuite>
+  <testsuite name="4. Editar y eliminar productos / Producto inhabilitado no sale en el menú" id="d24226aa-4a83-4807-bf30-d48f8c49956b" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.017">
+    <testcase name="Responde en JSON" time="0.017" classname="4EditarYEliminarProductosProductoInhabilitadoNoSaleEnElMenu"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.017" classname="4EditarYEliminarProductosProductoInhabilitadoNoSaleEnElMenu"/>
+    <testcase name="Responde 200" time="0.017" classname="4EditarYEliminarProductosProductoInhabilitadoNoSaleEnElMenu"/>
+    <testcase name="No aparece en la lista" time="0.017" classname="4EditarYEliminarProductosProductoInhabilitadoNoSaleEnElMenu"/>
+  </testsuite>
+  <testsuite name="4. Editar y eliminar productos / Eliminar producto" id="f0c13d9d-60c7-40e2-a7ce-5730e1604898" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.019">
+    <testcase name="Responde en JSON" time="0.019" classname="4EditarYEliminarProductosEliminarProducto"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.019" classname="4EditarYEliminarProductosEliminarProducto"/>
+    <testcase name="Responde 200" time="0.019" classname="4EditarYEliminarProductosEliminarProducto"/>
+    <testcase name="Mensaje: Producto eliminado" time="0.019" classname="4EditarYEliminarProductosEliminarProducto"/>
+  </testsuite>
+  <testsuite name="4. Editar y eliminar productos / Eliminar producto ya eliminado" id="7026718b-4761-4ec3-86ca-40d429cde4a4" timestamp="2026-12-09T00:24:23.707Z" tests="3" failures="0" errors="0" time="0.016">
+    <testcase name="Responde en JSON" time="0.016" classname="4EditarYEliminarProductosEliminarProductoYaEliminado"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.016" classname="4EditarYEliminarProductosEliminarProductoYaEliminado"/>
+    <testcase name="Responde 404" time="0.016" classname="4EditarYEliminarProductosEliminarProductoYaEliminado"/>
+  </testsuite>
+  <testsuite name="5. Crear pedidos / Crear arepa para los pedidos" id="2f7ab7c1-21ec-4b41-b406-37b682629c8f" timestamp="2026-12-09T00:24:23.707Z" tests="3" failures="0" errors="0" time="0.019">
+    <testcase name="Responde en JSON" time="0.019" classname="5CrearPedidosCrearArepaParaLosPedidos"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.019" classname="5CrearPedidosCrearArepaParaLosPedidos"/>
+    <testcase name="Responde 201" time="0.019" classname="5CrearPedidosCrearArepaParaLosPedidos"/>
+  </testsuite>
+  <testsuite name="5. Crear pedidos / Crear pedido sin token" id="b12d6fd3-0f26-4f60-85f8-4a7792551726" timestamp="2026-12-09T00:24:23.707Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="5CrearPedidosCrearPedidoSinToken"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="5CrearPedidosCrearPedidoSinToken"/>
+    <testcase name="Responde 401" time="0.004" classname="5CrearPedidosCrearPedidoSinToken"/>
+  </testsuite>
+  <testsuite name="5. Crear pedidos / Crear pedido con rol Administrador" id="c4d237d7-71ed-4231-879b-88bf080f72b5" timestamp="2026-12-09T00:24:23.707Z" tests="3" failures="0" errors="0" time="0.003">
+    <testcase name="Responde en JSON" time="0.003" classname="5CrearPedidosCrearPedidoConRolAdministrador"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.003" classname="5CrearPedidosCrearPedidoConRolAdministrador"/>
+    <testcase name="Responde 403" time="0.003" classname="5CrearPedidosCrearPedidoConRolAdministrador"/>
+  </testsuite>
+  <testsuite name="5. Crear pedidos / Crear pedido con tipo inválido" id="fbc28b14-8392-4f6e-983a-7ca2f15bb8ae" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="5CrearPedidosCrearPedidoConTipoInvalido"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="5CrearPedidosCrearPedidoConTipoInvalido"/>
+    <testcase name="Responde 400" time="0.004" classname="5CrearPedidosCrearPedidoConTipoInvalido"/>
+    <testcase name="El mensaje explica el error" time="0.004" classname="5CrearPedidosCrearPedidoConTipoInvalido"/>
+  </testsuite>
+  <testsuite name="5. Crear pedidos / Crear pedido a domicilio sin dirección" id="dd107e45-919e-4948-a91d-51feea5d7ffb" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="5CrearPedidosCrearPedidoADomicilioSinDireccion"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="5CrearPedidosCrearPedidoADomicilioSinDireccion"/>
+    <testcase name="Responde 400" time="0.004" classname="5CrearPedidosCrearPedidoADomicilioSinDireccion"/>
+    <testcase name="El mensaje explica el error" time="0.004" classname="5CrearPedidosCrearPedidoADomicilioSinDireccion"/>
+  </testsuite>
+  <testsuite name="5. Crear pedidos / Crear pedido sin productos" id="0f84fa46-8b48-4b78-9552-8d3956841f40" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="5CrearPedidosCrearPedidoSinProductos"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="5CrearPedidosCrearPedidoSinProductos"/>
+    <testcase name="Responde 400" time="0.004" classname="5CrearPedidosCrearPedidoSinProductos"/>
+    <testcase name="El mensaje explica el error" time="0.004" classname="5CrearPedidosCrearPedidoSinProductos"/>
+  </testsuite>
+  <testsuite name="5. Crear pedidos / Crear pedido con cantidad en cero" id="e4f9a3e9-54fd-45b4-92f2-172c17ee0b6f" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="5CrearPedidosCrearPedidoConCantidadEnCero"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="5CrearPedidosCrearPedidoConCantidadEnCero"/>
+    <testcase name="Responde 400" time="0.004" classname="5CrearPedidosCrearPedidoConCantidadEnCero"/>
+    <testcase name="El mensaje explica el error" time="0.004" classname="5CrearPedidosCrearPedidoConCantidadEnCero"/>
+  </testsuite>
+  <testsuite name="5. Crear pedidos / Crear pedido con cantidad negativa" id="c45779ce-09bd-41ea-a649-dc9d956e5ec3" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="5CrearPedidosCrearPedidoConCantidadNegativa"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="5CrearPedidosCrearPedidoConCantidadNegativa"/>
+    <testcase name="Responde 400" time="0.004" classname="5CrearPedidosCrearPedidoConCantidadNegativa"/>
+    <testcase name="El mensaje explica el error" time="0.004" classname="5CrearPedidosCrearPedidoConCantidadNegativa"/>
+  </testsuite>
+  <testsuite name="5. Crear pedidos / Crear pedido con cantidad en letras" id="1ec37378-ed72-40a5-b25f-489f9b4e9e4b" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="5CrearPedidosCrearPedidoConCantidadEnLetras"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="5CrearPedidosCrearPedidoConCantidadEnLetras"/>
+    <testcase name="Responde 400" time="0.004" classname="5CrearPedidosCrearPedidoConCantidadEnLetras"/>
+    <testcase name="El mensaje explica el error" time="0.004" classname="5CrearPedidosCrearPedidoConCantidadEnLetras"/>
+  </testsuite>
+  <testsuite name="5. Crear pedidos / Crear pedido con producto que no existe" id="093fc618-9bd0-4b87-9871-07f28189f193" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.017">
+    <testcase name="Responde en JSON" time="0.017" classname="5CrearPedidosCrearPedidoConProductoQueNoExiste"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.017" classname="5CrearPedidosCrearPedidoConProductoQueNoExiste"/>
+    <testcase name="Responde 400" time="0.017" classname="5CrearPedidosCrearPedidoConProductoQueNoExiste"/>
+    <testcase name="El mensaje explica el error" time="0.017" classname="5CrearPedidosCrearPedidoConProductoQueNoExiste"/>
+  </testsuite>
+  <testsuite name="5. Crear pedidos / Crear pedido con más unidades que el stock" id="fe91ecbe-9a07-471a-af75-d835b9a22d89" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.016">
+    <testcase name="Responde en JSON" time="0.016" classname="5CrearPedidosCrearPedidoConMasUnidadesQueElStock"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.016" classname="5CrearPedidosCrearPedidoConMasUnidadesQueElStock"/>
+    <testcase name="Responde 409" time="0.016" classname="5CrearPedidosCrearPedidoConMasUnidadesQueElStock"/>
+    <testcase name="El mensaje explica el error" time="0.016" classname="5CrearPedidosCrearPedidoConMasUnidadesQueElStock"/>
+  </testsuite>
+  <testsuite name="5. Crear pedidos / Crear pedido a domicilio" id="0827bc3d-58b8-4e34-8014-2c3fdde3b633" timestamp="2026-12-09T00:24:23.707Z" tests="7" failures="0" errors="0" time="0.011">
+    <testcase name="Responde en JSON" time="0.011" classname="5CrearPedidosCrearPedidoADomicilio"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.011" classname="5CrearPedidosCrearPedidoADomicilio"/>
+    <testcase name="Responde 201" time="0.011" classname="5CrearPedidosCrearPedidoADomicilio"/>
+    <testcase name="Mensaje: Pedido recibido" time="0.011" classname="5CrearPedidosCrearPedidoADomicilio"/>
+    <testcase name="Precio unitario calculado en el servidor: 6300.00" time="0.011" classname="5CrearPedidosCrearPedidoADomicilio"/>
+    <testcase name="Total: 2 x 6300 + 2000 de envío = 14600.00" time="0.011" classname="5CrearPedidosCrearPedidoADomicilio"/>
+    <testcase name="Queda Pendiente" time="0.011" classname="5CrearPedidosCrearPedidoADomicilio"/>
+  </testsuite>
+  <testsuite name="5. Crear pedidos / Crear pedido para recoger" id="4bc2b60a-807a-4ac0-b58d-4237fedeb0d5" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.009">
+    <testcase name="Responde en JSON" time="0.009" classname="5CrearPedidosCrearPedidoParaRecoger"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.009" classname="5CrearPedidosCrearPedidoParaRecoger"/>
+    <testcase name="Responde 201" time="0.009" classname="5CrearPedidosCrearPedidoParaRecoger"/>
+    <testcase name="Sin costo de envío" time="0.009" classname="5CrearPedidosCrearPedidoParaRecoger"/>
+  </testsuite>
+  <testsuite name="6. Atender pedidos / Listar pedidos pendientes como Ventas" id="35865840-cafd-47df-8bd5-95a718a03a15" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.022">
+    <testcase name="Responde en JSON" time="0.022" classname="6AtenderPedidosListarPedidosPendientesComoVentas"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.022" classname="6AtenderPedidosListarPedidosPendientesComoVentas"/>
+    <testcase name="Responde 200" time="0.022" classname="6AtenderPedidosListarPedidosPendientesComoVentas"/>
+    <testcase name="Aparece el pedido nuevo" time="0.022" classname="6AtenderPedidosListarPedidosPendientesComoVentas"/>
+  </testsuite>
+  <testsuite name="6. Atender pedidos / Listar pedidos con estado inválido" id="bfdecce0-3bbf-4612-bcd5-4dcf00d5d72c" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="6AtenderPedidosListarPedidosConEstadoInvalido"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="6AtenderPedidosListarPedidosConEstadoInvalido"/>
+    <testcase name="Responde 400" time="0.004" classname="6AtenderPedidosListarPedidosConEstadoInvalido"/>
+    <testcase name="El mensaje explica el error" time="0.004" classname="6AtenderPedidosListarPedidosConEstadoInvalido"/>
+  </testsuite>
+  <testsuite name="6. Atender pedidos / Listar pedidos como Cliente" id="7ff2d137-778a-4bcd-b03f-ca7783ee93b5" timestamp="2026-12-09T00:24:23.707Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="6AtenderPedidosListarPedidosComoCliente"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="6AtenderPedidosListarPedidosComoCliente"/>
+    <testcase name="Responde 403" time="0.004" classname="6AtenderPedidosListarPedidosComoCliente"/>
+  </testsuite>
+  <testsuite name="6. Atender pedidos / Consultar mi pedido como Cliente" id="05f7cc7b-a655-4b03-bd81-4664bb6c8450" timestamp="2026-12-09T00:24:23.707Z" tests="3" failures="0" errors="0" time="0.017">
+    <testcase name="Responde en JSON" time="0.017" classname="6AtenderPedidosConsultarMiPedidoComoCliente"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.017" classname="6AtenderPedidosConsultarMiPedidoComoCliente"/>
+    <testcase name="Responde 200" time="0.017" classname="6AtenderPedidosConsultarMiPedidoComoCliente"/>
+  </testsuite>
+  <testsuite name="6. Atender pedidos / Cocina intenta aceptar el pedido" id="d4c2c840-1080-4fc3-b652-2f8f7a1a83b7" timestamp="2026-12-09T00:24:23.707Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="6AtenderPedidosCocinaIntentaAceptarElPedido"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="6AtenderPedidosCocinaIntentaAceptarElPedido"/>
+    <testcase name="Responde 403" time="0.004" classname="6AtenderPedidosCocinaIntentaAceptarElPedido"/>
+  </testsuite>
+  <testsuite name="6. Atender pedidos / Acción que no existe" id="81e40438-b444-4779-aea8-7a3f4ed59270" timestamp="2026-12-09T00:24:23.707Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="6AtenderPedidosAccionQueNoExiste"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="6AtenderPedidosAccionQueNoExiste"/>
+    <testcase name="Responde 400" time="0.004" classname="6AtenderPedidosAccionQueNoExiste"/>
+  </testsuite>
+  <testsuite name="6. Atender pedidos / Ventas acepta el pedido" id="79193f53-701b-4abe-b590-8e5f78d13ade" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.023">
+    <testcase name="Responde en JSON" time="0.023" classname="6AtenderPedidosVentasAceptaElPedido"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.023" classname="6AtenderPedidosVentasAceptaElPedido"/>
+    <testcase name="Responde 200" time="0.023" classname="6AtenderPedidosVentasAceptaElPedido"/>
+    <testcase name="Mensaje: Pedido en estado En preparacion" time="0.023" classname="6AtenderPedidosVentasAceptaElPedido"/>
+  </testsuite>
+  <testsuite name="6. Atender pedidos / El stock bajó al aceptar" id="edea3e88-5499-4a51-a857-824bbc227040" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.017">
+    <testcase name="Responde en JSON" time="0.017" classname="6AtenderPedidosElStockBajoAlAceptar"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.017" classname="6AtenderPedidosElStockBajoAlAceptar"/>
+    <testcase name="Responde 200" time="0.017" classname="6AtenderPedidosElStockBajoAlAceptar"/>
+    <testcase name="Quedan 3 de 5 unidades" time="0.017" classname="6AtenderPedidosElStockBajoAlAceptar"/>
+  </testsuite>
+  <testsuite name="6. Atender pedidos / Ventas intenta aceptar otra vez" id="384e391d-cf17-4a9a-9917-a9055c813abc" timestamp="2026-12-09T00:24:23.707Z" tests="3" failures="0" errors="0" time="0.019">
+    <testcase name="Responde en JSON" time="0.019" classname="6AtenderPedidosVentasIntentaAceptarOtraVez"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.019" classname="6AtenderPedidosVentasIntentaAceptarOtraVez"/>
+    <testcase name="Responde 409" time="0.019" classname="6AtenderPedidosVentasIntentaAceptarOtraVez"/>
+  </testsuite>
+  <testsuite name="6. Atender pedidos / Cocina marca el pedido listo" id="06861ddf-8880-41dd-8d60-9408735bcb6d" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.023">
+    <testcase name="Responde en JSON" time="0.023" classname="6AtenderPedidosCocinaMarcaElPedidoListo"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.023" classname="6AtenderPedidosCocinaMarcaElPedidoListo"/>
+    <testcase name="Responde 200" time="0.023" classname="6AtenderPedidosCocinaMarcaElPedidoListo"/>
+    <testcase name="Mensaje: Pedido en estado Listo" time="0.023" classname="6AtenderPedidosCocinaMarcaElPedidoListo"/>
+  </testsuite>
+  <testsuite name="6. Atender pedidos / Ventas entrega el pedido" id="044bae59-5dff-45f0-86be-28237b1ee7cb" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.019">
+    <testcase name="Responde en JSON" time="0.019" classname="6AtenderPedidosVentasEntregaElPedido"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.019" classname="6AtenderPedidosVentasEntregaElPedido"/>
+    <testcase name="Responde 200" time="0.019" classname="6AtenderPedidosVentasEntregaElPedido"/>
+    <testcase name="Mensaje: Pedido en estado Entregado" time="0.019" classname="6AtenderPedidosVentasEntregaElPedido"/>
+  </testsuite>
+  <testsuite name="6. Atender pedidos / Ventas rechaza el pedido para recoger" id="734154ea-fee0-4f27-8d25-a7407c70e996" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.020">
+    <testcase name="Responde en JSON" time="0.020" classname="6AtenderPedidosVentasRechazaElPedidoParaRecoger"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.020" classname="6AtenderPedidosVentasRechazaElPedidoParaRecoger"/>
+    <testcase name="Responde 200" time="0.020" classname="6AtenderPedidosVentasRechazaElPedidoParaRecoger"/>
+    <testcase name="Mensaje: Pedido en estado Rechazado" time="0.020" classname="6AtenderPedidosVentasRechazaElPedidoParaRecoger"/>
+  </testsuite>
+  <testsuite name="6. Atender pedidos / Consultar pedido que no existe" id="59e665da-e795-4df5-ae8b-537bb6565e91" timestamp="2026-12-09T00:24:23.707Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="Responde en JSON" time="0.006" classname="6AtenderPedidosConsultarPedidoQueNoExiste"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.006" classname="6AtenderPedidosConsultarPedidoQueNoExiste"/>
+    <testcase name="Responde 404" time="0.006" classname="6AtenderPedidosConsultarPedidoQueNoExiste"/>
+  </testsuite>
+  <testsuite name="7. Reportes / Reporte de ventas de hoy" id="4b6e8925-3507-44bf-9a00-8e3ca90fb23d" timestamp="2026-12-09T00:24:23.707Z" tests="5" failures="0" errors="0" time="0.019">
+    <testcase name="Responde en JSON" time="0.019" classname="7ReportesReporteDeVentasDeHoy"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.019" classname="7ReportesReporteDeVentasDeHoy"/>
+    <testcase name="Responde 200" time="0.019" classname="7ReportesReporteDeVentasDeHoy"/>
+    <testcase name="Cuenta el pedido entregado" time="0.019" classname="7ReportesReporteDeVentasDeHoy"/>
+    <testcase name="Total con 2 decimales" time="0.019" classname="7ReportesReporteDeVentasDeHoy"/>
+  </testsuite>
+  <testsuite name="7. Reportes / Reporte con fecha mal escrita" id="6f9bdee9-327f-4fbc-a533-0ee65995fe46" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.005">
+    <testcase name="Responde en JSON" time="0.005" classname="7ReportesReporteConFechaMalEscrita"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.005" classname="7ReportesReporteConFechaMalEscrita"/>
+    <testcase name="Responde 400" time="0.005" classname="7ReportesReporteConFechaMalEscrita"/>
+    <testcase name="El mensaje explica el error" time="0.005" classname="7ReportesReporteConFechaMalEscrita"/>
+  </testsuite>
+  <testsuite name="7. Reportes / Reporte con fechas al revés" id="27050100-a17d-45d7-9d1c-c88f9f9416cb" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="7ReportesReporteConFechasAlReves"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="7ReportesReporteConFechasAlReves"/>
+    <testcase name="Responde 400" time="0.004" classname="7ReportesReporteConFechasAlReves"/>
+    <testcase name="El mensaje explica el error" time="0.004" classname="7ReportesReporteConFechasAlReves"/>
+  </testsuite>
+  <testsuite name="7. Reportes / Reporte con rol Ventas" id="480c6064-19c3-4994-9daa-e783e9006988" timestamp="2026-12-09T00:24:23.707Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="Responde en JSON" time="0.004" classname="7ReportesReporteConRolVentas"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.004" classname="7ReportesReporteConRolVentas"/>
+    <testcase name="Responde 403" time="0.004" classname="7ReportesReporteConRolVentas"/>
+  </testsuite>
+  <testsuite name="8. Limpieza / No se puede borrar un producto vendido" id="e2338813-be33-462b-a70e-dfcb60a78528" timestamp="2026-12-09T00:24:23.707Z" tests="4" failures="0" errors="0" time="0.017">
+    <testcase name="Responde en JSON" time="0.017" classname="8LimpiezaNoSePuedeBorrarUnProductoVendido"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.017" classname="8LimpiezaNoSePuedeBorrarUnProductoVendido"/>
+    <testcase name="Responde 409" time="0.017" classname="8LimpiezaNoSePuedeBorrarUnProductoVendido"/>
+    <testcase name="El mensaje explica el error" time="0.017" classname="8LimpiezaNoSePuedeBorrarUnProductoVendido"/>
+  </testsuite>
+  <testsuite name="8. Limpieza / Inhabilitar la arepa de prueba" id="ce25c4d8-382a-4c4d-b7b0-96724d10564d" timestamp="2026-12-09T00:24:23.707Z" tests="3" failures="0" errors="0" time="0.019">
+    <testcase name="Responde en JSON" time="0.019" classname="8LimpiezaInhabilitarLaArepaDePrueba"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.019" classname="8LimpiezaInhabilitarLaArepaDePrueba"/>
+    <testcase name="Responde 200" time="0.019" classname="8LimpiezaInhabilitarLaArepaDePrueba"/>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,139 @@
+
+> caso
+> newman run ../postman/AA5-EV02-caso.postman_collection.json -e ../postman/entorno.local.json -r cli,json,junit --reporter-json-export informes/ev02.json --reporter-junit-export informes/ev02.xml
+
+(node:19308) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+AA5-EV02 Caso registro e inicio de sesión
+
+□ 1. Registro
+└ Registro exitoso
+  POST http://127.0.0.1:8088/api/v1/auth/registro [201 Created, 421B, 258ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 201
+  √  Mensaje: Registro exitoso
+  √  Devuelve el usuario con rol Cliente
+  √  No devuelve la contraseña ni su hash
+
+└ Registro con correo repetido
+  POST http://127.0.0.1:8088/api/v1/auth/registro [409 Conflict, 386B, 17ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 409
+  √  Mensaje: Ya existe una cuenta con ese correo
+
+└ Registro con correo inválido
+  POST http://127.0.0.1:8088/api/v1/auth/registro [400 Bad Request, 377B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  Mensaje: El correo no es válido
+
+└ Registro con campos vacíos
+  POST http://127.0.0.1:8088/api/v1/auth/registro [400 Bad Request, 386B, 5ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  Mensaje: Escribe tus nombres, solo letras
+
+└ Registro con números en el nombre
+  POST http://127.0.0.1:8088/api/v1/auth/registro [400 Bad Request, 386B, 5ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  Mensaje: Escribe tus nombres, solo letras
+
+└ Registro con celular inválido
+  POST http://127.0.0.1:8088/api/v1/auth/registro [400 Bad Request, 403B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+└ Registro con contraseña corta
+  POST http://127.0.0.1:8088/api/v1/auth/registro [400 Bad Request, 403B, 5ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  El mensaje explica el error
+
+□ 2. Inicio de sesión
+└ Inicio de sesión correcto
+  POST http://127.0.0.1:8088/api/v1/auth/login [200 OK, 624B, 226ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  Mensaje: Autenticación satisfactoria
+  √  Entrega un token JWT
+
+└ Inicio de sesión con contraseña incorrecta
+  POST http://127.0.0.1:8088/api/v1/auth/login [401 Unauthorized, 381B, 237ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 401
+  √  Mensaje: Error en la autenticación
+
+└ Inicio de sesión con correo que no existe
+  POST http://127.0.0.1:8088/api/v1/auth/login [401 Unauthorized, 381B, 7ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 401
+  √  Mensaje: Error en la autenticación
+
+└ Inicio de sesión sin datos
+  POST http://127.0.0.1:8088/api/v1/auth/login [400 Bad Request, 388B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  Mensaje: Escribe el correo y la contraseña
+
+└ Inicio de sesión con JSON mal formado
+  POST http://127.0.0.1:8088/api/v1/auth/login [400 Bad Request, 388B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 400
+  √  Mensaje: El cuerpo debe ser un JSON válido
+
+□ 3. Perfil
+└ Perfil con token
+  GET http://127.0.0.1:8088/api/v1/auth/perfil [200 OK, 387B, 5ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 200
+  √  El perfil es del cliente registrado
+
+└ Perfil sin token
+  GET http://127.0.0.1:8088/api/v1/auth/perfil [401 Unauthorized, 376B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 401
+  √  Mensaje: Debes iniciar sesión
+
+└ Perfil con token alterado
+  GET http://127.0.0.1:8088/api/v1/auth/perfil [401 Unauthorized, 376B, 4ms]
+  √  Responde en JSON
+  √  Responde en menos de 2 segundos
+  √  Responde 401
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                15 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                30 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 2 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                62 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 2s                                         │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 984B (approx)                             │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 52ms [min: 4ms, max: 258ms, s.d.: 94ms] │
+└────────────────────────────────────────────────────────────────┘
