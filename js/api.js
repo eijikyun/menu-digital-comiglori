@@ -31,6 +31,8 @@ async function llamarApi(ruta, { metodo = 'GET', cuerpo } = {}) {
     if (!respuesta.ok) {
         const error = new Error(datos.mensaje || 'Ocurrió un error, intenta de nuevo');
         error.estado = respuesta.status;
+        // Un mensaje por campo cuando el servidor rechaza un formulario
+        error.errores = datos.errores;
         throw error;
     }
     return datos;
@@ -101,6 +103,16 @@ export function enviarPedido(pedido) {
 }
 
 /**
+ * Consulta las ventas entre dos fechas. Solo para el Administrador.
+ * @param {string} desde Primer día, AAAA-MM-DD
+ * @param {string} hasta Último día, AAAA-MM-DD
+ * @returns {Promise<{ingresos: number, pedidos: number, unidades: number, masVendidos: object[]}>} Reporte
+ */
+export function consultarVentas(desde, hasta) {
+    return llamarApi(`/reportes/ventas?desde=${desde}&hasta=${hasta}`);
+}
+
+/**
  * Lista las mesas con su estado, para Ventas.
  * @returns {Promise<{mesas: object[]}>} Mesas del restaurante
  */
@@ -136,4 +148,84 @@ export function listarPedidos(estados) {
  */
 export function cambiarEstadoPedido(id, accion) {
     return llamarApi(`/pedidos/${id}/estado`, { metodo: 'PATCH', cuerpo: { accion } });
+}
+
+/**
+ * Consulta el menú público: solo los productos activos.
+ * @returns {Promise<{productos: object[]}>} Productos con su categoría
+ */
+export function listarProductos() {
+    return llamarApi('/productos');
+}
+
+/**
+ * Consulta todos los productos, también los inhabilitados. Solo para el Administrador.
+ * @returns {Promise<{productos: object[]}>} Productos con su estado
+ */
+export function listarProductosGestion() {
+    return llamarApi('/productos/gestion');
+}
+
+/**
+ * Lista las categorías del menú.
+ * @returns {Promise<{categorias: {id: number, nombre: string}[]}>} Categorías activas
+ */
+export function listarCategorias() {
+    return llamarApi('/productos/categorias');
+}
+
+/**
+ * Lista las imágenes que se pueden asignar a un producto.
+ * @returns {Promise<{imagenes: string[]}>} Rutas de las imágenes
+ */
+export function listarImagenesProducto() {
+    return llamarApi('/productos/imagenes');
+}
+
+/**
+ * Registra un producto nuevo.
+ * @param {object} datos Nombre, descripción, subcategoría, tipo, precio, stock, imagen e idCategoria
+ * @returns {Promise<{producto: object}>} El producto creado
+ */
+export function crearProducto(datos) {
+    return llamarApi('/productos', { metodo: 'POST', cuerpo: datos });
+}
+
+/**
+ * Reemplaza los datos de un producto.
+ * @param {number} id Identificador del producto
+ * @param {object} datos Los mismos campos que al crearlo
+ * @returns {Promise<{producto: object}>} El producto actualizado
+ */
+export function actualizarProducto(id, datos) {
+    return llamarApi(`/productos/${id}`, { metodo: 'PUT', cuerpo: datos });
+}
+
+/**
+ * Suma o resta existencias de un producto.
+ * @param {number} id Identificador del producto
+ * @param {number} delta Unidades a sumar o, si es negativo, a restar
+ * @returns {Promise<{producto: object}>} El producto con su stock nuevo
+ */
+export function cambiarStockProducto(id, delta) {
+    return llamarApi(`/productos/${id}/stock`, { metodo: 'PATCH', cuerpo: { delta } });
+}
+
+/**
+ * Habilita o inhabilita un producto del menú.
+ * @param {number} id Identificador del producto
+ * @param {boolean} activo true para mostrarlo en el menú
+ * @returns {Promise<{producto: object}>} El producto con su estado nuevo
+ */
+export function cambiarEstadoProducto(id, activo) {
+    return llamarApi(`/productos/${id}/estado`, { metodo: 'PATCH', cuerpo: { activo } });
+}
+
+/**
+ * Borra un producto que nunca se vendió.
+ * @param {number} id Identificador del producto
+ * @returns {Promise<object>} Mensaje del servidor
+ */
+export function eliminarProducto(id) {
+    return llamarApi(`/productos/${id}`, { metodo: 'DELETE' });
 }

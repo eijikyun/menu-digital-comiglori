@@ -1,0 +1,533 @@
+/*
+ * Estilos de las páginas del servidor. Usan la identidad visual de la app Comiglori, la del Figma:
+ * los mismos colores del tailwind.config de index.html, bordes negros, sombra brutal, botones naranja
+ * en forma de píldora, Bagel Fat One para los títulos y Poppins para el texto.
+ */
+:root {
+    --app-bg: #f2edec;
+    --app-orange: #ee5622;
+    --app-orange-hover: #d94716;
+    --app-card: #efe9e7;
+    --app-card-hover: #ffe7df;
+    --app-stroke: #000000;
+    --app-grey-text: #7e7e7e;
+    --app-nav-grey: #3a3a3a;
+    --app-checkout-dark: #1a1a1a;
+    --app-whatsapp: #5fad5f;
+    --app-return-brown: #581e19;
+    --app-error: #dc2626;
+    --app-error-text: #b91c1c;
+    --brutal: 3px 3px 0 var(--app-stroke);
+    --brutal-sm: 2px 2px 0 var(--app-stroke);
+    --retro-base: #c6471e;
+    --retro-oval: #b03a14;
+    --retro-centro: #d85828;
+    --fuente-titulo: "Bagel Fat One", cursive, sans-serif;
+    --fuente-texto: "Poppins", "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--fuente-texto);
+    color: var(--app-stroke);
+    line-height: 1.45;
+    background-color: var(--retro-base);
+    /* Patrón de óvalos de las pantallas de gestión de la app, a escala fija */
+    background-image: url("/gestion/estatico/patron-retro.svg");
+    background-repeat: repeat;
+}
+
+::selection {
+    background: var(--app-orange);
+    color: #ffffff;
+}
+
+/* Encabezado: cápsula negra como la de las pantallas del personal */
+.barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin: 0.75rem;
+    padding: 0.6rem 1.5rem;
+    background: var(--app-stroke);
+    color: #ffffff;
+    border-radius: 999px;
+    box-shadow: var(--brutal);
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #ffffff;
+    font-family: var(--fuente-titulo);
+    font-size: 1.6rem;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.marca img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    border-radius: 50%;
+}
+
+.sesion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.sesion form {
+    margin: 0;
+}
+
+main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 1rem 1rem 3rem;
+}
+
+/* Título de sección en cápsula negra, como "Productos" en el inventario de la app */
+h1 {
+    display: inline-block;
+    margin: 0 0 1rem;
+    padding: 0.5rem 1.75rem 0.4rem;
+    background: var(--app-stroke);
+    color: #ffffff;
+    border-radius: 999px;
+    box-shadow: var(--brutal);
+    font-family: var(--fuente-titulo);
+    font-size: 1.75rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+}
+
+h2.categoria {
+    margin: 1.5rem 0 0.75rem;
+    color: #ffffff;
+    font-family: var(--fuente-titulo);
+    font-size: 1.6rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 1;
+}
+
+.encabezado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.encabezado {
+    margin-bottom: 1.25rem;
+}
+
+.encabezado h1 {
+    margin-bottom: 0;
+}
+
+/* Tarjetas crema con borde negro y sombra brutal */
+.tarjeta {
+    background: var(--app-card);
+    border: 2.5px solid var(--app-stroke);
+    border-radius: 28px;
+    box-shadow: var(--brutal);
+    padding: 1.5rem;
+}
+
+.tarjeta h1,
+.tarjeta h2 {
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+    color: var(--app-orange);
+    font-family: var(--fuente-texto);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.tarjeta-angosta {
+    max-width: 440px;
+    margin: 2rem auto;
+}
+
+.tarjeta-angosta h1 {
+    font-size: 1.9rem;
+    margin-bottom: 1rem;
+}
+
+.formulario {
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.formulario h1 {
+    font-size: 1.9rem;
+    margin-bottom: 1.25rem;
+}
+
+/* Campos: etiqueta en negrita y control blanco con borde negro, en píldora */
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin: 0 0 0.9rem;
+    padding: 0;
+    border: 0;
+}
+
+.campo label,
+.campo legend {
+    padding: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.fila {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0 1rem;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+select,
+textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 0.5rem 1.1rem;
+    background: #ffffff;
+    color: var(--app-stroke);
+    border: 2px solid var(--app-stroke);
+    border-radius: 999px;
+    box-shadow: var(--brutal-sm);
+    font: inherit;
+    font-size: 0.95rem;
+}
+
+textarea {
+    border-radius: 18px;
+    resize: vertical;
+}
+
+input::placeholder {
+    color: var(--app-grey-text);
+}
+
+input[aria-invalid="true"] {
+    border-color: var(--app-error);
+}
+
+:focus-visible {
+    outline: 3px solid var(--app-orange);
+    outline-offset: 2px;
+}
+
+.error {
+    color: var(--app-error-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Avisos: verde de éxito y rojo de error, los mismos de la app */
+.mensaje {
+    margin: 0 0 1rem;
+    padding: 0.65rem 1.1rem;
+    border: 2.5px solid var(--app-stroke);
+    border-radius: 18px;
+    box-shadow: var(--brutal-sm);
+    font-weight: 600;
+}
+
+.mensaje-ok {
+    background: var(--app-whatsapp);
+    color: var(--app-stroke);
+}
+
+.mensaje-error {
+    background: var(--app-error);
+    color: #ffffff;
+}
+
+/* Botones: píldora con borde negro. Naranja para la acción principal */
+.boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0.4rem 1.25rem;
+    background: var(--app-orange);
+    color: #ffffff;
+    border: 2.5px solid var(--app-stroke);
+    border-radius: 999px;
+    box-shadow: var(--brutal-sm);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.boton:hover {
+    background: var(--app-orange-hover);
+}
+
+.boton:active {
+    transform: scale(0.95);
+}
+
+.boton-claro {
+    background: #ffffff;
+    color: var(--app-stroke);
+}
+
+.boton-claro:hover {
+    background: var(--app-card-hover);
+}
+
+.boton-peligro {
+    background: var(--app-return-brown);
+}
+
+.boton-peligro:hover {
+    background: #451612;
+}
+
+.boton-barra {
+    min-height: 36px;
+    padding: 0.3rem 1rem;
+    box-shadow: none;
+    border-color: #ffffff;
+    font-size: 0.85rem;
+}
+
+.boton-chico {
+    min-height: 30px;
+    padding: 0.25rem 0.8rem;
+    font-size: 0.8rem;
+    box-shadow: none;
+}
+
+.boton-redondo {
+    width: 26px;
+    min-height: 26px;
+    padding: 0;
+    border: 1.5px solid #ffffff;
+    box-shadow: none;
+    font-size: 1rem;
+}
+
+/* Filtros de consulta */
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.filtros .campo {
+    flex: 1 1 170px;
+    margin: 0;
+}
+
+.resumen {
+    display: inline-block;
+    margin: 1rem 0 0;
+    padding: 0.35rem 1rem;
+    background: var(--app-stroke);
+    color: #ffffff;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+/* Cuadrícula de productos, como el inventario de la app */
+.productos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.producto {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--app-card);
+    border: 2.5px solid var(--app-stroke);
+    border-radius: 18px;
+    box-shadow: var(--brutal);
+}
+
+.producto.inactivo {
+    opacity: 0.65;
+}
+
+.producto img {
+    display: block;
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+    background: #ffffff;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.producto-datos {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.7rem 0.8rem 0.9rem;
+}
+
+.producto h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.precio {
+    margin: 0;
+    color: var(--app-orange);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.estado {
+    margin: 0;
+    color: var(--app-return-brown);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.stock {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 0.4rem;
+    margin: 0.2rem 0;
+    padding: 0.2rem 0.3rem;
+    background: var(--app-stroke);
+    color: #ffffff;
+    border: 1.5px solid #ffffff;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.stock.critico {
+    background: var(--app-error);
+}
+
+.stock form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: auto;
+    padding-top: 0.35rem;
+}
+
+.acciones form {
+    margin: 0;
+}
+
+.vacio {
+    padding: 1.25rem;
+    text-align: center;
+    font-weight: 600;
+}
+
+/* Selector de imagen del formulario */
+.imagenes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 0.6rem;
+}
+
+.imagen-opcion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.4rem;
+    background: #ffffff;
+    border: 2px solid var(--app-stroke);
+    border-radius: 14px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.imagen-opcion:has(input:checked) {
+    background: var(--app-card-hover);
+    border-color: var(--app-orange);
+    box-shadow: var(--brutal-sm);
+}
+
+.imagen-opcion input {
+    accent-color: var(--app-orange);
+}
+
+.imagen-opcion img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.formulario .acciones {
+    margin-top: 0.5rem;
+    padding-top: 0;
+}
+
+@media (max-width: 640px) {
+    .barra {
+        border-radius: 28px;
+        padding: 0.7rem 1rem;
+    }
+
+    .marca {
+        font-size: 1.3rem;
+    }
+
+    .productos {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.8rem;
+    }
+
+    h1 {
+        font-size: 1.4rem;
+    }
+}

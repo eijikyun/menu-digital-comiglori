@@ -36,7 +36,12 @@ export class UsuarioRepository {
 
     /**
      * Registra un cliente nuevo con el rol Cliente.
-     * @param {object} cliente Nombres, apellidos, email, teléfono y hash de la contraseña
+     * @param {object} cliente Datos del cliente nuevo
+     * @param {string} cliente.nombres Nombres del cliente
+     * @param {string} cliente.apellidos Apellidos del cliente
+     * @param {string} cliente.email Correo, único en la tabla
+     * @param {string} cliente.telefono Celular de 10 dígitos
+     * @param {string} cliente.passwordHash Hash bcrypt de la contraseña
      * @returns {Promise<number>} Identificador del usuario creado
      */
     async crearCliente({ nombres, apellidos, email, telefono, passwordHash }) {

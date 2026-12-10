@@ -245,8 +245,8 @@ INSERT INTO productos (nombre_producto, descripcion, subcategoria, tipo, precio,
 ('Café negro', 'Café 100% colombiano recién colado.', 'Calientes', 'Bebida', 700.00, 60, './assets/productos/cafe-negro.jpg', 2),
 ('Café con leche', 'Café colombiano con leche espumada.', 'Calientes', 'Bebida', 1000.00, 45, './assets/productos/cafe-leche.jpg', 2),
 ('Chocolate', 'Chocolate caliente espumoso preparado con leche.', 'Calientes', 'Bebida', 1700.00, 35, './assets/productos/chocolate.jpg', 2),
-('Empanada criolla', 'Empanada frita rellena de carne, papa criolla y guiso.', 'Empanadas', 'Simple', 2500.00, 20, './assets/img_empanada.jpg', 3),
-('Empanada de pollo', 'Empanada dorada rellena de pollo y finas hierbas.', 'Empanadas', 'Simple', 2500.00, 20, './assets/img_empanada.jpg', 3);
+('Empanada criolla', 'Empanada frita rellena de carne, papa criolla y guiso.', 'Empanadas', 'Simple', 2500.00, 20, './assets/productos/empanada.jpg', 3),
+('Empanada de pollo', 'Empanada dorada rellena de pollo y finas hierbas.', 'Empanadas', 'Simple', 2500.00, 20, './assets/productos/empanada.jpg', 3);
 
 -- Una atención ya cerrada de la mesa 3 para el pedido de prueba en mesa
 INSERT INTO atenciones_mesa (id_mesa, token, estado, solicitada_en, respondida_en, cerrada_en, id_usuario) VALUES

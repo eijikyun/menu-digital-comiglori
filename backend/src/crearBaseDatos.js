@@ -22,8 +22,10 @@ try {
     // Los códigos de ejemplo del script no se usan: cada mesa recibe un código aleatorio
     const [mesas] = await conexion.query('SELECT id_mesa FROM mesas');
     for (const mesa of mesas) {
-        await conexion.execute('UPDATE mesas SET codigo = ? WHERE id_mesa = ?',
-            [crypto.randomBytes(6).toString('hex'), mesa.id_mesa]);
+        await conexion.execute('UPDATE mesas SET codigo = ? WHERE id_mesa = ?', [
+            crypto.randomBytes(6).toString('hex'),
+            mesa.id_mesa
+        ]);
     }
 } catch (error) {
     console.error('No se pudo crear la base de datos:', error.message);

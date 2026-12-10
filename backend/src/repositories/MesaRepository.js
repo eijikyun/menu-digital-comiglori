@@ -77,10 +77,7 @@ export class MesaRepository {
                 await conexion.rollback();
                 return null;
             }
-            await conexion.execute(
-                'INSERT INTO atenciones_mesa (id_mesa, token) VALUES (?, ?)',
-                [idMesa, token]
-            );
+            await conexion.execute('INSERT INTO atenciones_mesa (id_mesa, token) VALUES (?, ?)', [idMesa, token]);
             await conexion.commit();
             return token;
         } catch (error) {
@@ -187,10 +184,7 @@ export class MesaRepository {
         );
         const bloqueada = filas[0].total >= MAX_RECHAZOS;
         if (bloqueada) {
-            await this.db.execute(
-                `UPDATE mesas SET estado = 'Bloqueada' WHERE numero = ?`,
-                [numero]
-            );
+            await this.db.execute(`UPDATE mesas SET estado = 'Bloqueada' WHERE numero = ?`, [numero]);
         }
         return { bloqueada };
     }
@@ -266,10 +260,7 @@ export class MesaRepository {
      * @param {number} idMesa Identificador de la mesa
      */
     async reiniciarIntentos(idMesa) {
-        await this.db.execute(
-            'UPDATE mesas SET intentos_fallidos = 0 WHERE id_mesa = ?',
-            [idMesa]
-        );
+        await this.db.execute('UPDATE mesas SET intentos_fallidos = 0 WHERE id_mesa = ?', [idMesa]);
     }
 
     /**

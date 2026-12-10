@@ -16,6 +16,29 @@ function numeroDeMesa(valor) {
 }
 
 /**
+ * Responde según el estado de la mesa cuando no se puede crear una solicitud nueva.
+ * @param {object} mesa Mesa encontrada por su código
+ * @returns {{estado: number, cuerpo: object}|null} La respuesta con su código, o null si la mesa se puede solicitar
+ */
+function respuestaSiNoSePuedeSolicitar(mesa) {
+    if (mesa.estado === 'Bloqueada') {
+        return { estado: 423, cuerpo: { mensaje: 'Esta mesa no está disponible. Pide ayuda al personal.' } };
+    }
+    if (mesa.estado === 'Ocupada') {
+        const mensaje = 'Esta mesa ya está abierta. Escribe el código que tiene tu acompañante.';
+        return { estado: 200, cuerpo: { numero: mesa.numero, estado: 'Ocupada', mensaje } };
+    }
+    if (mesa.estado === 'Solicitada') {
+        const mensaje = 'Esta mesa ya pidió apertura. Espera a que Ventas la abra y pide el código a tu acompañante.';
+        return { estado: 200, cuerpo: { numero: mesa.numero, estado: 'Solicitada', mensaje } };
+    }
+    if (mesa.en_espera) {
+        return { estado: 429, cuerpo: { mensaje: 'Espera unos minutos antes de volver a pedir la mesa.' } };
+    }
+    return null;
+}
+
+/**
  * El cliente escanea el QR: crea la solicitud de una mesa libre o informa su estado.
  * @param {import('express').Request} req Petición con el código del QR en la ruta
  * @param {import('express').Response} res Respuesta con el estado de la mesa
@@ -32,26 +55,9 @@ export async function solicitarMesa(req, res, next) {
         if (!mesa) {
             return res.status(404).json({ mensaje: 'No se reconoció la mesa' });
         }
-        if (mesa.estado === 'Bloqueada') {
-            return res.status(423).json({ mensaje: 'Esta mesa no está disponible. Pide ayuda al personal.' });
-        }
-        if (mesa.estado === 'Ocupada') {
-            return res.json({
-                numero: mesa.numero,
-                estado: 'Ocupada',
-                mensaje: 'Esta mesa ya está abierta. Escribe el código que tiene tu acompañante.'
-            });
-        }
-        if (mesa.estado === 'Solicitada') {
-            return res.json({
-                numero: mesa.numero,
-                estado: 'Solicitada',
-                mensaje: 'Esta mesa ya pidió apertura. Espera a que Ventas la abra ' +
-                    'y pide el código a tu acompañante.'
-            });
-        }
-        if (mesa.en_espera) {
-            return res.status(429).json({ mensaje: 'Espera unos minutos antes de volver a pedir la mesa.' });
+        const respuesta = respuestaSiNoSePuedeSolicitar(mesa);
+        if (respuesta) {
+            return res.status(respuesta.estado).json(respuesta.cuerpo);
         }
         const token = await mesas.crearSolicitud(mesa.id_mesa);
         if (!token) {
@@ -89,6 +95,26 @@ export async function consultarAtencion(req, res, next) {
 }
 
 /**
+ * Comprueba el formato del código del QR y del código de acceso de 4 dígitos.
+ * @param {string} codigo Código del QR que llega en la ruta
+ * @param {string} codigoAcceso Código de 4 dígitos escrito por el acompañante
+ * @returns {boolean} true si los dos tienen el formato correcto
+ */
+function tieneFormatoValido(codigo, codigoAcceso) {
+    return CODIGO_QR.test(codigo) && /^[0-9]{4}$/.test(codigoAcceso);
+}
+
+/**
+ * Comprueba que la mesa esté ocupada y que el código de acceso escrito sea el suyo.
+ * @param {object|null} mesa Mesa encontrada por su código, o null si no existe
+ * @param {string} codigoAcceso Código de 4 dígitos escrito por el acompañante
+ * @returns {boolean} true si la mesa está ocupada y el código coincide
+ */
+function coincideElCodigoDeAcceso(mesa, codigoAcceso) {
+    return Boolean(mesa) && mesa.estado === 'Ocupada' && mesa.codigo_acceso === codigoAcceso;
+}
+
+/**
  * Un acompañante se une a una mesa ocupada escribiendo el código de 4 dígitos.
  * @param {import('express').Request} req Petición con el código del QR y el código de acceso
  * @param {import('express').Response} res Respuesta con el token de la mesa
@@ -97,7 +123,7 @@ export async function consultarAtencion(req, res, next) {
 export async function unirseAMesa(req, res, next) {
     const { codigo } = req.params;
     const codigoAcceso = String(req.body?.codigoAcceso ?? '');
-    if (!CODIGO_QR.test(codigo) || !/^[0-9]{4}$/.test(codigoAcceso)) {
+    if (!tieneFormatoValido(codigo, codigoAcceso)) {
         return res.status(400).json({ mensaje: 'Escribe los 4 dígitos del código de la mesa' });
     }
     try {
@@ -105,7 +131,7 @@ export async function unirseAMesa(req, res, next) {
         if (mesa?.codigo_bloqueado) {
             return res.status(429).json({ mensaje: 'Demasiados intentos. Pide ayuda al personal.' });
         }
-        if (!mesa || mesa.estado !== 'Ocupada' || mesa.codigo_acceso !== codigoAcceso) {
+        if (!coincideElCodigoDeAcceso(mesa, codigoAcceso)) {
             if (mesa?.estado === 'Ocupada') await mesas.registrarIntentoFallido(mesa.id_mesa);
             return res.status(401).json({ mensaje: 'El código no es correcto' });
         }

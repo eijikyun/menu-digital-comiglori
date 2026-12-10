@@ -120,21 +120,6 @@ export const Icons = {
         return Icons.categoryArepa(className);
     },
 
-    // Casilla de verificación marcada
-    checkboxChecked: (className = 'w-6 h-6') => `
-        <svg class="${className}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2.5" y="2.5" width="27" height="27" rx="8.5" fill="#EE5622" stroke="#000000" stroke-width="2.5"/>
-            <path d="M7 15.5C5.8 13.8 6.8 11.5 8.8 12.2C10.2 12.7 11.5 14.5 13.2 17.5L23.2 5.5C24.5 4 27 4.5 27.8 6.5C28.5 8.2 27.5 10.2 26 12L15 25.5C13.8 27 11.5 27 10.2 25.5L7 21C5.8 19.5 5.8 17.2 7 15.5Z" fill="#EFE9E7" stroke="#000000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-        </svg>
-    `,
-
-    // Casilla de verificación desmarcada
-    checkboxUnchecked: (className = 'w-6 h-6') => `
-        <svg class="${className}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2.5" y="2.5" width="27" height="27" rx="8.5" fill="#EFE9E7" stroke="#000000" stroke-width="2.5"/>
-        </svg>
-    `,
-
     // Ícono de WhatsApp
     whatsapp: (className = 'w-5 h-5') => `
         <svg class="${className}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

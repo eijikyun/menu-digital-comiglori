@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= titulo %> | Menú Digital Comiglori</title>
+    <link rel="icon" type="image/png" href="/assets/ic_comiglori_logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Poppins:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/gestion/estatico/gestion.css">
+</head>
+<body>
+<header class="barra">
+    <a class="marca" href="/gestion/productos">
+        <img src="/assets/ic_comiglori_logo.png" alt="" width="44" height="44">
+        Comiglori
+    </a>
+    <% if (usuario) { %>
+        <nav class="sesion" aria-label="Sesión">
+            <span>Administrador: <%= usuario.nombre %></span>
+            <form method="post" action="/gestion/salir">
+                <button type="submit" class="boton boton-barra">Cerrar sesión</button>
+            </form>
+        </nav>
+    <% } %>
+</header>
+<main>

@@ -1,7 +1,7 @@
-import { Store, CATEGORIES, STOCK_CRITICO, esc } from '../store.js';
+import { Store, STOCK_CRITICO, esc } from '../store.js';
 import { UI } from '../components/uiComponents.js';
 
-// Pantalla de inventario de administrador
+// Pantalla de inventario de administrador: los productos vienen del servidor, con los inhabilitados incluidos
 
 // Estado local para alternar el modo de eliminación
 let isDeleteMode = false;
@@ -14,14 +14,29 @@ export function getInventoryDeleteMode() {
     return isDeleteMode;
 }
 
-export function renderAdminInventory() {
-    const categories = Store.categories && Store.categories.length > 0
-        ? Store.categories
-        : CATEGORIES;
+// Mensaje cuando los productos todavía no llegaron o el servidor no respondió
+function estadoDeCarga() {
+    const { error } = Store.inventario;
+    return `
+        <div class="bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-6 text-center">
+            <p role="${error ? 'alert' : 'status'}" class="font-poppins font-bold text-[16px] text-black">
+                ${error ? esc(error) : 'Cargando los productos'}
+            </p>
+            ${error ? `
+                <button type="button" id="btn-inventory-retry"
+                    class="mt-3 h-[40px] px-5 bg-[#EE5622] text-white font-poppins font-bold rounded-full border-[2px]
+                        border-black cursor-pointer active:scale-95">Reintentar</button>
+            ` : ''}
+        </div>
+    `;
+}
 
-    const sections = categories.map(cat => ({
-        category: cat,
-        items: Store.products.filter(p => (p.category || '').toLowerCase() === cat.toLowerCase())
+export function renderAdminInventory() {
+    const { productos, categorias, cargado } = Store.inventario;
+
+    const sections = categorias.map(cat => ({
+        category: cat.nombre,
+        items: productos.filter(p => p.category === cat.nombre)
     }));
 
     const botonCuadrado = 'w-[52px] h-[52px] lg:w-[64px] lg:h-[64px] text-white rounded-[18px] border-[2.5px] ' +
@@ -50,24 +65,27 @@ export function renderAdminInventory() {
             <p class="inline-block bg-black text-white font-poppins font-medium text-[13px] rounded-full px-4 py-2
                 mb-4">
                 Usa − y + para actualizar las existencias. En rojo: stock crítico, ${STOCK_CRITICO} unidades o menos.
+                Un producto con ventas no se borra, se inhabilita.
             </p>
 
-            <div class="space-y-6 mt-1 pb-16">
-                ${sections.map(sec => `
-                    <section class="flex flex-col">
-                        <h2 class="font-bagel text-white text-[24px] lg:text-[30px] tracking-wide mb-3
-                            leading-none">${esc(sec.category)}</h2>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-5
-                            justify-items-center">
-                            ${sec.items.map(prod => UI.InventoryCard({
-                                product: prod,
-                                deleteMode: isDeleteMode,
-                                stockCritico: STOCK_CRITICO
-                            })).join('')}
-                        </div>
-                    </section>
-                `).join('')}
-            </div>
+            ${cargado ? `
+                <div class="space-y-6 mt-1 pb-16">
+                    ${sections.map(sec => `
+                        <section class="flex flex-col">
+                            <h2 class="font-bagel text-white text-[24px] lg:text-[30px] tracking-wide mb-3
+                                leading-none">${esc(sec.category)}</h2>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-5
+                                justify-items-center">
+                                ${sec.items.map(prod => UI.InventoryCard({
+                                    product: prod,
+                                    deleteMode: isDeleteMode,
+                                    stockCritico: STOCK_CRITICO
+                                })).join('')}
+                            </div>
+                        </section>
+                    `).join('')}
+                </div>
+            ` : estadoDeCarga()}
 
         </div>
     `;

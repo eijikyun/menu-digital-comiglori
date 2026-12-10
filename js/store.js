@@ -3,6 +3,24 @@
 // Formato de precio en pesos colombianos
 export const precioCOP = (v) => `${Number(v).toLocaleString('en-US')}-COP`;
 
+// Convierte un producto de la API al formato que usan las pantallas
+export const desdeApi = (p) => ({
+    id: String(p.id),
+    name: p.nombre,
+    title: p.nombre,
+    category: p.categoria,
+    idCategoria: p.idCategoria,
+    subcategory: p.subcategoria || '',
+    price: p.precio,
+    priceStr: precioCOP(p.precio),
+    image: p.imagen,
+    stock: p.stock,
+    tipo: p.tipo.toLowerCase(),
+    popular: false,
+    description: p.descripcion || '',
+    activo: p.activo
+});
+
 // Escapa texto escrito por el usuario antes de insertarlo en el HTML
 export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;',
@@ -200,7 +218,7 @@ const INITIAL_PRODUCTS = [
         subcategory: 'Empanadas',
         price: 2500,
         priceStr: precioCOP(2500),
-        image: './assets/img_empanada.jpg',
+        image: './assets/productos/empanada.jpg',
         stock: 20,
         tipo: 'simple',
         popular: false,
@@ -214,7 +232,7 @@ const INITIAL_PRODUCTS = [
         subcategory: 'Empanadas',
         price: 2500,
         priceStr: precioCOP(2500),
-        image: './assets/img_empanada.jpg',
+        image: './assets/productos/empanada.jpg',
         stock: 20,
         tipo: 'simple',
         popular: false,
@@ -252,27 +270,24 @@ export const Store = {
     mesa: null,
     // Datos que el personal consulta al servidor: mesas y pedidos
     personal: { mesas: [], pedidos: [], cargado: false },
+    // Pedido que Cocina tocó en la cola; sin elegir, el actual es el más antiguo
+    pedidoDeCocina: null,
+    // Lista que Ventas está viendo: pendientes, mesas o listos
+    pestanaVentas: 'pendientes',
 
     // Lista dinámica de categorías
     categories: [...CATEGORIES],
 
-    // Estado del formulario de "Nuevo Producto"
-    newProductForm: {
-        category: 'Arepas',
-        name: '',
-        price: '',
-        image: './assets/productos/arepa-queso.jpg',
-        iconLabel: 'Icono',
-        addons: [],
-        includeDropdown: false,
-        showCategoryDropdown: false,
-        showIconPicker: false
-    },
+    // Inventario del Administrador: lo que devuelve el servidor, con los productos inhabilitados
+    inventario: { productos: [], categorias: [], imagenes: [], intentado: false, cargado: false, error: null },
+
+    // Formulario de producto: con id edita, sin id crea
+    productoForm: { id: null, valores: {}, errores: {}, enviando: false },
 
     // Estado del modal de personalización de producto
     productModal: {
         quantity: 1,
-        addons: { queso: false, carne: false },
+        addons: { queso: 0, carne: 0 },
         tipo: 'Aliñada',
         tamano: 'Mediano',
         note: ''
@@ -284,34 +299,8 @@ export const Store = {
     // Elementos en el carrito de compras
     cartItems: [],
 
-    // Datos estadísticos para la pantalla de Reportes
-    reportsFilter: 'Mes',
-    reportsStats: {
-        'Día': {
-            total: '300,000-COP',
-            units: '67 productos vendidos',
-            topProduct: 'Arepa con queso',
-            topUnits: '12 unidades'
-        },
-        'Semana': {
-            total: '1,200,000-COP',
-            units: '142 productos vendidos',
-            topProduct: 'Arepa con pollo',
-            topUnits: '28 unidades'
-        },
-        'Mes': {
-            total: '3,000,000-COP',
-            units: '345 productos vendidos',
-            topProduct: 'Arepa con queso',
-            topUnits: '45 unidades'
-        },
-        'Año': {
-            total: '36,000,000-COP',
-            units: '4,120 productos vendidos',
-            topProduct: 'Arepa con queso',
-            topUnits: '540 unidades'
-        }
-    },
+    // Reportes del Administrador: las ventas de hoy y las del filtro; desde y hasta son del rango
+    reportes: { filtro: 'Mes', desde: '', hasta: '', hoy: null, periodo: null, intentado: false, error: null },
 
     // Sistema de Suscripción Reactiva
     listeners: [],
@@ -399,66 +388,31 @@ export const Store = {
     // Abrir o cerrar modal
     setModal(modalName) {
         this.activeModal = modalName;
-        if (modalName === 'new_product') {
-            if (!this.newProductForm.category && this.categories.length > 0) {
-                this.newProductForm.category = this.categories[0];
-            }
-            this.newProductForm.showCategoryDropdown = false;
-            this.newProductForm.showIconPicker = false;
-        }
         this.notify();
     },
 
-    // Reiniciar valores del formulario de nuevo producto
-    resetNewProductForm() {
-        this.newProductForm = {
-            category: this.categories[0] || 'Arepas',
-            name: '',
-            price: '',
-            image: './assets/productos/arepa-queso.jpg',
-            iconLabel: 'Icono',
-            addons: [],
-            includeDropdown: false,
-            showCategoryDropdown: false,
-            showIconPicker: false
+    // Abrir el formulario de producto, vacío para crear o con los datos del producto para editar
+    abrirFormularioProducto(producto = null) {
+        const vacio = {
+            nombre: '', descripcion: '', subcategoria: '', tipo: 'Simple', precio: '', stock: '0', imagen: '',
+            idCategoria: ''
         };
-        this.notify();
-    },
-
-    // Agregar una nueva categoría a la lista
-    addCategory(catName) {
-        const trimmed = (catName || '').trim();
-        if (trimmed && !this.categories.some(c => c.toLowerCase() === trimmed.toLowerCase())) {
-            this.categories.push(trimmed);
-            this.newProductForm.category = trimmed;
-            this.notify();
-        }
-    },
-
-    // Eliminar una categoría
-    removeCategory(catName) {
-        if (this.categories.length <= 1) return;
-        this.categories = this.categories.filter(c => c.toLowerCase() !== catName.toLowerCase());
-        if (this.newProductForm.category.toLowerCase() === catName.toLowerCase()) {
-            this.newProductForm.category = this.categories[0] || 'Arepas';
-        }
-        this.notify();
-    },
-
-    // Renombrar una categoría existente
-    renameCategory(oldName, newName) {
-        const trimmed = (newName || '').trim();
-        if (!trimmed) return;
-        this.categories = this.categories.map(c => c.toLowerCase() === oldName.toLowerCase() ? trimmed : c);
-        this.products.forEach(p => {
-            if (p.category.toLowerCase() === oldName.toLowerCase()) {
-                p.category = trimmed;
-            }
-        });
-        if (this.newProductForm.category.toLowerCase() === oldName.toLowerCase()) {
-            this.newProductForm.category = trimmed;
-        }
-        this.notify();
+        this.productoForm = {
+            id: producto ? Number(producto.id) : null,
+            valores: producto ? {
+                nombre: producto.name,
+                descripcion: producto.description,
+                subcategoria: producto.subcategory,
+                tipo: producto.tipo.charAt(0).toUpperCase() + producto.tipo.slice(1),
+                precio: String(producto.price),
+                stock: String(producto.stock),
+                imagen: producto.image,
+                idCategoria: String(producto.idCategoria)
+            } : vacio,
+            errores: {},
+            enviando: false
+        };
+        this.setModal('product_form');
     },
 
     // Abrir el modal de opciones de un producto
@@ -466,27 +420,18 @@ export const Store = {
         this.selectedProduct = product;
         this.productModal = {
             quantity: 1,
-            addons: { queso: false, carne: false }, tipo: 'Aliñada', tamano: 'Mediano',
+            addons: { queso: 0, carne: 0 }, tipo: 'Aliñada', tamano: 'Mediano',
             note: ''
         };
         this.setModal('product_options');
     },
 
-    // Alternar adicional de producto
-    toggleProductAddon(addon) {
-        if (!this.productModal) {
-            this.productModal = {
-                quantity: 1,
-                addons: { queso: false, carne: false },
-                tipo: 'Aliñada',
-                tamano: 'Mediano',
-                note: ''
-            };
-        }
-        if (this.productModal.addons[addon] !== undefined) {
-            this.productModal.addons[addon] = !this.productModal.addons[addon];
-            this.notify();
-        }
+    // Sumar o restar un añadido, entre 0 y el máximo
+    cambiarAnadido(clave, delta) {
+        const addons = this.productModal?.addons;
+        if (!addons || addons[clave] === undefined) return;
+        addons[clave] = Math.min(this.MAX_ANADIDO, Math.max(0, addons[clave] + delta));
+        this.notify();
     },
 
     // Incrementar o decrementar la cantidad en el modal de producto
@@ -494,7 +439,7 @@ export const Store = {
         if (!this.productModal) {
             this.productModal = {
                 quantity: 1,
-                addons: { queso: false, carne: false },
+                addons: { queso: 0, carne: 0 },
                 tipo: 'Aliñada',
                 tamano: 'Mediano',
                 note: ''
@@ -509,22 +454,32 @@ export const Store = {
         if (!this.productModal) {
             this.productModal = {
                 quantity: 1,
-                addons: { queso: false, carne: false },
+                addons: { queso: 0, carne: 0 },
                 tipo: 'Aliñada',
                 tamano: 'Mediano',
                 note: ''
             };
         }
         this.productModal.quantity = 1;
-        this.productModal.addons = { queso: false, carne: false };
+        this.productModal.addons = { queso: 0, carne: 0 };
         this.notify();
     },
 
     // Opciones de "¿Cómo lo quieres?" según el tipo de producto
-    TIPOS_AREPA: [{ nombre: 'Aliñada', ajuste: 0 }, { nombre: 'Simple', ajuste: -200 }],
+    TIPOS_AREPA: [
+        { nombre: 'Aliñada', ajuste: 0, imagen: './assets/productos/arepa-alinada.jpg' },
+        { nombre: 'Simple', ajuste: -200, imagen: './assets/productos/arepa-simple.jpg' }
+    ],
+    MAX_ANADIDO: 5,
     ANADIDOS: [
-        { clave: 'carne', nombre: 'Carne extra', precio: 1000, etiqueta: '+Carne' },
-        { clave: 'queso', nombre: 'Queso extra', precio: 500, etiqueta: '+Queso' }
+        {
+            clave: 'carne', nombre: 'Carne extra', precio: 1000, etiqueta: '+Carne',
+            imagen: './assets/productos/arepa-carne.jpg'
+        },
+        {
+            clave: 'queso', nombre: 'Queso extra', precio: 500, etiqueta: '+Queso',
+            imagen: './assets/productos/arepa-queso.jpg'
+        }
     ],
     TAMANOS: [
         { nombre: 'Pequeño', ajuste: -300 },
@@ -541,9 +496,10 @@ export const Store = {
             precio += t.ajuste;
             if (t.ajuste) etiquetas.push(t.nombre);
             this.ANADIDOS.forEach(a => {
-                if (m.addons[a.clave]) {
-                    precio += a.precio;
-                    etiquetas.push(a.etiqueta);
+                const cantidad = m.addons[a.clave];
+                if (cantidad) {
+                    precio += a.precio * cantidad;
+                    etiquetas.push(`${a.etiqueta} x${cantidad}`);
                 }
             });
         } else if (p.tipo === 'bebida') {
@@ -568,7 +524,7 @@ export const Store = {
         const { precio, etiquetas } = this.calcularOpciones(p, m);
         const details = (m.note && m.note.trim()) ? m.note.trim() : 'Sin detalles del usuario';
         const opciones = p.tipo === 'arepa'
-            ? { tipo: m.tipo, adicionales: Object.keys(m.addons).filter(k => m.addons[k]) }
+            ? { tipo: m.tipo, adicionales: { ...m.addons } }
             : p.tipo === 'bebida' ? { tamano: m.tamano } : {};
         this.cartItems.push({
             id: 'c_' + Date.now(),
@@ -601,15 +557,6 @@ export const Store = {
     removeCartItem(id) {
         this.cartItems = this.cartItems.filter(i => i.id !== id);
         this.notify();
-    },
-
-    // Inventario: sumar o restar existencias
-    ajustarStock(id, delta) {
-        const p = this.products.find(x => x.id === id);
-        if (p) {
-            p.stock = Math.max(0, (p.stock || 0) + delta);
-            this.notify();
-        }
     }
 };
 

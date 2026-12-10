@@ -13,10 +13,33 @@ const NOMBRE = /^[A-Za-zÁÉÍÓÚÑáéíóúñü ]{2,50}$/;
  * @param {object} usuario Fila del usuario con su rol
  * @returns {{token: string, usuario: object}} Token y datos públicos
  */
-function crearSesion(usuario) {
+export function crearSesion(usuario) {
     const datos = { id: usuario.id_usuario, nombre: usuario.nombres, rol: usuario.nombre_rol };
     const token = jwt.sign(datos, process.env.JWT_SECRET, { expiresIn: '8h' });
     return { token, usuario: datos };
+}
+
+/**
+ * Comprueba el correo y la contraseña. La usan el login de la API y el de las páginas del servidor.
+ * @param {unknown} email Correo escrito por el usuario
+ * @param {unknown} password Contraseña escrita por el usuario
+ * @returns {Promise<{usuario?: object, estado?: number, mensaje?: string}>} El usuario o el error con su código
+ */
+export async function verificarCredenciales(email, password) {
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
+        return { estado: 400, mensaje: 'Escribe el correo y la contraseña' };
+    }
+    const usuario = await usuarios.buscarPorEmail(email.trim().toLowerCase());
+
+    // El mismo mensaje para correo o contraseña incorrectos, sin dar pistas
+    const valida = usuario && (await bcrypt.compare(password, usuario.password_hash));
+    if (!valida) {
+        return { estado: 401, mensaje: 'Correo o contraseña incorrectos' };
+    }
+    if (!usuario.activo) {
+        return { estado: 403, mensaje: 'El usuario está bloqueado' };
+    }
+    return { usuario };
 }
 
 /**
@@ -27,25 +50,46 @@ function crearSesion(usuario) {
  */
 export async function login(req, res, next) {
     const { email, password } = req.body || {};
-    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
-        return res.status(400).json({ mensaje: 'Escribe el correo y la contraseña' });
-    }
-
     try {
-        const usuario = await usuarios.buscarPorEmail(email.trim().toLowerCase());
-
-        // El mismo mensaje para correo o contraseña incorrectos, sin dar pistas
-        const valida = usuario && await bcrypt.compare(password, usuario.password_hash);
-        if (!valida) {
-            return res.status(401).json({ mensaje: 'Correo o contraseña incorrectos' });
+        const resultado = await verificarCredenciales(email, password);
+        if (!resultado.usuario) {
+            return res.status(resultado.estado).json({ mensaje: resultado.mensaje });
         }
-        if (!usuario.activo) {
-            return res.status(403).json({ mensaje: 'El usuario está bloqueado' });
-        }
-        res.json(crearSesion(usuario));
+        res.json(crearSesion(resultado.usuario));
     } catch (error) {
         next(error);
     }
+}
+
+/**
+ * Lee los datos del registro sin espacios sobrantes y con el correo en minúsculas.
+ * @param {object} datos Cuerpo de la petición
+ * @returns {{nombres: string, apellidos: string, email: string, telefono: string, password: string}} Datos limpios
+ */
+function leerDatosDeRegistro(datos) {
+    return {
+        nombres: String(datos.nombres ?? '').trim(),
+        apellidos: String(datos.apellidos ?? '').trim(),
+        email: String(datos.email ?? '')
+            .trim()
+            .toLowerCase(),
+        telefono: String(datos.telefono ?? '').trim(),
+        password: String(datos.password ?? '')
+    };
+}
+
+/**
+ * Valida los datos del registro en orden y devuelve el mensaje del primer error.
+ * @param {{nombres: string, apellidos: string, email: string, telefono: string, password: string}} datos Datos limpios
+ * @returns {string|null} Mensaje claro para el campo con error, o null si todo es válido
+ */
+function validarDatosDeRegistro({ nombres, apellidos, email, telefono, password }) {
+    if (!NOMBRE.test(nombres)) return 'Escribe tus nombres, solo letras';
+    if (!NOMBRE.test(apellidos)) return 'Escribe tus apellidos, solo letras';
+    if (!CORREO.test(email) || email.length > 150) return 'El correo no es válido';
+    if (!TELEFONO.test(telefono)) return 'El celular debe tener 10 dígitos y empezar por 3';
+    if (password.length < 8) return 'La contraseña debe tener al menos 8 caracteres';
+    return null;
 }
 
 /**
@@ -55,23 +99,11 @@ export async function login(req, res, next) {
  * @param {Function} next Función de Express que recibe el error para el manejador común
  */
 export async function registro(req, res, next) {
-    const datos = req.body || {};
-    const nombres = String(datos.nombres ?? '').trim();
-    const apellidos = String(datos.apellidos ?? '').trim();
-    const email = String(datos.email ?? '').trim().toLowerCase();
-    const telefono = String(datos.telefono ?? '').trim();
-    const password = String(datos.password ?? '');
+    const { nombres, apellidos, email, telefono, password } = leerDatosDeRegistro(req.body || {});
 
     // Validaciones con mensajes claros para cada campo
-    if (!NOMBRE.test(nombres)) return res.status(400).json({ mensaje: 'Escribe tus nombres, solo letras' });
-    if (!NOMBRE.test(apellidos)) return res.status(400).json({ mensaje: 'Escribe tus apellidos, solo letras' });
-    if (!CORREO.test(email) || email.length > 150) return res.status(400).json({ mensaje: 'El correo no es válido' });
-    if (!TELEFONO.test(telefono)) {
-        return res.status(400).json({ mensaje: 'El celular debe tener 10 dígitos y empezar por 3' });
-    }
-    if (password.length < 8) {
-        return res.status(400).json({ mensaje: 'La contraseña debe tener al menos 8 caracteres' });
-    }
+    const mensaje = validarDatosDeRegistro({ nombres, apellidos, email, telefono, password });
+    if (mensaje) return res.status(400).json({ mensaje });
 
     try {
         if (await usuarios.buscarPorEmail(email)) {

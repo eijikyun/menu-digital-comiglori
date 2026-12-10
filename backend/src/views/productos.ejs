@@ -1,0 +1,95 @@
+<%- include('parciales/cabecera') %>
+<div class="encabezado">
+    <h1>Productos</h1>
+    <a class="boton" href="/gestion/productos/nuevo">Nuevo producto</a>
+</div>
+
+<% if (aviso) { %>
+    <p class="mensaje mensaje-ok" role="status"><%= aviso %></p>
+<% } %>
+<% if (error) { %>
+    <p class="mensaje mensaje-error" role="alert"><%= error %></p>
+<% } %>
+
+<%# Consulta con GET: los filtros viajan en la dirección y la búsqueda se puede copiar o guardar %>
+<form method="get" action="/gestion/productos" class="tarjeta filtros" role="search">
+    <div class="campo">
+        <label for="q">Nombre</label>
+        <input type="search" id="q" name="q" value="<%= filtros.q %>" maxlength="100">
+    </div>
+    <div class="campo">
+        <label for="categoria">Categoría</label>
+        <select id="categoria" name="categoria">
+            <option value="">Todas</option>
+            <% categorias.forEach(c => { %>
+                <option value="<%= c.id %>" <%= filtros.categoria === String(c.id) ? 'selected' : '' %>>
+                    <%= c.nombre %>
+                </option>
+            <% }) %>
+        </select>
+    </div>
+    <div class="campo">
+        <label for="estado">Estado</label>
+        <select id="estado" name="estado">
+            <% ['todos', 'activos', 'inactivos'].forEach(e => { %>
+                <option value="<%= e %>" <%= filtros.estado === e ? 'selected' : '' %>><%= e %></option>
+            <% }) %>
+        </select>
+    </div>
+    <button type="submit" class="boton">Filtrar</button>
+    <a class="boton boton-claro" href="/gestion/productos">Limpiar</a>
+</form>
+
+<p class="resumen">
+    <%= productos.length === 1 ? '1 producto encontrado' : productos.length + ' productos encontrados' %>.
+    En rojo, stock crítico de <%= stockCritico %> unidades o menos.
+</p>
+
+<% if (productos.length === 0) { %>
+    <p class="mensaje vacio">No hay productos con esos filtros.</p>
+<% } %>
+
+<%# Un grupo por categoría, como el inventario de la app %>
+<% categorias.forEach(c => {
+    const delGrupo = productos.filter(p => p.idCategoria === c.id);
+    if (delGrupo.length === 0) return; %>
+    <section aria-labelledby="categoria-<%= c.id %>">
+        <h2 class="categoria" id="categoria-<%= c.id %>"><%= c.nombre %></h2>
+        <ul class="productos">
+            <% delGrupo.forEach(p => { %>
+                <li class="producto <%= p.activo ? '' : 'inactivo' %>">
+                    <img src="<%= p.imagen.replace('./', '/') %>" alt="<%= p.nombre %>" width="200" height="130">
+                    <div class="producto-datos">
+                        <h3><%= p.nombre %></h3>
+                        <% if (!p.activo) { %><p class="estado">Inhabilitado</p><% } %>
+                        <p class="precio">$<%= p.precio.toLocaleString('es-CO') %></p>
+                        <form method="post" action="/gestion/productos/<%= p.id %>/stock"
+                            class="stock <%= p.tieneStockCritico(stockCritico) ? 'critico' : '' %>">
+                            <button type="submit" name="delta" value="-1" class="boton boton-redondo"
+                                aria-label="Restar una unidad a <%= p.nombre %>">-</button>
+                            <span>Stock: <%= p.stock %></span>
+                            <button type="submit" name="delta" value="1" class="boton boton-redondo"
+                                aria-label="Sumar una unidad a <%= p.nombre %>">+</button>
+                        </form>
+                        <div class="acciones">
+                            <a class="boton boton-claro boton-chico" href="/gestion/productos/<%= p.id %>/editar">
+                                Editar
+                            </a>
+                            <form method="post" action="/gestion/productos/<%= p.id %>/estado">
+                                <input type="hidden" name="activo" value="<%= p.activo ? 0 : 1 %>">
+                                <button type="submit" class="boton boton-claro boton-chico">
+                                    <%= p.activo ? 'Inhabilitar' : 'Habilitar' %>
+                                </button>
+                            </form>
+                            <form method="post" action="/gestion/productos/<%= p.id %>/eliminar"
+                                onsubmit="return confirm('¿Eliminar este producto? No se puede deshacer.')">
+                                <button type="submit" class="boton boton-peligro boton-chico">Eliminar</button>
+                            </form>
+                        </div>
+                    </div>
+                </li>
+            <% }) %>
+        </ul>
+    </section>
+<% }) %>
+<%- include('parciales/pie') %>

@@ -3,6 +3,18 @@ import { Icons } from './icons.js';
 import { retroPatternBg } from './retroPatternBg.js';
 
 // Componentes reutilizables de la interfaz de Comiglori
+/**
+ * Hora corta de un pedido, como en el diseño: 3:50pm.
+ * @param {string} fecha Fecha del pedido
+ * @returns {string} Hora
+ */
+function horaCorta(fecha) {
+    return new Date(fecha)
+        .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+        .replace(/\s/g, '')
+        .toLowerCase();
+}
+
 export const UI = {
     // Encabezado con botón de regreso: naranja para el cliente, negro para el personal
     Header({ title, backAction, backLabel = 'Volver', variant = 'admin' }) {
@@ -67,7 +79,8 @@ export const UI = {
         const colores = {
             orange: 'bg-[#EE5622] hover:bg-[#d94716]',
             burgundy: 'bg-[#581E19] hover:bg-[#451612]',
-            dark: 'bg-[#3B1513] hover:bg-[#2d100e]'
+            dark: 'bg-[#3B1513] hover:bg-[#2d100e]',
+            white: 'bg-white hover:bg-[#f1f1f1] !text-black'
         };
         const tamanos = {
             lg: 'h-[54px] lg:h-[78px] rounded-full border-[2.5px] font-bagel text-[20px] lg:text-[30px] ' +
@@ -84,20 +97,6 @@ export const UI = {
                     ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${extraClasses}">
                 ${label}
             </button>
-        `;
-    },
-
-    // Campo de búsqueda del menú
-    SearchBar({ id, value = '', placeholder = 'Buscar' }) {
-        return `
-            <label for="${id}" class="flex-1 h-[54px] bg-[#EFECE8] rounded-full border border-[#E2DDD7] px-4 flex
-                items-center shadow-sm">
-                <span class="mr-3 flex-shrink-0">${Icons.searchOrange('w-7 h-7')}</span>
-                <input id="${id}" type="text" placeholder="${placeholder}" value="${esc(value)}"
-                    aria-label="Buscar productos"
-                    class="w-full bg-transparent font-bagel text-[20px] text-black placeholder-[#D6CCC2]
-                        focus:outline-none tracking-wide pt-0.5" />
-            </label>
         `;
     },
 
@@ -245,33 +244,66 @@ export const UI = {
         `;
     },
 
-    // Tarjeta de pedido para Ventas: aceptar, rechazar o entregar
+    // Pedido por aceptar: foto del primer producto, datos del cliente y los botones al lado
+    PendingOrderCard({ order }) {
+        const [primera, ...resto] = order.lineas;
+        const mas = resto.length ? ` y ${resto.length} más` : '';
+        const destinos = {
+            Mesa: `Mesa ${order.mesa}, sin envío`,
+            Domicilio: esc(order.direccion_entrega),
+            Recoger: 'Para recoger'
+        };
+        const lineas = order.lineas.map(l => {
+            const detalle = [resto.length ? l.nombre_producto : '', l.opciones].filter(Boolean).join(', ');
+            const nota = l.nota ? `<span class="block text-[#B23A12]">Nota: ${esc(l.nota)}</span>` : '';
+            return `<li>${l.cantidad} x ${esc(detalle || l.nombre_producto)}${nota}</li>`;
+        }).join('');
+        const boton = (label, accion, variant) => UI.Button({
+            label,
+            variant,
+            size: 'sm',
+            attrs: `data-pedido-accion="${accion}" data-pedido-id="${order.id_pedido}"`,
+            extraClasses: 'w-[110px] lg:w-[130px]'
+        });
+        return `
+            <article data-sales-order-id="${order.id_pedido}"
+                class="w-[300px] lg:w-[400px] bg-[#EFE9E7] rounded-[36px] border-[2.5px] border-black p-5
+                    shadow-[0_8px_20px_rgba(0,0,0,0.35)] flex flex-col gap-1 flex-shrink-0 snap-start
+                    font-poppins text-black text-[15px] lg:text-[18px]">
+                <div class="flex items-start justify-between gap-3 mb-1">
+                    <img src="${esc(primera.imagen)}" alt="" class="w-[140px] lg:w-[170px] h-[90px] lg:h-[104px]
+                        object-cover rounded-[14px]" />
+                    <div class="flex flex-col gap-2">
+                        ${boton('Aceptar', 'aceptar', 'orange')}
+                        ${boton('Rechazar', 'rechazar', 'dark')}
+                    </div>
+                </div>
+                <div>${UI.Tag({ text: order.tipo_pedido })}</div>
+                <h3 class="font-bold text-[19px] lg:text-[24px] leading-tight">
+                    ${esc(primera.nombre_producto)}${mas}</h3>
+                <p class="font-bold text-[#EE5622]">Pedido ${order.id_pedido}</p>
+                <p>Cliente: ${esc(order.nombre_cliente)}</p>
+                <p>${horaCorta(order.fecha)}</p>
+                <ul>${lineas}</ul>
+                <p>${destinos[order.tipo_pedido]}</p>
+                <p class="font-bold">Total: ${precioCOP(order.total)}</p>
+            </article>
+        `;
+    },
+
+    // Tarjeta de pedido listo para Ventas: se marca como entregado
     SalesOrderCard({ order }) {
         const destino = order.tipo_pedido === 'Mesa'
             ? `Mesa ${order.mesa}`
             : order.tipo_pedido === 'Domicilio' ? `Domicilio: ${esc(order.direccion_entrega)}` : 'Para recoger';
-        const hora = new Date(order.fecha).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
-        const acciones = order.estado === 'Pendiente'
-            ? `${UI.Button({
-                label: 'Aceptar',
-                size: 'md',
-                attrs: `data-pedido-accion="aceptar" data-pedido-id="${order.id_pedido}"`,
-                extraClasses: 'flex-1'
-            })}
-               ${UI.Button({
-                   label: 'Rechazar',
-                   variant: 'dark',
-                   size: 'md',
-                   attrs: `data-pedido-accion="rechazar" data-pedido-id="${order.id_pedido}"`,
-                   extraClasses: 'flex-1'
-               })}`
-            : UI.Button({
-                label: 'Entregado',
-                variant: 'burgundy',
-                size: 'md',
-                attrs: `data-pedido-accion="entregar" data-pedido-id="${order.id_pedido}"`,
-                extraClasses: 'flex-1'
-            });
+        const hora = horaCorta(order.fecha);
+        const acciones = UI.Button({
+            label: 'Entregado',
+            variant: 'burgundy',
+            size: 'md',
+            attrs: `data-pedido-accion="entregar" data-pedido-id="${order.id_pedido}"`,
+            extraClasses: 'flex-1'
+        });
         return `
             <article data-sales-order-id="${order.id_pedido}"
                 class="w-[290px] lg:w-[360px] bg-[#EFE9E7] rounded-[28px] border-[2.5px] border-black p-4
@@ -282,7 +314,7 @@ export const UI = {
                             leading-tight">Pedido ${order.id_pedido}</h3>
                         <p class="font-poppins text-[14px] text-black">${esc(order.nombre_cliente)} · ${hora}</p>
                     </div>
-                    ${UI.Tag({ text: order.estado === 'Listo' ? 'Listo' : order.tipo_pedido })}
+                    ${UI.Tag({ text: 'Listo' })}
                 </header>
                 <p class="font-poppins font-bold text-[15px] text-[#EE5622]">${destino}</p>
                 ${UI.LineasPedido({ lineas: order.lineas })}
@@ -292,26 +324,22 @@ export const UI = {
         `;
     },
 
-    // Tarjeta de comanda en cocina con su botón de listo
-    KitchenCard({ order }) {
-        const destino = order.tipo_pedido === 'Mesa' ? `Mesa ${order.mesa}` : order.tipo_pedido;
+    // Tarjeta de la cola de cocina: foto, producto y hora; al tocarla queda como pedido actual
+    KitchenCard({ order, elegido }) {
+        const [primera, ...resto] = order.lineas;
+        const mas = resto.length ? ` y ${resto.length} más` : '';
+        const hora = horaCorta(order.fecha);
         return `
-            <article data-kitchen-order-id="${order.id_pedido}"
-                class="w-[260px] lg:w-[320px] bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-4
-                    shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col gap-3 flex-shrink-0 select-none snap-start">
-                <header class="flex items-center justify-between">
-                    <h3 class="font-bagel text-black text-[20px] lg:text-[24px]
-                        leading-tight">Pedido ${order.id_pedido}</h3>
-                    ${UI.Tag({ text: destino })}
-                </header>
-                ${UI.LineasPedido({ lineas: order.lineas })}
-                ${UI.Button({
-                    label: 'Marcar listo',
-                    size: 'md',
-                    attrs: `data-pedido-accion="listo" data-pedido-id="${order.id_pedido}"`,
-                    extraClasses: 'w-full'
-                })}
-            </article>
+            <button type="button" data-pedido-elegir="${order.id_pedido}" aria-pressed="${elegido}"
+                class="w-[220px] lg:w-[300px] bg-[#EFE9E7] rounded-[28px] border-[2.5px] border-black p-2.5 text-left
+                    shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col flex-shrink-0 snap-start cursor-pointer
+                    ${elegido ? 'outline outline-[6px] outline-white' : ''}">
+                <img src="${esc(primera.imagen)}" alt="" class="w-full h-[130px] lg:h-[180px] object-cover
+                    rounded-[20px]" />
+                <span class="font-poppins font-bold text-black text-[16px] lg:text-[20px] leading-tight mt-2 px-1">
+                    ${esc(primera.nombre_producto)}${mas}</span>
+                <span class="font-poppins font-bold text-[#EE5622] text-[15px] lg:text-[18px] px-1">${hora}</span>
+            </button>
         `;
     },
 
@@ -381,65 +409,75 @@ export const UI = {
         `;
     },
 
-    // Tarjeta de producto en el inventario, con control de existencias
+    // Campo de formulario con su etiqueta y su mensaje de error; el control se arma afuera
+    CampoFormulario({ id, etiqueta, control, error = '' }) {
+        return `
+            <div class="mb-3">
+                <label for="${id}" class="block font-poppins font-bold text-[14px] text-black mb-1">
+                    ${esc(etiqueta)}
+                </label>
+                ${control}
+                ${error ? `
+                    <p id="${id}-error" role="alert"
+                        class="font-poppins text-[12.5px] font-semibold text-[#B91C1C] mt-1">${esc(error)}</p>
+                ` : ''}
+            </div>
+        `;
+    },
+
+    // Tarjeta de inventario: stock con − y +, y botones para editar, inhabilitar y eliminar
     InventoryCard({ product, deleteMode = false, stockCritico }) {
         const critico = (product.stock ?? 0) <= stockCritico;
+        const inactivo = product.activo === false;
         const mas = 'w-[22px] h-[22px] rounded-full bg-[#EE5622] border border-white text-white text-[13px] ' +
             'font-bold leading-none flex items-center justify-center active:scale-90';
+        const accion = 'h-[26px] px-2.5 rounded-full border-[1.5px] border-black font-poppins font-bold ' +
+            'text-[11.5px] leading-none cursor-pointer active:scale-95 transition-transform';
         return `
-            <article data-inventory-prod-id="${product.id}"
+            <article data-inventory-prod-id="${esc(product.id)}"
                 class="w-full max-w-[200px] lg:max-w-[240px] bg-[#EFE9E7] rounded-[18px] border-[2.5px] border-black
-                    overflow-hidden shadow-md relative flex flex-col select-none">
+                    overflow-hidden shadow-md relative flex flex-col select-none ${inactivo ? 'opacity-60' : ''}">
                 <div class="w-full h-[100px] lg:h-[130px] bg-white border-b border-black/10 overflow-hidden
                     flex-shrink-0">
-                    <img src="${product.image}" alt="${esc(product.title)}" class="w-full h-full object-cover" />
+                    <img src="${esc(product.image)}" alt="${esc(product.title)}" class="w-full h-full object-cover" />
                 </div>
                 <div class="p-2.5 flex flex-col justify-between flex-1 relative">
                     <h3 class="text-[14px] lg:text-[16px] font-bold font-poppins text-black truncate
                         leading-snug">${esc(product.title)}</h3>
+                    ${inactivo ? `
+                        <p class="text-[11.5px] font-poppins font-bold text-[#541B17] leading-none">Inhabilitado</p>
+                    ` : ''}
                     <p class="text-[12.5px] lg:text-[14px] font-bold font-poppins text-[#EE5622] mt-0.5
-                        leading-none">${product.priceStr}</p>
+                        leading-none">${esc(product.priceStr)}</p>
                     <div class="mt-2 self-start inline-flex items-center gap-1.5 rounded-full border-[1.5px]
                         border-white px-1 py-0.5 ${critico ? 'bg-[#DC2626]' : 'bg-black'}"
                             title="${critico ? 'Stock crítico' : 'Existencias'}">
-                        <button type="button" data-stock-id="${product.id}" data-stock-delta="-1" class="${mas}"
-                            aria-label="Restar una unidad">−</button>
+                        <button type="button" data-stock-id="${esc(product.id)}" data-stock-delta="-1"
+                            class="${mas}" aria-label="Restar una unidad">−</button>
                         <span class="font-poppins font-semibold text-white text-[11.5px]
                             whitespace-nowrap">Stock: ${product.stock ?? 0}</span>
-                        <button type="button" data-stock-id="${product.id}" data-stock-delta="1" class="${mas}"
-                            aria-label="Sumar una unidad">+</button>
+                        <button type="button" data-stock-id="${esc(product.id)}" data-stock-delta="1"
+                            class="${mas}" aria-label="Sumar una unidad">+</button>
                     </div>
-                    ${deleteMode ? `
-                        <button type="button" data-delete-product-id="${product.id}" title="Eliminar producto"
-                            class="absolute bottom-2 right-2 w-[30px] h-[26px] bg-[#581E19] hover:bg-[#431612]
-                                text-white rounded-[8px] border-[1.5px] border-black flex items-center justify-center
-                                cursor-pointer transition-transform active:scale-90 shadow-sm z-10">
-                            <span class="text-[18px] font-bold font-poppins leading-none mb-0.5">-</span>
+                    <div class="mt-2 flex flex-wrap gap-1.5">
+                        <button type="button" data-edit-product-id="${esc(product.id)}"
+                            class="${accion} bg-white text-black">Editar</button>
+                        <button type="button" data-toggle-product-id="${esc(product.id)}"
+                            data-activar="${inactivo}" class="${accion} bg-white text-black">
+                            ${inactivo ? 'Habilitar' : 'Inhabilitar'}
                         </button>
-                    ` : ''}
+                        ${deleteMode ? `
+                            <button type="button" data-delete-product-id="${esc(product.id)}"
+                                class="${accion} bg-[#581E19] text-white">Eliminar</button>
+                        ` : ''}
+                    </div>
                 </div>
             </article>
         `;
     },
 
-    // Tarjeta de cifra para los reportes
-    StatCard({ label, value, detail, valueFont = 'bagel' }) {
-        const fuente = valueFont === 'bagel'
-            ? 'font-bagel text-[18px] sm:text-[20px] lg:text-[32px]'
-            : 'font-poppins font-bold text-[13px] sm:text-[14px] lg:text-[17px]';
-        return `
-            <div class="min-h-[135px] lg:min-h-[190px] bg-[#EFE9E7] rounded-[24px] border-[2.5px] border-black p-4
-                lg:p-6 shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex flex-col justify-start select-none">
-                <span class="font-bagel text-black text-[14px] lg:text-[18px] leading-tight">${label}</span>
-                <span class="${fuente} text-black mt-1 leading-tight">${value}</span>
-                <span class="font-poppins text-black text-[12px] sm:text-[13px] lg:text-[16px] mt-1 font-normal
-                    leading-tight">${detail}</span>
-            </div>
-        `;
-    },
-
     // Menú desplegable para elegir una opción
-    Dropdown({ id, options, selected, open = false, optionAttr }) {
+    Dropdown({ id, options, selected, open = false, optionAttr, rotulo = opt => opt }) {
         return `
             <div class="relative">
                 <button type="button" id="${id}" aria-expanded="${open}"
@@ -459,31 +497,13 @@ export const UI = {
                                 class="w-full px-4 py-2 text-left font-poppins text-[13px] font-bold transition-colors
                                     cursor-pointer flex items-center justify-between
                                     ${selected === opt ? 'bg-[#581E19] text-white' : 'text-black hover:bg-black/5'}">
-                                <span>${opt}</span>
+                                <span>${rotulo(opt)}</span>
                                 ${selected === opt ? Icons.check('w-3.5 h-3.5') : ''}
                             </button>
                         `).join('')}
                     </div>
                 ` : ''}
             </div>
-        `;
-    },
-
-    // Casilla de verificación personalizada
-    Checkbox({ checked = false, label = '', extraAttributes = '' }) {
-        return `
-            <button type="button" ${extraAttributes} role="checkbox" aria-checked="${checked}"
-                data-checked="${checked}" class="custom-checkbox-wrapper inline-flex items-center gap-2.5 text-left
-                    cursor-pointer select-none group">
-                <span class="check-icon-container block transition-transform duration-150 group-active:scale-90
-                    flex-shrink-0">
-                    ${checked
-                        ? Icons.checkboxChecked('w-[26px] h-[26px]')
-                        : Icons.checkboxUnchecked('w-[26px] h-[26px]')}
-                </span>
-                ${label ? `<span class="font-poppins text-[15px] font-medium text-black
-                    leading-snug">${label}</span>` : ''}
-            </button>
         `;
     }
 };
