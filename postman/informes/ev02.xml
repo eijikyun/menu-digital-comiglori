@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="AA5-EV02 API registro e inicio de sesión" tests="14" time="0.212">
+  <testsuite name="1. Registro / Registro exitoso" id="f1938c8a-c0a7-47f2-a627-5703f6edfc1b" timestamp="2026-12-10T02:32:10.042Z" tests="6" failures="0" errors="0" time="0.077">
+    <testcase name="Responde en JSON" time="0.077" classname="1RegistroRegistroExitoso"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.077" classname="1RegistroRegistroExitoso"/>
+    <testcase name="Responde 201" time="0.077" classname="1RegistroRegistroExitoso"/>
+    <testcase name="Devuelve el usuario con rol Cliente" time="0.077" classname="1RegistroRegistroExitoso"/>
+    <testcase name="Entrega un token JWT" time="0.077" classname="1RegistroRegistroExitoso"/>
+    <testcase name="No devuelve la contraseña ni su hash" time="0.077" classname="1RegistroRegistroExitoso"/>
+  </testsuite>
+  <testsuite name="1. Registro / Registro con correo repetido" id="96a078b4-6e2e-4ddc-9df4-daf3006a8138" timestamp="2026-12-10T02:32:10.042Z" tests="4" failures="0" errors="0" time="0.005">
+    <testcase name="Responde en JSON" time="0.005" classname="1RegistroRegistroConCorreoRepetido"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.005" classname="1RegistroRegistroConCorreoRepetido"/>
+    <testcase name="Responde 409" time="0.005" classname="1RegistroRegistroConCorreoRepetido"/>
+    <testcase name="Mensaje: Ya existe una cuenta con ese correo" time="0.005" classname="1RegistroRegistroConCorreoRepetido"/>
+  </testsuite>
+  <testsuite name="1. Registro / Registro con correo inválido" id="9610348c-e0c3-487e-9360-6f1a0df1c4aa" timestamp="2026-12-10T02:32:10.042Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="Responde en JSON" time="0.003" classname="1RegistroRegistroConCorreoInvalido"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.003" classname="1RegistroRegistroConCorreoInvalido"/>
+    <testcase name="Responde 400" time="0.003" classname="1RegistroRegistroConCorreoInvalido"/>
+    <testcase name="Mensaje: El correo no es válido" time="0.003" classname="1RegistroRegistroConCorreoInvalido"/>
+  </testsuite>
+  <testsuite name="1. Registro / Registro con campos vacíos" id="8671634a-a0a8-4068-88b3-33c85a16c49c" timestamp="2026-12-10T02:32:10.042Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="Responde en JSON" time="0.003" classname="1RegistroRegistroConCamposVacios"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.003" classname="1RegistroRegistroConCamposVacios"/>
+    <testcase name="Responde 400" time="0.003" classname="1RegistroRegistroConCamposVacios"/>
+    <testcase name="Mensaje: Escribe tus nombres, solo letras" time="0.003" classname="1RegistroRegistroConCamposVacios"/>
+  </testsuite>
+  <testsuite name="1. Registro / Registro con celular inválido" id="127f588a-4508-4545-bda4-9bfb8cc00c47" timestamp="2026-12-10T02:32:10.042Z" tests="4" failures="0" errors="0" time="0.002">
+    <testcase name="Responde en JSON" time="0.002" classname="1RegistroRegistroConCelularInvalido"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.002" classname="1RegistroRegistroConCelularInvalido"/>
+    <testcase name="Responde 400" time="0.002" classname="1RegistroRegistroConCelularInvalido"/>
+    <testcase name="Mensaje: El celular debe tener 10 dígitos y empezar por 3" time="0.002" classname="1RegistroRegistroConCelularInvalido"/>
+  </testsuite>
+  <testsuite name="1. Registro / Registro con contraseña corta" id="fc66f633-c992-49e1-8b69-2252e2b85a90" timestamp="2026-12-10T02:32:10.042Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="Responde en JSON" time="0.003" classname="1RegistroRegistroConContrasenaCorta"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.003" classname="1RegistroRegistroConContrasenaCorta"/>
+    <testcase name="Responde 400" time="0.003" classname="1RegistroRegistroConContrasenaCorta"/>
+    <testcase name="Mensaje: La contraseña debe tener al menos 8 caracteres" time="0.003" classname="1RegistroRegistroConContrasenaCorta"/>
+  </testsuite>
+  <testsuite name="2. Inicio de sesión / Inicio de sesión correcto" id="24937097-c7b4-42fc-bba8-c5f140ac9076" timestamp="2026-12-10T02:32:10.042Z" tests="6" failures="0" errors="0" time="0.052">
+    <testcase name="Responde en JSON" time="0.052" classname="2InicioDeSesionInicioDeSesionCorrecto"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.052" classname="2InicioDeSesionInicioDeSesionCorrecto"/>
+    <testcase name="Responde 200" time="0.052" classname="2InicioDeSesionInicioDeSesionCorrecto"/>
+    <testcase name="Mensaje: Autenticación satisfactoria" time="0.052" classname="2InicioDeSesionInicioDeSesionCorrecto"/>
+    <testcase name="Entrega un token JWT" time="0.052" classname="2InicioDeSesionInicioDeSesionCorrecto"/>
+    <testcase name="El rol es Cliente" time="0.052" classname="2InicioDeSesionInicioDeSesionCorrecto"/>
+  </testsuite>
+  <testsuite name="2. Inicio de sesión / Inicio de sesión con contraseña incorrecta" id="63e3d2fc-31ef-47f5-a47b-b697bd91f6a1" timestamp="2026-12-10T02:32:10.042Z" tests="5" failures="0" errors="0" time="0.051">
+    <testcase name="Responde en JSON" time="0.051" classname="2InicioDeSesionInicioDeSesionConContrasenaIncorrecta"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.051" classname="2InicioDeSesionInicioDeSesionConContrasenaIncorrecta"/>
+    <testcase name="Responde 401" time="0.051" classname="2InicioDeSesionInicioDeSesionConContrasenaIncorrecta"/>
+    <testcase name="Mensaje: Error en la autenticación: correo o contraseña incorrectos" time="0.051" classname="2InicioDeSesionInicioDeSesionConContrasenaIncorrecta"/>
+    <testcase name="No entrega token" time="0.051" classname="2InicioDeSesionInicioDeSesionConContrasenaIncorrecta"/>
+  </testsuite>
+  <testsuite name="2. Inicio de sesión / Inicio de sesión con correo no registrado" id="afb233d7-c9b1-4ebc-8e78-1ad07267202a" timestamp="2026-12-10T02:32:10.042Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="Responde en JSON" time="0.003" classname="2InicioDeSesionInicioDeSesionConCorreoNoRegistrado"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.003" classname="2InicioDeSesionInicioDeSesionConCorreoNoRegistrado"/>
+    <testcase name="Responde 401" time="0.003" classname="2InicioDeSesionInicioDeSesionConCorreoNoRegistrado"/>
+    <testcase name="Mensaje: Error en la autenticación: correo o contraseña incorrectos" time="0.003" classname="2InicioDeSesionInicioDeSesionConCorreoNoRegistrado"/>
+  </testsuite>
+  <testsuite name="2. Inicio de sesión / Inicio de sesión sin datos" id="b8f592b9-caf6-4772-ac01-c8acda5ae2d4" timestamp="2026-12-10T02:32:10.042Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="Responde en JSON" time="0.003" classname="2InicioDeSesionInicioDeSesionSinDatos"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.003" classname="2InicioDeSesionInicioDeSesionSinDatos"/>
+    <testcase name="Responde 400" time="0.003" classname="2InicioDeSesionInicioDeSesionSinDatos"/>
+    <testcase name="Mensaje: Escribe el correo y la contraseña" time="0.003" classname="2InicioDeSesionInicioDeSesionSinDatos"/>
+  </testsuite>
+  <testsuite name="3. Perfil / Perfil con token" id="093a2724-0d8d-4e4b-8a28-ae2209d17c3a" timestamp="2026-12-10T02:32:10.042Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="Responde en JSON" time="0.003" classname="3PerfilPerfilConToken"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.003" classname="3PerfilPerfilConToken"/>
+    <testcase name="Responde 200" time="0.003" classname="3PerfilPerfilConToken"/>
+    <testcase name="Devuelve el usuario de la sesión" time="0.003" classname="3PerfilPerfilConToken"/>
+  </testsuite>
+  <testsuite name="3. Perfil / Perfil sin token" id="714eeb67-755d-4e27-86cf-96aee2abfa76" timestamp="2026-12-10T02:32:10.042Z" tests="4" failures="0" errors="0" time="0.002">
+    <testcase name="Responde en JSON" time="0.002" classname="3PerfilPerfilSinToken"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.002" classname="3PerfilPerfilSinToken"/>
+    <testcase name="Responde 401" time="0.002" classname="3PerfilPerfilSinToken"/>
+    <testcase name="Mensaje: Debes iniciar sesión" time="0.002" classname="3PerfilPerfilSinToken"/>
+  </testsuite>
+  <testsuite name="3. Perfil / Perfil con token alterado" id="340764c0-0983-464f-acd4-bedca372128f" timestamp="2026-12-10T02:32:10.042Z" tests="4" failures="0" errors="0" time="0.002">
+    <testcase name="Responde en JSON" time="0.002" classname="3PerfilPerfilConTokenAlterado"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.002" classname="3PerfilPerfilConTokenAlterado"/>
+    <testcase name="Responde 401" time="0.002" classname="3PerfilPerfilConTokenAlterado"/>
+    <testcase name="Mensaje: La sesión venció, ingresa de nuevo" time="0.002" classname="3PerfilPerfilConTokenAlterado"/>
+  </testsuite>
+  <testsuite name="4. Límite de intentos / Intento número 11 en el mismo minuto" id="b1410cf6-f90a-4541-b34d-bfdfd94c016d" timestamp="2026-12-10T02:32:10.042Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="Responde en JSON" time="0.003" classname="4LimiteDeIntentosIntentoNumero11EnElMismoMinuto"/>
+    <testcase name="Responde en menos de 2 segundos" time="0.003" classname="4LimiteDeIntentosIntentoNumero11EnElMismoMinuto"/>
+    <testcase name="Responde 429" time="0.003" classname="4LimiteDeIntentosIntentoNumero11EnElMismoMinuto"/>
+    <testcase name="Mensaje: Demasiadas peticiones. Espera un momento e intenta de nuevo." time="0.003" classname="4LimiteDeIntentosIntentoNumero11EnElMismoMinuto"/>
+  </testsuite>
+</testsuites>

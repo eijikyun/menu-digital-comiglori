@@ -1,0 +1,5 @@
+# Tiene las claves de las cuentas de prueba: no va al repositorio
+entorno.local.json
+node_modules/
+# Los informes JSON de Newman copian los cuerpos de las peticiones
+informes/*.json

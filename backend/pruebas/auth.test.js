@@ -196,7 +196,11 @@ describe('Registro de clientes, correo repetido y registro correcto', () => {
         await llamar('POST', '/registro', datos);
         const r = await llamar('POST', '/login', { email: datos.email, password: '12345678' });
         assert.equal(r.estado, 200);
+        assert.equal(r.datos.mensaje, 'Autenticación satisfactoria');
         assert.equal(r.datos.usuario.rol, 'Cliente');
+        const mala = await llamar('POST', '/login', { email: datos.email, password: '87654321' });
+        assert.equal(mala.estado, 401);
+        assert.equal(mala.datos.mensaje, 'Error en la autenticación: correo o contraseña incorrectos');
         const perfil = await llamar('GET', '/perfil', undefined, r.datos.token);
         assert.equal(perfil.estado, 200);
         assert.equal(perfil.datos.usuario.rol, 'Cliente');

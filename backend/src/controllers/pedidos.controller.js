@@ -2,13 +2,15 @@ import jwt from 'jsonwebtoken';
 import { PedidoRepository } from '../repositories/PedidoRepository.js';
 import { MesaRepository } from '../repositories/MesaRepository.js';
 import { UsuarioRepository } from '../repositories/UsuarioRepository.js';
+import { aCentavos } from '../validaciones/dinero.js';
+import { aEntero } from '../validaciones/producto.validacion.js';
 
 const pedidos = new PedidoRepository();
 const mesas = new MesaRepository();
 const usuarios = new UsuarioRepository();
 
 // Reglas de precio iguales a las de la app; el servidor no confía en el precio que envía el navegador
-const ANADIDOS = { carne: { precio: 1000, etiqueta: '+Carne' }, queso: { precio: 500, etiqueta: '+Queso' } };
+// Los añadidos y su precio salen de la base de datos, según lo que el Administrador asignó a cada producto
 const TIPOS_AREPA = { Aliñada: 0, Simple: -200 };
 const TAMANOS = { Pequeño: -300, Mediano: 0, Grande: 500 };
 const COSTO_ENVIO = 2000;
@@ -47,66 +49,94 @@ function leerOpciones(opciones) {
 }
 
 /**
- * Lee cuántas veces se pidió cada añadido. Una lista vale uno de cada uno; un objeto trae las cantidades.
- * @param {unknown} adicionales Lista de claves, u objeto clave: cantidad
- * @returns {[string, number][]} Añadidos conocidos con su cantidad, de 1 a 5
+ * Busca un añadido del producto por su identificador o por su nombre en minúsculas, por ejemplo 7 o 'carne'.
+ * @param {object[]} anadidos Añadidos activos del producto
+ * @param {string} clave Clave que envió el navegador
+ * @returns {object|undefined} El añadido, o undefined si el producto no lo tiene
  */
-function leerAdicionales(adicionales) {
-    let pares = [];
-    if (Array.isArray(adicionales)) pares = [...new Set(adicionales)].map(clave => [clave, 1]);
-    else if (adicionales && typeof adicionales === 'object') pares = Object.entries(adicionales);
-    return pares.filter(
-        ([clave, cantidad]) =>
-            Object.hasOwn(ANADIDOS, clave) && Number.isInteger(cantidad) && cantidad >= 1 && cantidad <= MAX_ANADIDO
-    );
+function buscarAnadido(anadidos, clave) {
+    const texto = String(clave).trim().toLowerCase();
+    return anadidos.find(a => String(a.id_anadido) === texto || a.nombre_anadido.toLowerCase() === texto);
 }
 
 /**
- * Aplica a una arepa el tipo elegido y los adicionales conocidos.
- * @param {number} precio Precio base de la arepa
- * @param {object} opciones Opciones de la línea con tipo y adicionales
- * @returns {{precio: number, etiquetas: string[]}} Precio con las opciones y sus etiquetas
+ * Lee cuántas veces se pidió cada añadido. Una lista vale uno de cada uno; un objeto trae las cantidades.
+ * Se ignoran los añadidos que el producto no tiene.
+ * @param {object[]} anadidos Añadidos activos del producto
+ * @param {unknown} adicionales Lista de claves, u objeto clave: cantidad
+ * @returns {[object, number][]} Añadidos del producto con su cantidad, de 1 a 5
  */
-function aplicarOpcionesDeArepa(precio, opciones) {
-    const tipo = Object.hasOwn(TIPOS_AREPA, opciones.tipo) ? opciones.tipo : 'Aliñada';
-    let total = precio + TIPOS_AREPA[tipo];
-    const etiquetas = [tipo];
-    for (const [clave, cantidad] of leerAdicionales(opciones.adicionales)) {
-        const { precio: valor, etiqueta } = ANADIDOS[clave];
-        total += valor * cantidad;
+function leerAdicionales(anadidos, adicionales) {
+    let pares = [];
+    if (Array.isArray(adicionales)) pares = [...new Set(adicionales)].map(clave => [clave, 1]);
+    else if (adicionales && typeof adicionales === 'object') pares = Object.entries(adicionales);
+    const elegidos = new Map();
+    for (const [clave, cantidad] of pares) {
+        const anadido = buscarAnadido(anadidos, clave);
+        if (anadido && Number.isInteger(cantidad) && cantidad >= 1 && cantidad <= MAX_ANADIDO) {
+            elegidos.set(anadido.id_anadido, [anadido, cantidad]);
+        }
+    }
+    return [...elegidos.values()];
+}
+
+/**
+ * Suma al precio los añadidos elegidos y agrega sus etiquetas, por ejemplo +Carne x2.
+ * @param {{precio: number, etiquetas: string[]}} resultado Precio en centavos y etiquetas hasta ahora
+ * @param {object[]} anadidos Añadidos activos del producto
+ * @param {unknown} adicionales Añadidos que eligió el cliente
+ * @returns {{precio: number, etiquetas: string[]}} Precio con los añadidos y sus etiquetas
+ */
+function aplicarAnadidos(resultado, anadidos, adicionales) {
+    let { precio } = resultado;
+    const etiquetas = [...resultado.etiquetas];
+    for (const [anadido, cantidad] of leerAdicionales(anadidos, adicionales)) {
+        precio += aCentavos(anadido.precio) * cantidad;
+        const etiqueta = `+${anadido.nombre_anadido}`;
         etiquetas.push(cantidad > 1 ? `${etiqueta} x${cantidad}` : etiqueta);
     }
-    return { precio: total, etiquetas };
+    return { precio, etiquetas };
+}
+
+/**
+ * Aplica a una arepa el tipo elegido: Aliñada, o Simple con descuento.
+ * @param {number} precio Precio base de la arepa en centavos
+ * @param {object} opciones Opciones de la línea con el tipo
+ * @returns {{precio: number, etiquetas: string[]}} Precio con el tipo y su etiqueta
+ */
+function aplicarTipoDeArepa(precio, opciones) {
+    const tipo = Object.hasOwn(TIPOS_AREPA, opciones.tipo) ? opciones.tipo : 'Aliñada';
+    return { precio: precio + TIPOS_AREPA[tipo] * 100, etiquetas: [tipo] };
 }
 
 /**
  * Aplica a una bebida el tamaño elegido, o Mediano si no es uno conocido.
- * @param {number} precio Precio base de la bebida
+ * @param {number} precio Precio base de la bebida en centavos
  * @param {object} opciones Opciones de la línea con el tamaño
  * @returns {{precio: number, etiquetas: string[]}} Precio con el tamaño y su etiqueta
  */
 function aplicarTamanoDeBebida(precio, opciones) {
     const tamano = Object.hasOwn(TAMANOS, opciones.tamano) ? opciones.tamano : 'Mediano';
-    return { precio: precio + TAMANOS[tamano], etiquetas: [tamano] };
+    return { precio: precio + TAMANOS[tamano] * 100, etiquetas: [tamano] };
 }
 
 /**
  * Calcula el precio unitario y la descripción de las opciones de una línea.
- * @param {object} producto Producto de la base de datos
+ * @param {object} producto Producto de la base de datos con sus añadidos
  * @param {object} opciones Tipo, tamaño y adicionales elegidos (se ignora si no es un objeto)
- * @returns {{precio: number, texto: string|null}} Precio unitario y opciones en texto
+ * @returns {{precio: number, texto: string|null}} Precio unitario en pesos y opciones en texto
  */
 function calcularPrecio(producto, opciones) {
     const elegidas = leerOpciones(opciones);
-    const base = Number(producto.precio);
+    const base = aCentavos(producto.precio);
     let resultado = { precio: base, etiquetas: [] };
     if (producto.tipo === 'Arepa') {
-        resultado = aplicarOpcionesDeArepa(base, elegidas);
+        resultado = aplicarTipoDeArepa(base, elegidas);
     } else if (producto.tipo === 'Bebida') {
         resultado = aplicarTamanoDeBebida(base, elegidas);
     }
-    const { precio, etiquetas } = resultado;
-    return { precio, texto: etiquetas.length ? etiquetas.join(', ') : null };
+    const { precio, etiquetas } = aplicarAnadidos(resultado, producto.anadidos ?? [], elegidas.adicionales);
+    return { precio: precio / 100, texto: etiquetas.length ? etiquetas.join(', ') : null };
 }
 
 /**
@@ -382,12 +412,23 @@ export async function listarPedidos(req, res, next) {
 }
 
 // Cambios de estado permitidos y el rol que puede hacer cada uno
+// Pasar a preparación no está aquí: se hace al confirmar el pago, con POST /pedidos/:id/pago
 const ACCIONES = {
-    aceptar: { desde: 'Pendiente', hacia: 'En preparacion', roles: ['Ventas', 'Administrador'] },
     rechazar: { desde: 'Pendiente', hacia: 'Rechazado', roles: ['Ventas', 'Administrador'] },
     listo: { desde: 'En preparacion', hacia: 'Listo', roles: ['Cocina', 'Administrador'] },
     entregar: { desde: 'Listo', hacia: 'Entregado', roles: ['Ventas', 'Administrador'] }
 };
+
+/**
+ * Explica por qué la acción no sirve; aceptar ya no existe porque ahora se confirma el pago.
+ * @param {unknown} accion Acción que llegó en el cuerpo
+ * @returns {string} Mensaje para el personal
+ */
+function mensajeDeAccionInvalida(accion) {
+    return accion === 'aceptar'
+        ? 'Para aceptar el pedido confirma el pago en /pedidos/:id/pago'
+        : 'Pedido o acción no válidos';
+}
 
 /**
  * Cambia el estado de un pedido según la acción y el rol del usuario.
@@ -399,7 +440,7 @@ export async function cambiarEstadoPedido(req, res, next) {
     const id = Number(req.params.id);
     const accion = ACCIONES[req.body?.accion];
     if (!Number.isInteger(id) || id <= 0 || !accion) {
-        return res.status(400).json({ mensaje: 'Pedido o acción no válidos' });
+        return res.status(400).json({ mensaje: mensajeDeAccionInvalida(req.body?.accion) });
     }
     if (!accion.roles.includes(req.usuario.rol)) {
         return res.status(403).json({ mensaje: 'No tienes permiso para esta acción' });
@@ -418,6 +459,137 @@ export async function cambiarEstadoPedido(req, res, next) {
         if (error.code === 'ER_CHECK_CONSTRAINT_VIOLATED') {
             return res.status(409).json({ mensaje: 'No hay existencias suficientes para preparar este pedido' });
         }
+        next(error);
+    }
+}
+
+const METODOS_PAGO = ['Efectivo', 'Tarjeta', 'Transferencia', 'Nequi'];
+
+/**
+ * Lee el identificador del pedido de la ruta.
+ * @param {import('express').Request} req Petición con el parámetro id
+ * @returns {number|null} El número del pedido, o null si no es un entero positivo
+ */
+function leerIdPedido(req) {
+    const id = Number(req.params.id);
+    return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+/**
+ * Valida el método de pago y, en efectivo, el valor que entregó el cliente.
+ * @param {object} datos Cuerpo con metodoPago y valorRecibido
+ * @returns {{pago?: {metodo: string, recibido: (string|null)}, rechazo?: {estado: number, mensaje: string}}}
+ *     El pago listo para guardar, o el rechazo
+ */
+function leerPago(datos) {
+    const metodo = datos.metodoPago;
+    if (!METODOS_PAGO.includes(metodo)) {
+        return { rechazo: crearRechazo(400, 'El método de pago debe ser Efectivo, Tarjeta, Transferencia o Nequi') };
+    }
+    if (metodo !== 'Efectivo') return { pago: { metodo, recibido: null } };
+    const recibido = aEntero(datos.valorRecibido);
+    if (Number.isNaN(recibido) || recibido <= 0 || recibido > 10000000) {
+        return { rechazo: crearRechazo(400, 'Escribe el valor recibido en efectivo, en pesos enteros') };
+    }
+    return { pago: { metodo, recibido: `${recibido}.00` } };
+}
+
+/**
+ * Da forma al comprobante que ven Ventas y el cliente, sin los datos internos para revisar permisos.
+ * @param {object} fila Comprobante con el pedido y sus líneas
+ * @returns {object} Comprobante listo para enviar en JSON
+ */
+function formatearComprobante(fila) {
+    return {
+        numero: fila.numero_comprobante,
+        fecha: fila.fecha_emision,
+        metodoPago: fila.metodo_pago,
+        total: fila.monto_total,
+        valorRecibido: fila.valor_recibido,
+        cambio: fila.cambio,
+        atendio: fila.atendio,
+        pedido: {
+            numero: fila.id_pedido,
+            tipo: fila.tipo_pedido,
+            mesa: fila.mesa,
+            cliente: fila.nombre_cliente,
+            direccion: fila.direccion_entrega,
+            costoEnvio: fila.costo_envio,
+            estado: fila.estado,
+            lineas: fila.lineas
+        }
+    };
+}
+
+/**
+ * Ventas confirma el pago de un pedido pendiente: nace el comprobante y el pedido pasa a cocina.
+ * Ejemplo: POST /api/v1/pedidos/12/pago con { "metodoPago": "Efectivo", "valorRecibido": 20000 }
+ * @param {import('express').Request} req Petición con el número del pedido y el pago
+ * @param {import('express').Response} res Respuesta con el comprobante
+ * @param {Function} next Función de Express que recibe el error para el manejador común
+ */
+export async function confirmarPago(req, res, next) {
+    const id = leerIdPedido(req);
+    if (!id) return res.status(400).json({ mensaje: 'El número del pedido no es válido' });
+    const lectura = leerPago(req.body || {});
+    if (lectura.rechazo) return responderRechazo(res, lectura.rechazo);
+    try {
+        const resultado = await pedidos.confirmarPago(id, lectura.pago, req.usuario.id);
+        const rechazos = {
+            'no-existe': crearRechazo(404, 'El pedido no existe'),
+            'no-pendiente': crearRechazo(409, 'El pedido ya no está pendiente de pago'),
+            'recibido-insuficiente': crearRechazo(400, `El valor recibido es menor que el total de ${resultado.total}`)
+        };
+        if (resultado.estado !== 'ok') return responderRechazo(res, rechazos[resultado.estado]);
+        res.status(201).json({
+            mensaje: `Pago confirmado. Pedido ${id} enviado a cocina`,
+            comprobante: formatearComprobante(resultado.comprobante)
+        });
+    } catch (error) {
+        if (error.code === 'ER_CHECK_CONSTRAINT_VIOLATED') {
+            return res.status(409).json({ mensaje: 'No hay existencias suficientes para preparar este pedido' });
+        }
+        next(error);
+    }
+}
+
+/**
+ * Revisa si quien pide el comprobante puede verlo: Ventas, el Administrador, el cliente dueño
+ * o el celular de la mesa con su token en el encabezado X-Token-Mesa.
+ * @param {import('express').Request} req Petición con su sesión o el token de la mesa
+ * @param {object} fila Comprobante con el cliente y el token de la mesa del pedido
+ * @returns {boolean} true si puede verlo
+ */
+function puedeVerComprobante(req, fila) {
+    const sesion = usuarioDelToken(req);
+    if (sesion && ['Ventas', 'Administrador'].includes(sesion.rol)) return true;
+    if (sesion && sesion.rol === 'Cliente') return sesion.id === fila.id_cliente;
+    const tokenMesa = String(req.headers['x-token-mesa'] ?? '');
+    return Boolean(fila.token_mesa) && TOKEN_MESA.test(tokenMesa) && tokenMesa === fila.token_mesa;
+}
+
+/**
+ * Muestra el comprobante de venta de un pedido ya pagado.
+ * @param {import('express').Request} req Petición con el número del pedido
+ * @param {import('express').Response} res Respuesta con el comprobante
+ * @param {Function} next Función de Express que recibe el error para el manejador común
+ */
+export async function consultarComprobante(req, res, next) {
+    const id = leerIdPedido(req);
+    if (!id) return res.status(400).json({ mensaje: 'El número del pedido no es válido' });
+    try {
+        const fila = await pedidos.buscarComprobante(id);
+        if (!fila) {
+            const existe = await pedidos.existe(id);
+            return res.status(404).json({
+                mensaje: existe ? 'Este pedido todavía no tiene comprobante' : 'El pedido no existe'
+            });
+        }
+        if (!puedeVerComprobante(req, fila)) {
+            return res.status(403).json({ mensaje: 'No puedes ver el comprobante de este pedido' });
+        }
+        res.json({ comprobante: formatearComprobante(fila) });
+    } catch (error) {
         next(error);
     }
 }

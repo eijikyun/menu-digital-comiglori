@@ -34,7 +34,7 @@ export async function verificarCredenciales(email, password) {
     // El mismo mensaje para correo o contraseña incorrectos, sin dar pistas
     const valida = usuario && (await bcrypt.compare(password, usuario.password_hash));
     if (!valida) {
-        return { estado: 401, mensaje: 'Correo o contraseña incorrectos' };
+        return { estado: 401, mensaje: 'Error en la autenticación: correo o contraseña incorrectos' };
     }
     if (!usuario.activo) {
         return { estado: 403, mensaje: 'El usuario está bloqueado' };
@@ -55,7 +55,7 @@ export async function login(req, res, next) {
         if (!resultado.usuario) {
             return res.status(resultado.estado).json({ mensaje: resultado.mensaje });
         }
-        res.json(crearSesion(resultado.usuario));
+        res.json({ mensaje: 'Autenticación satisfactoria', ...crearSesion(resultado.usuario) });
     } catch (error) {
         next(error);
     }

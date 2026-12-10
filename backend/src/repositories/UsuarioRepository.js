@@ -52,4 +52,59 @@ export class UsuarioRepository {
         );
         return resultado.insertId;
     }
+
+    /**
+     * Lista los usuarios de los roles pedidos, sin el hash de la contraseña.
+     * @param {string[]} roles Roles a listar, por ejemplo ['Ventas', 'Cocina']
+     * @returns {Promise<object[]>} Usuarios ordenados por rol y nombre
+     */
+    async listarPorRoles(roles) {
+        const [filas] = await this.db.execute(
+            `SELECT u.id_usuario AS id, u.nombres, u.apellidos, u.email, u.telefono,
+                    u.activo = 1 AS activo, r.nombre_rol AS rol
+             FROM usuarios u
+             JOIN roles r ON r.id_rol = u.id_rol
+             WHERE r.nombre_rol IN (${roles.map(() => '?').join(', ')})
+             ORDER BY r.id_rol, u.nombres`,
+            roles
+        );
+        return filas.map(f => ({ ...f, activo: Boolean(f.activo) }));
+    }
+
+    /**
+     * Busca un usuario con su rol, sin el hash de la contraseña.
+     * @param {number} id Identificador del usuario
+     * @returns {Promise<object|null>} El usuario, o null si no existe
+     */
+    async buscarConRol(id) {
+        const [filas] = await this.db.execute(
+            `SELECT u.id_usuario AS id, u.nombres, u.apellidos, u.email, u.activo = 1 AS activo,
+                    r.nombre_rol AS rol
+             FROM usuarios u
+             JOIN roles r ON r.id_rol = u.id_rol
+             WHERE u.id_usuario = ?`,
+            [id]
+        );
+        return filas[0] ? { ...filas[0], activo: Boolean(filas[0].activo) } : null;
+    }
+
+    /**
+     * Guarda el hash de una contraseña nueva.
+     * @param {number} id Identificador del usuario
+     * @param {string} passwordHash Hash bcrypt de la contraseña nueva
+     * @returns {Promise<void>}
+     */
+    async cambiarPassword(id, passwordHash) {
+        await this.db.execute('UPDATE usuarios SET password_hash = ? WHERE id_usuario = ?', [passwordHash, id]);
+    }
+
+    /**
+     * Bloquea o desbloquea a un usuario; bloqueado no puede iniciar sesión.
+     * @param {number} id Identificador del usuario
+     * @param {boolean} activo true para desbloquear, false para bloquear
+     * @returns {Promise<void>}
+     */
+    async cambiarEstado(id, activo) {
+        await this.db.execute('UPDATE usuarios SET activo = ? WHERE id_usuario = ?', [activo ? 1 : 0, id]);
+    }
 }

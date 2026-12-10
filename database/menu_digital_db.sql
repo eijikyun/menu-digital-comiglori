@@ -68,6 +68,31 @@ CREATE TABLE productos (
     CONSTRAINT chk_stock_producto CHECK (stock >= 0)
 ) ENGINE=InnoDB;
 
+-- Añadidos que el cliente suma a un producto, por ejemplo +Carne o +Queso
+-- El Administrador decide qué añadidos tiene cada producto en producto_anadidos
+CREATE TABLE anadidos (
+    id_anadido INT AUTO_INCREMENT NOT NULL,
+    nombre_anadido VARCHAR(40) NOT NULL,
+    precio DECIMAL(10,2) NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT 1,
+    creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT pk_anadidos PRIMARY KEY (id_anadido),
+    CONSTRAINT uq_anadidos_nombre UNIQUE (nombre_anadido),
+    CONSTRAINT chk_precio_anadido CHECK (precio > 0)
+) ENGINE=InnoDB;
+
+CREATE TABLE producto_anadidos (
+    id_producto INT NOT NULL,
+    id_anadido INT NOT NULL,
+    CONSTRAINT pk_producto_anadidos PRIMARY KEY (id_producto, id_anadido),
+    CONSTRAINT fk_pa_productos FOREIGN KEY (id_producto)
+        REFERENCES productos (id_producto)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_pa_anadidos FOREIGN KEY (id_anadido)
+        REFERENCES anadidos (id_anadido)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
 -- Mesas del restaurante: el QR impreso lleva el código de la mesa
 -- estado: Libre, Solicitada mientras Ventas decide, Ocupada y Bloqueada si hay abuso
 -- codigo_acceso son 4 dígitos para que los acompañantes se unan a una mesa ocupada
@@ -168,12 +193,16 @@ CREATE TABLE detalle_pedidos (
     CONSTRAINT chk_subtotal_detalle CHECK (subtotal = cantidad * precio_unitario)
 ) ENGINE=InnoDB;
 
+-- El comprobante nace cuando Ventas confirma el pago, antes de enviar el pedido a cocina
+-- valor_recibido y cambio solo se guardan cuando el pago es en efectivo
 CREATE TABLE comprobantes (
     id_comprobante INT AUTO_INCREMENT NOT NULL,
     numero_comprobante VARCHAR(50) NOT NULL,
     fecha_emision DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     metodo_pago ENUM('Efectivo', 'Tarjeta', 'Transferencia', 'Nequi') NOT NULL,
     monto_total DECIMAL(10,2) NOT NULL,
+    valor_recibido DECIMAL(10,2) NULL,
+    cambio DECIMAL(10,2) NULL,
     id_pedido INT NOT NULL,
     CONSTRAINT pk_comprobantes PRIMARY KEY (id_comprobante),
     CONSTRAINT uq_comprobante_numero UNIQUE (numero_comprobante),
@@ -181,7 +210,9 @@ CREATE TABLE comprobantes (
     CONSTRAINT fk_comprobantes_pedidos FOREIGN KEY (id_pedido)
         REFERENCES pedidos (id_pedido)
         ON DELETE RESTRICT ON UPDATE CASCADE,
-    CONSTRAINT chk_monto_comprobante CHECK (monto_total > 0)
+    CONSTRAINT chk_monto_comprobante CHECK (monto_total > 0),
+    CONSTRAINT chk_recibido_comprobante CHECK (valor_recibido IS NULL OR valor_recibido >= monto_total),
+    CONSTRAINT chk_cambio_comprobante CHECK (cambio IS NULL OR cambio = valor_recibido - monto_total)
 ) ENGINE=InnoDB;
 
 CREATE TABLE reporte_ventas (
@@ -248,6 +279,14 @@ INSERT INTO productos (nombre_producto, descripcion, subcategoria, tipo, precio,
 ('Empanada criolla', 'Empanada frita rellena de carne, papa criolla y guiso.', 'Empanadas', 'Simple', 2500.00, 20, './assets/productos/empanada.jpg', 3),
 ('Empanada de pollo', 'Empanada dorada rellena de pollo y finas hierbas.', 'Empanadas', 'Simple', 2500.00, 20, './assets/productos/empanada.jpg', 3);
 
+INSERT INTO anadidos (nombre_anadido, precio) VALUES
+('Carne', 1000.00),
+('Queso', 500.00);
+
+-- Las arepas rellenas llevan los dos añadidos
+INSERT INTO producto_anadidos (id_producto, id_anadido)
+SELECT p.id_producto, a.id_anadido FROM productos p CROSS JOIN anadidos a WHERE p.tipo = 'Arepa';
+
 -- Una atención ya cerrada de la mesa 3 para el pedido de prueba en mesa
 INSERT INTO atenciones_mesa (id_mesa, token, estado, solicitada_en, respondida_en, cerrada_en, id_usuario) VALUES
 (3, '5f2b8c1e9a7d4b3c6e0f1a2b3c4d5e6f', 'Cerrada', '2026-11-26 12:35:00', '2026-11-26 12:36:00', '2026-11-26 13:20:00', 2);
@@ -266,9 +305,9 @@ INSERT INTO detalle_pedidos (id_pedido, id_producto, cantidad, precio_unitario, 
 (2, 8, 1, 2700.00, 2700.00, 'Pequeño', NULL),
 (3, 4, 1, 6500.00, 6500.00, 'Aliñada, +Queso', 'Bien asada');
 
-INSERT INTO comprobantes (numero_comprobante, fecha_emision, metodo_pago, monto_total, id_pedido) VALUES
-('FAC-2026-000001', '2026-11-26 12:15:00', 'Nequi', 14000.00, 1),
-('FAC-2026-000002', '2026-11-26 12:45:00', 'Efectivo', 8700.00, 2);
+INSERT INTO comprobantes (numero_comprobante, fecha_emision, metodo_pago, monto_total, valor_recibido, cambio, id_pedido) VALUES
+('FAC-2026-000001', '2026-11-26 12:15:00', 'Nequi', 14000.00, NULL, NULL, 1),
+('FAC-2026-000002', '2026-11-26 12:45:00', 'Efectivo', 8700.00, 10000.00, 1300.00, 2);
 
 INSERT INTO reporte_ventas (fecha_inicio, fecha_fin, total_generado, cantidad_pedidos, id_usuario) VALUES
 ('2026-11-26', '2026-11-26', 22700.00, 2, 1);

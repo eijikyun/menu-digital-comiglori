@@ -451,7 +451,7 @@ describe('Páginas del servidor con EJS, ingreso y formularios POST', () => {
     it('el ingreso con un correo mal escrito responde 401 sin dar pistas', async () => {
         const r = await enviarFormulario('/gestion/ingreso', { email: 'sin-arroba', password: 'cualquiera1' });
         assert.equal(r.estado, 401);
-        assert.match(r.texto, /Correo o contraseña incorrectos/);
+        assert.match(r.texto, /correo o contraseña incorrectos/);
     });
 
     it('el ingreso con una contraseña equivocada responde 401', async () => {

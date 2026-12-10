@@ -141,13 +141,23 @@ export function listarPedidos(estados) {
 }
 
 /**
- * Cambia el estado de un pedido.
+ * Cambia el estado de un pedido. Para enviarlo a cocina se usa confirmarPago.
  * @param {number} id Número del pedido
- * @param {'aceptar'|'rechazar'|'listo'|'entregar'} accion Acción a realizar
+ * @param {'rechazar'|'listo'|'entregar'} accion Acción a realizar
  * @returns {Promise<object>} Mensaje del servidor
  */
 export function cambiarEstadoPedido(id, accion) {
     return llamarApi(`/pedidos/${id}/estado`, { metodo: 'PATCH', cuerpo: { accion } });
+}
+
+/**
+ * Ventas confirma el pago: nace el comprobante y el pedido pasa a cocina.
+ * @param {number} id Número del pedido
+ * @param {{metodoPago: string, valorRecibido?: string}} pago Método y, en efectivo, el valor recibido
+ * @returns {Promise<{mensaje: string, comprobante: object}>} Mensaje y comprobante
+ */
+export function confirmarPago(id, pago) {
+    return llamarApi(`/pedidos/${id}/pago`, { metodo: 'POST', cuerpo: pago });
 }
 
 /**

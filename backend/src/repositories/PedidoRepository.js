@@ -1,13 +1,46 @@
 import { ConexionBD } from '../config/ConexionBD.js';
+import { aCentavos, aTexto } from '../validaciones/dinero.js';
+
+/**
+ * Revisa que el pedido exista, siga pendiente y que el efectivo alcance para el total.
+ * @param {object|undefined} pedido Fila del pedido con estado y total
+ * @param {{recibido: (string|null)}} pago Valor recibido en efectivo, o null
+ * @returns {{estado: string, total?: string}|null} El rechazo, o null si se puede confirmar
+ */
+function revisarPedidoPorPagar(pedido, pago) {
+    if (!pedido) return { estado: 'no-existe' };
+    if (pedido.estado !== 'Pendiente') return { estado: 'no-pendiente' };
+    if (pago.recibido !== null && aCentavos(pago.recibido) < aCentavos(pedido.total)) {
+        return { estado: 'recibido-insuficiente', total: pedido.total };
+    }
+    return null;
+}
+
+/**
+ * Descuenta del stock las unidades de cada producto del pedido, dentro de la transacción abierta.
+ * @param {import('mysql2/promise').PoolConnection} conexion Conexión con la transacción abierta
+ * @param {number} id Número del pedido
+ * @returns {Promise<void>}
+ */
+async function descontarStock(conexion, id) {
+    await conexion.execute(
+        `UPDATE productos pr
+         JOIN (SELECT id_producto, SUM(cantidad) AS cantidad
+               FROM detalle_pedidos WHERE id_pedido = ? GROUP BY id_producto) d
+           ON d.id_producto = pr.id_producto
+         SET pr.stock = pr.stock - d.cantidad`,
+        [id]
+    );
+}
 
 /** Consultas de las tablas pedidos y detalle_pedidos. */
 export class PedidoRepository {
     db = ConexionBD.obtenerPool();
 
     /**
-     * Busca los productos activos de una lista de identificadores.
+     * Busca los productos activos de una lista de identificadores con sus añadidos activos.
      * @param {number[]} ids Identificadores de producto
-     * @returns {Promise<object[]>} Productos con precio, stock y tipo
+     * @returns {Promise<object[]>} Productos con precio, stock, tipo y la lista anadidos
      */
     async buscarProductos(ids) {
         if (ids.length === 0) return [];
@@ -17,7 +50,14 @@ export class PedidoRepository {
              FROM productos WHERE activo = 1 AND id_producto IN (${marcas})`,
             ids
         );
-        return filas;
+        const [anadidos] = await this.db.execute(
+            `SELECT pa.id_producto, a.id_anadido, a.nombre_anadido, a.precio
+             FROM producto_anadidos pa
+             JOIN anadidos a ON a.id_anadido = pa.id_anadido
+             WHERE a.activo = 1 AND pa.id_producto IN (${marcas})`,
+            ids
+        );
+        return filas.map(f => ({ ...f, anadidos: anadidos.filter(a => a.id_producto === f.id_producto) }));
     }
 
     /**
@@ -175,5 +215,90 @@ export class PedidoRepository {
         } finally {
             conexion.release();
         }
+    }
+
+    /**
+     * Confirma el pago de un pedido pendiente: crea el comprobante, lo envía a cocina y descuenta el stock.
+     * Todo pasa en una transacción; si el pedido ya cambió de estado no se guarda nada.
+     * @param {number} id Número del pedido
+     * @param {{metodo: string, recibido: (string|null)}} pago Método de pago y valor recibido en efectivo
+     * @param {number} idUsuario Empleado de Ventas que confirma
+     * @returns {Promise<{estado: string, comprobante?: object, total?: string}>} 'ok', 'no-existe',
+     *     'no-pendiente' o 'recibido-insuficiente' con el total del pedido
+     */
+    async confirmarPago(id, pago, idUsuario) {
+        const conexion = await this.db.getConnection();
+        try {
+            await conexion.beginTransaction();
+            const [filas] = await conexion.execute('SELECT estado, total FROM pedidos WHERE id_pedido = ? FOR UPDATE', [
+                id
+            ]);
+            const pedido = filas[0];
+            const rechazo = revisarPedidoPorPagar(pedido, pago);
+            if (rechazo) {
+                await conexion.rollback();
+                return rechazo;
+            }
+            await conexion.execute("UPDATE pedidos SET estado = 'En preparacion', id_usuario = ? WHERE id_pedido = ?", [
+                idUsuario,
+                id
+            ]);
+            await descontarStock(conexion, id);
+            const cambio = pago.recibido === null ? null : aTexto(aCentavos(pago.recibido) - aCentavos(pedido.total));
+            const numero = `FAC-${new Date().getFullYear()}-${String(id).padStart(6, '0')}`;
+            await conexion.execute(
+                `INSERT INTO comprobantes (numero_comprobante, metodo_pago, monto_total, valor_recibido, cambio, id_pedido)
+                 VALUES (?, ?, ?, ?, ?, ?)`,
+                [numero, pago.metodo, pedido.total, pago.recibido, cambio, id]
+            );
+            await conexion.commit();
+            return { estado: 'ok', comprobante: await this.buscarComprobante(id) };
+        } catch (error) {
+            await conexion.rollback();
+            throw error;
+        } finally {
+            conexion.release();
+        }
+    }
+
+    /**
+     * Busca el pedido con su comprobante, su detalle y los datos para saber quién lo puede ver.
+     * @param {number} id Número del pedido
+     * @returns {Promise<object|null>} Comprobante con el pedido y sus líneas, o null si no hay comprobante
+     */
+    async buscarComprobante(id) {
+        const [filas] = await this.db.execute(
+            `SELECT c.numero_comprobante, c.fecha_emision, c.metodo_pago, c.monto_total, c.valor_recibido, c.cambio,
+                    p.id_pedido, p.fecha, p.tipo_pedido, p.nombre_cliente, p.direccion_entrega, p.estado,
+                    p.costo_envio, p.id_cliente, a.token AS token_mesa, m.numero AS mesa,
+                    v.nombres AS atendio
+             FROM comprobantes c
+             JOIN pedidos p ON p.id_pedido = c.id_pedido
+             LEFT JOIN atenciones_mesa a ON a.id_atencion = p.id_atencion
+             LEFT JOIN mesas m ON m.id_mesa = a.id_mesa
+             LEFT JOIN usuarios v ON v.id_usuario = p.id_usuario
+             WHERE c.id_pedido = ?`,
+            [id]
+        );
+        if (!filas[0]) return null;
+        const [lineas] = await this.db.execute(
+            `SELECT pr.nombre_producto AS producto, d.cantidad, d.precio_unitario, d.subtotal, d.opciones
+             FROM detalle_pedidos d
+             JOIN productos pr ON pr.id_producto = d.id_producto
+             WHERE d.id_pedido = ?
+             ORDER BY d.id_detalle`,
+            [id]
+        );
+        return { ...filas[0], lineas };
+    }
+
+    /**
+     * Revisa si un pedido existe, para distinguir un pedido inexistente de uno sin comprobante.
+     * @param {number} id Número del pedido
+     * @returns {Promise<boolean>} true si el pedido existe
+     */
+    async existe(id) {
+        const [filas] = await this.db.execute('SELECT 1 FROM pedidos WHERE id_pedido = ?', [id]);
+        return filas.length === 1;
     }
 }

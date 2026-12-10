@@ -45,6 +45,16 @@ const idsAtenciones = [];
  * @returns {Promise<void>}
  */
 async function limpiar() {
+    // Los comprobantes van primero porque su llave a pedidos no deja borrar el pedido
+    await db.execute(
+        `DELETE c FROM comprobantes c
+         JOIN pedidos p ON p.id_pedido = c.id_pedido
+         LEFT JOIN usuarios u ON u.id_usuario = p.id_cliente
+         WHERE u.email LIKE ? OR p.id_pedido IN (
+            SELECT d.id_pedido FROM detalle_pedidos d
+            JOIN productos pr ON pr.id_producto = d.id_producto WHERE pr.nombre_producto LIKE ?)`,
+        [`${PREFIJO_CORREO}.%`, `${PREFIJO_PRODUCTO}%`]
+    );
     await db.execute(
         `DELETE FROM pedidos WHERE id_pedido IN (
             SELECT d.id_pedido FROM detalle_pedidos d
@@ -140,6 +150,14 @@ async function crearProducto({ tipo = 'Simple', precio = 2000, stock = 100, acti
          VALUES (?, ?, ?, ?, ?, './assets/productos/arepa-simple.jpg', 1)`,
         [nombre, tipo, precio, stock, activo]
     );
+    // Igual que en los datos iniciales, las arepas llevan los añadidos Carne y Queso
+    if (tipo === 'Arepa') {
+        await db.execute(
+            `INSERT INTO producto_anadidos (id_producto, id_anadido)
+             SELECT ?, id_anadido FROM anadidos WHERE nombre_anadido IN ('Carne', 'Queso')`,
+            [r.insertId]
+        );
+    }
     return { id: r.insertId, nombre };
 }
 
@@ -490,14 +508,14 @@ describe('Pedido de un cliente, recoger y domicilio', () => {
         assert.equal(await stockDe(producto.id), stockAntes);
     });
 
-    it('descuenta el stock cuando Ventas acepta el pedido', async () => {
+    it('descuenta el stock cuando Ventas confirma el pago del pedido', async () => {
         const cliente = await crearUsuario('Cliente');
         const stockAntes = await stockDe(producto.id);
         const r = await pedir(cuerpoCliente(), cliente.token);
         assert.equal(r.estado, 201);
-        const aceptado = await llamar('PATCH', `/${r.datos.numero}/estado`, { accion: 'aceptar' }, tokenVentas);
-        assert.equal(aceptado.estado, 200);
-        assert.equal(aceptado.datos.mensaje, `Pedido ${r.datos.numero} enviado a cocina`);
+        const aceptado = await llamar('POST', `/${r.datos.numero}/pago`, { metodoPago: 'Nequi' }, tokenVentas);
+        assert.equal(aceptado.estado, 201);
+        assert.equal(aceptado.datos.mensaje, `Pago confirmado. Pedido ${r.datos.numero} enviado a cocina`);
         assert.equal(await stockDe(producto.id), stockAntes - 3);
         const { pedido } = await leerPedido(r.datos.numero);
         assert.equal(pedido.estado, 'En preparacion');

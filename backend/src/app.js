@@ -8,6 +8,9 @@ import pedidosRoutes from './routes/pedidos.routes.js';
 import productosRoutes from './routes/productos.routes.js';
 import gestionRoutes from './routes/gestion.routes.js';
 import reportesRoutes from './routes/reportes.routes.js';
+import categoriasRoutes from './routes/categorias.routes.js';
+import anadidosRoutes from './routes/anadidos.routes.js';
+import usuariosRoutes from './routes/usuarios.routes.js';
 import { limiteGeneral } from './middlewares/limites.js';
 
 const CARPETA_VISTAS = fileURLToPath(new URL('./views', import.meta.url));
@@ -35,6 +38,9 @@ export function crearApp() {
     app.use('/api/v1/pedidos', pedidosRoutes);
     app.use('/api/v1/productos', productosRoutes);
     app.use('/api/v1/reportes', reportesRoutes);
+    app.use('/api/v1/categorias', categoriasRoutes);
+    app.use('/api/v1/anadidos', anadidosRoutes);
+    app.use('/api/v1/usuarios', usuariosRoutes);
 
     app.get('/api/v1/estado', (req, res) => {
         res.json({ estado: 'Servidor del Menú Digital activo' });

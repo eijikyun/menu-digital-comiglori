@@ -11,6 +11,7 @@ import {
     cambiarEstado,
     eliminar
 } from '../controllers/productos.controller.js';
+import { listarAnadidosDeProducto, asignarAnadidos } from '../controllers/anadidos.controller.js';
 import { verificarToken } from '../middlewares/verificarToken.js';
 import { autorizarRol } from '../middlewares/autorizarRol.js';
 
@@ -25,6 +26,7 @@ router.get('/categorias', listarCategorias);
 router.get('/gestion', soloAdministrador, listarTodos);
 router.get('/imagenes', soloAdministrador, listarImagenesDisponibles);
 router.get('/:id', obtener);
+router.get('/:id/anadidos', listarAnadidosDeProducto);
 
 // Cambios del menú: solo el Administrador
 router.post('/', soloAdministrador, crear);
@@ -32,5 +34,6 @@ router.put('/:id', soloAdministrador, actualizar);
 router.patch('/:id/stock', soloAdministrador, cambiarStock);
 router.patch('/:id/estado', soloAdministrador, cambiarEstado);
 router.delete('/:id', soloAdministrador, eliminar);
+router.put('/:id/anadidos', soloAdministrador, asignarAnadidos);
 
 export default router;

@@ -1,0 +1,12 @@
+{
+  "name": "pruebas-api-postman",
+  "private": true,
+  "description": "Ejecuta las colecciones de Postman de la AA5 contra la API Node con Newman",
+  "scripts": {
+    "caso": "newman run AA5-EV02-caso.postman_collection.json -e entorno.local.json -r cli,junit --reporter-junit-export informes/ev02.xml",
+    "proyecto": "newman run AA5-EV04-proyecto.postman_collection.json -e entorno.local.json -r cli,junit --reporter-junit-export informes/ev04.xml"
+  },
+  "devDependencies": {
+    "newman": "^6.2.3"
+  }
+}

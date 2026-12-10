@@ -9,6 +9,7 @@
     "dev": "node --watch src/index.js",
     "hash": "node src/hashPassword.js",
     "crear-bd": "node src/crearBaseDatos.js",
+    "migrar": "node src/migrar.js",
     "qr-mesas": "node src/generarQrMesas.js",
     "test": "node --test \"pruebas/*.test.js\"",
     "lint": "eslint .",

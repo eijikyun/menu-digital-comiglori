@@ -1,0 +1,3824 @@
+{
+  "info": {
+    "name": "AA5-EV04 API del proyecto Menú Digital Node",
+    "description": "Servicios web del Menú Digital de Gestión: catálogo, categorías, productos, añadidos, pedidos, pago, usuarios y reportes. API Node.js con Express y MySQL.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Sesiones",
+      "description": "Cada rol inicia sesión y el cliente se registra.",
+      "item": [
+        {
+          "name": "Inicio de sesión Administrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{admin_email}}\",\n    \"password\": \"{{admin_password}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje: Autenticación satisfactoria', () => pm.expect(pm.response.json().mensaje).to.eql('Autenticación satisfactoria'));",
+                  "const datos = pm.response.json();",
+                  "pm.test('El rol es Administrador', () => pm.expect(datos.usuario.rol).to.eql('Administrador'));",
+                  "pm.collectionVariables.set('token_admin', datos.token);",
+                  "pm.collectionVariables.set('administrador_id', datos.usuario.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inicio de sesión Ventas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{ventas_email}}\",\n    \"password\": \"{{ventas_password}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje: Autenticación satisfactoria', () => pm.expect(pm.response.json().mensaje).to.eql('Autenticación satisfactoria'));",
+                  "const datos = pm.response.json();",
+                  "pm.test('El rol es Ventas', () => pm.expect(datos.usuario.rol).to.eql('Ventas'));",
+                  "pm.collectionVariables.set('token_ventas', datos.token);",
+                  "pm.collectionVariables.set('ventas_id', datos.usuario.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inicio de sesión Cocina",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{cocina_email}}\",\n    \"password\": \"{{cocina_password}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje: Autenticación satisfactoria', () => pm.expect(pm.response.json().mensaje).to.eql('Autenticación satisfactoria'));",
+                  "const datos = pm.response.json();",
+                  "pm.test('El rol es Cocina', () => pm.expect(datos.usuario.rol).to.eql('Cocina'));",
+                  "pm.collectionVariables.set('token_cocina', datos.token);",
+                  "pm.collectionVariables.set('cocina_id', datos.usuario.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro exitoso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/registro",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombres\": \"Laura\",\n    \"apellidos\": \"Gómez\",\n    \"email\": \"{{cliente_email}}\",\n    \"telefono\": \"3104567890\",\n    \"password\": \"{{cliente_password}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Correo y clave nuevos en cada ejecución, así la colección se puede repetir",
+                  "const marca = Date.now();",
+                  "pm.collectionVariables.set('marca', marca);",
+                  "pm.collectionVariables.set('cliente_email', 'cliente.' + marca + '@comiglori.test');",
+                  "pm.collectionVariables.set('cliente_password', 'Prueba-' + marca);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "const datos = pm.response.json();",
+                  "pm.test('Devuelve el usuario con rol Cliente', () => pm.expect(datos.usuario.rol).to.eql('Cliente'));",
+                  "pm.test('Entrega un token JWT', () => pm.expect(datos.token.split('.')).to.have.lengthOf(3));",
+                  "pm.test('No devuelve la contraseña ni su hash', () => pm.expect(pm.response.text()).to.not.include('password'));",
+                  "pm.collectionVariables.set('token_cliente', datos.token);",
+                  "pm.collectionVariables.set('cliente_id', datos.usuario.id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Catálogo",
+      "description": "Consultas públicas del menú.",
+      "item": [
+        {
+          "name": "Listar categorías",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categorias",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const nombres = pm.response.json().categorias.map(c => c.nombre);",
+                  "pm.test('Trae Arepas, Bebidas y Fritos', () => pm.expect(nombres).to.include.members(['Arepas', 'Bebidas', 'Fritos']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar productos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/productos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const productos = pm.response.json().productos;",
+                  "pm.test('Solo productos activos', () => pm.expect(productos.every(p => p.activo)).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtrar productos por categoría",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/productos?categoria=2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos"
+              ],
+              "query": [
+                {
+                  "key": "categoria",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Solo bebidas', () => pm.expect(pm.response.json().productos.every(p => p.idCategoria === 2)).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtrar con categoría en letras",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/productos?categoria=abc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos"
+              ],
+              "query": [
+                {
+                  "key": "categoria",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: La categoría debe ser un número', () => pm.expect(pm.response.json().mensaje).to.eql('La categoría debe ser un número'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar un producto que no existe",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/productos/999999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "999999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Mensaje: El producto no existe', () => pm.expect(pm.response.json().mensaje).to.eql('El producto no existe'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Añadidos de la Arepa con queso",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/productos/2/anadidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "2",
+                "anadidos"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const nombres = pm.response.json().anadidos.map(a => a.nombre);",
+                  "pm.test('Tiene Carne y Queso', () => pm.expect(nombres).to.include.members(['Carne', 'Queso']));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Categorías",
+      "description": "Pantalla A13: crear, editar, inhabilitar y eliminar categorías.",
+      "item": [
+        {
+          "name": "Crear categoría sin token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categorias",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"{{categoria_nombre}}\",\n    \"descripcion\": \"Categoría creada por las pruebas\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('categoria_nombre', 'Postres ' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Mensaje: Debes iniciar sesión', () => pm.expect(pm.response.json().mensaje).to.eql('Debes iniciar sesión'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear categoría con rol Ventas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ventas}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categorias",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"{{categoria_nombre}}\",\n    \"descripcion\": \"Categoría creada por las pruebas\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Mensaje: No tienes permiso para esta acción', () => pm.expect(pm.response.json().mensaje).to.eql('No tienes permiso para esta acción'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear categoría con símbolos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categorias",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"<Postres>\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: El nombre debe tener entre 2 y 50 letras o números', () => pm.expect(pm.response.json().mensaje).to.eql('El nombre debe tener entre 2 y 50 letras o números'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear categoría",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categorias",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"{{categoria_nombre}}\",\n    \"descripcion\": \"Categoría creada por las pruebas\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Mensaje: Categoría creada', () => pm.expect(pm.response.json().mensaje).to.eql('Categoría creada'));",
+                  "const c = pm.response.json().categoria;",
+                  "pm.test('Empieza sin productos', () => pm.expect(c.productos).to.eql(0));",
+                  "pm.collectionVariables.set('categoria_id', c.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear categoría repetida",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categorias",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"{{categoria_nombre}}\",\n    \"descripcion\": \"Categoría creada por las pruebas\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Mensaje: Ya existe una categoría con ese nombre', () => pm.expect(pm.response.json().mensaje).to.eql('Ya existe una categoría con ese nombre'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar categoría",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categorias/{{categoria_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categorias",
+                "{{categoria_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"{{categoria_nombre}} caseros\",\n    \"descripcion\": \"Postres de la casa\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje: Categoría actualizada', () => pm.expect(pm.response.json().mensaje).to.eql('Categoría actualizada'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inhabilitar categoría",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categorias/{{categoria_id}}/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categorias",
+                "{{categoria_id}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"activo\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje: Categoría inhabilitada', () => pm.expect(pm.response.json().mensaje).to.eql('Categoría inhabilitada'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar categoría con productos",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categorias/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categorias",
+                "1"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('El mensaje explica el error', () => pm.expect(pm.response.json().mensaje).to.include('tiene productos'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar categoría",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categorias/{{categoria_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categorias",
+                "{{categoria_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje: Categoría eliminada', () => pm.expect(pm.response.json().mensaje).to.eql('Categoría eliminada'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar categoría que no existe",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categorias/{{categoria_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categorias",
+                "{{categoria_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Mensaje: La categoría no existe', () => pm.expect(pm.response.json().mensaje).to.eql('La categoría no existe'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Crear productos",
+      "description": "POST /productos con datos correctos y errados.",
+      "item": [
+        {
+          "name": "Crear producto sin token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"{{producto_nombre}}\",\n    \"descripcion\": \"Producto creado por las pruebas de Postman\",\n    \"subcategoria\": \"Pruebas\",\n    \"tipo\": \"Simple\",\n    \"precio\": 4500,\n    \"stock\": 10,\n    \"imagen\": \"./assets/productos/empanada.jpg\",\n    \"idCategoria\": 3\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('producto_nombre', 'Producto prueba ' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Mensaje: Debes iniciar sesión', () => pm.expect(pm.response.json().mensaje).to.eql('Debes iniciar sesión'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto con rol Ventas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ventas}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"{{producto_nombre}}\",\n    \"descripcion\": \"Producto creado por las pruebas de Postman\",\n    \"subcategoria\": \"Pruebas\",\n    \"tipo\": \"Simple\",\n    \"precio\": 4500,\n    \"stock\": 10,\n    \"imagen\": \"./assets/productos/empanada.jpg\",\n    \"idCategoria\": 3\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Mensaje: No tienes permiso para esta acción', () => pm.expect(pm.response.json().mensaje).to.eql('No tienes permiso para esta acción'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"{{producto_nombre}}\",\n    \"descripcion\": \"Producto creado por las pruebas de Postman\",\n    \"subcategoria\": \"Pruebas\",\n    \"tipo\": \"Simple\",\n    \"precio\": 4500,\n    \"stock\": 10,\n    \"imagen\": \"./assets/productos/empanada.jpg\",\n    \"idCategoria\": 3\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Mensaje: Producto creado', () => pm.expect(pm.response.json().mensaje).to.eql('Producto creado'));",
+                  "const p = pm.response.json().producto;",
+                  "pm.test('Guarda el precio en pesos', () => pm.expect(p.precio).to.eql(4500));",
+                  "pm.test('Queda activo', () => pm.expect(p.activo).to.be.true);",
+                  "pm.collectionVariables.set('producto_id', p.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto con nombre repetido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"{{producto_nombre}}\",\n    \"descripcion\": \"Producto creado por las pruebas de Postman\",\n    \"subcategoria\": \"Pruebas\",\n    \"tipo\": \"Simple\",\n    \"precio\": 4500,\n    \"stock\": 10,\n    \"imagen\": \"./assets/productos/empanada.jpg\",\n    \"idCategoria\": 3\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Mensaje: Ya existe un producto con ese nombre', () => pm.expect(pm.response.json().mensaje).to.eql('Ya existe un producto con ese nombre'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto con precio negativo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"Otro\",\n    \"descripcion\": \"Producto creado por las pruebas de Postman\",\n    \"subcategoria\": \"Pruebas\",\n    \"tipo\": \"Simple\",\n    \"precio\": -100,\n    \"stock\": 10,\n    \"imagen\": \"./assets/productos/empanada.jpg\",\n    \"idCategoria\": 3\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('El mensaje explica el error', () => pm.expect(pm.response.json().mensaje).to.include('mayor que 0'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto con precio decimal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"Otro\",\n    \"descripcion\": \"Producto creado por las pruebas de Postman\",\n    \"subcategoria\": \"Pruebas\",\n    \"tipo\": \"Simple\",\n    \"precio\": 4500.5,\n    \"stock\": 10,\n    \"imagen\": \"./assets/productos/empanada.jpg\",\n    \"idCategoria\": 3\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: El precio debe ser un número entero en pesos', () => pm.expect(pm.response.json().mensaje).to.eql('El precio debe ser un número entero en pesos'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto con precio en letras",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"Otro\",\n    \"descripcion\": \"Producto creado por las pruebas de Postman\",\n    \"subcategoria\": \"Pruebas\",\n    \"tipo\": \"Simple\",\n    \"precio\": \"mil\",\n    \"stock\": 10,\n    \"imagen\": \"./assets/productos/empanada.jpg\",\n    \"idCategoria\": 3\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: El precio debe ser un número entero en pesos', () => pm.expect(pm.response.json().mensaje).to.eql('El precio debe ser un número entero en pesos'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto con stock negativo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"Otro\",\n    \"descripcion\": \"Producto creado por las pruebas de Postman\",\n    \"subcategoria\": \"Pruebas\",\n    \"tipo\": \"Simple\",\n    \"precio\": 4500,\n    \"stock\": -5,\n    \"imagen\": \"./assets/productos/empanada.jpg\",\n    \"idCategoria\": 3\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('El mensaje explica el error', () => pm.expect(pm.response.json().mensaje).to.include('El stock debe estar entre 0'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto con categoría que no existe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"Otro\",\n    \"descripcion\": \"Producto creado por las pruebas de Postman\",\n    \"subcategoria\": \"Pruebas\",\n    \"tipo\": \"Simple\",\n    \"precio\": 4500,\n    \"stock\": 10,\n    \"imagen\": \"./assets/productos/empanada.jpg\",\n    \"idCategoria\": 999\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: La categoría no existe', () => pm.expect(pm.response.json().mensaje).to.eql('La categoría no existe'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto sin nombre",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"\",\n    \"descripcion\": \"Producto creado por las pruebas de Postman\",\n    \"subcategoria\": \"Pruebas\",\n    \"tipo\": \"Simple\",\n    \"precio\": 4500,\n    \"stock\": 10,\n    \"imagen\": \"./assets/productos/empanada.jpg\",\n    \"idCategoria\": 3\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: El nombre debe tener entre 2 y 100 caracteres', () => pm.expect(pm.response.json().mensaje).to.eql('El nombre debe tener entre 2 y 100 caracteres'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Editar y eliminar productos",
+      "description": "PUT, PATCH y DELETE de productos.",
+      "item": [
+        {
+          "name": "Actualizar producto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos/{{producto_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "{{producto_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"{{producto_nombre}}\",\n    \"descripcion\": \"Descripción actualizada\",\n    \"subcategoria\": \"Pruebas\",\n    \"tipo\": \"Simple\",\n    \"precio\": 5200,\n    \"stock\": 10,\n    \"imagen\": \"./assets/productos/empanada.jpg\",\n    \"idCategoria\": 3\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje: Producto actualizado', () => pm.expect(pm.response.json().mensaje).to.eql('Producto actualizado'));",
+                  "pm.test('Precio nuevo 5200', () => pm.expect(pm.response.json().producto.precio).to.eql(5200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar producto que no existe",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos/999999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "999999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"{{producto_nombre}}\",\n    \"descripcion\": \"Descripción actualizada\",\n    \"subcategoria\": \"Pruebas\",\n    \"tipo\": \"Simple\",\n    \"precio\": 5200,\n    \"stock\": 10,\n    \"imagen\": \"./assets/productos/empanada.jpg\",\n    \"idCategoria\": 3\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Mensaje: El producto no existe', () => pm.expect(pm.response.json().mensaje).to.eql('El producto no existe'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fijar el stock",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos/{{producto_id}}/stock",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "{{producto_id}}",
+                "stock"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"stock\": 25\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje: Stock actualizado', () => pm.expect(pm.response.json().mensaje).to.eql('Stock actualizado'));",
+                  "pm.test('Stock 25', () => pm.expect(pm.response.json().producto.stock).to.eql(25));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fijar un stock negativo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos/{{producto_id}}/stock",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "{{producto_id}}",
+                "stock"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"stock\": -1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('El mensaje explica el error', () => pm.expect(pm.response.json().mensaje).to.include('El stock debe ser un entero entre 0'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restar más de lo que hay",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos/{{producto_id}}/stock",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "{{producto_id}}",
+                "stock"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"delta\": -100\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Mensaje: El stock no puede quedar por debajo de 0', () => pm.expect(pm.response.json().mensaje).to.eql('El stock no puede quedar por debajo de 0'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inhabilitar producto",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos/{{producto_id}}/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "{{producto_id}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"activo\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje: Estado actualizado', () => pm.expect(pm.response.json().mensaje).to.eql('Estado actualizado'));",
+                  "pm.test('Queda inactivo', () => pm.expect(pm.response.json().producto.activo).to.be.false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cambiar estado con un texto",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos/{{producto_id}}/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "{{producto_id}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"activo\": \"no\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: El estado debe ser true o false', () => pm.expect(pm.response.json().mensaje).to.eql('El estado debe ser true o false'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar producto",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos/{{producto_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "{{producto_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje: Producto eliminado', () => pm.expect(pm.response.json().mensaje).to.eql('Producto eliminado'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar producto ya eliminado",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos/{{producto_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "{{producto_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Mensaje: El producto no existe', () => pm.expect(pm.response.json().mensaje).to.eql('El producto no existe'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Añadidos",
+      "description": "Pantalla A14: añadidos y su asignación a cada producto.",
+      "item": [
+        {
+          "name": "Crear arepa para los pedidos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"{{arepa_nombre}}\",\n    \"descripcion\": \"Arepa de prueba para los pedidos\",\n    \"subcategoria\": \"Pruebas\",\n    \"tipo\": \"Arepa\",\n    \"precio\": 5000,\n    \"stock\": 5,\n    \"imagen\": \"./assets/productos/arepa-queso.jpg\",\n    \"idCategoria\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('arepa_nombre', 'Arepa prueba ' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('arepa_id', pm.response.json().producto.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar añadidos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/anadidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "anadidos"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json().anadidos;",
+                  "pm.test('Carne vale 1000 y Queso 500', () => {",
+                  "    pm.expect(lista.find(a => a.nombre === 'Carne').precio).to.eql('1000.00');",
+                  "    pm.expect(lista.find(a => a.nombre === 'Queso').precio).to.eql('500.00');",
+                  "});",
+                  "pm.collectionVariables.set('carne_id', lista.find(a => a.nombre === 'Carne').id);",
+                  "pm.collectionVariables.set('queso_id', lista.find(a => a.nombre === 'Queso').id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar añadidos con rol Ventas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ventas}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/anadidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "anadidos"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Mensaje: No tienes permiso para esta acción', () => pm.expect(pm.response.json().mensaje).to.eql('No tienes permiso para esta acción'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear añadido con precio decimal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/anadidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "anadidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"{{anadido_nombre}}\",\n    \"precio\": 800.5\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// El nombre solo admite letras: se arma con letras a partir de la hora",
+                  "const letras = String(Date.now()).slice(-5).split('').map(d => 'abcdefghij'[d]).join('');",
+                  "pm.collectionVariables.set('anadido_nombre', 'Huevo ' + letras);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: El precio debe ser un número entero en pesos, mayor que 0', () => pm.expect(pm.response.json().mensaje).to.eql('El precio debe ser un número entero en pesos, mayor que 0'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear añadido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/anadidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "anadidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"{{anadido_nombre}}\",\n    \"precio\": 800\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Mensaje: Añadido creado', () => pm.expect(pm.response.json().mensaje).to.eql('Añadido creado'));",
+                  "pm.collectionVariables.set('huevo_id', pm.response.json().anadido.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear añadido repetido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/anadidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "anadidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"{{anadido_nombre}}\",\n    \"precio\": 800\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Mensaje: Ya existe un añadido con ese nombre', () => pm.expect(pm.response.json().mensaje).to.eql('Ya existe un añadido con ese nombre'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Asignar añadidos a la arepa",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos/{{arepa_id}}/anadidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "{{arepa_id}}",
+                "anadidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"anadidos\": [{{carne_id}}, {{queso_id}}, {{huevo_id}}]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje: Añadidos del producto actualizados', () => pm.expect(pm.response.json().mensaje).to.eql('Añadidos del producto actualizados'));",
+                  "pm.test('La arepa tiene 3 añadidos', () => pm.expect(pm.response.json().anadidos).to.have.lengthOf(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Asignar un añadido que no existe",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos/{{arepa_id}}/anadidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "{{arepa_id}}",
+                "anadidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"anadidos\": [\n        999999\n    ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: Uno de los añadidos no existe', () => pm.expect(pm.response.json().mensaje).to.eql('Uno de los añadidos no existe'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inhabilitar el añadido",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/anadidos/{{huevo_id}}/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "anadidos",
+                "{{huevo_id}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"activo\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje: Añadido inhabilitado', () => pm.expect(pm.response.json().mensaje).to.eql('Añadido inhabilitado'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Añadidos que ve el cliente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/productos/{{arepa_id}}/anadidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "{{arepa_id}}",
+                "anadidos"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const nombres = pm.response.json().anadidos.map(a => a.nombre);",
+                  "pm.test('El añadido inhabilitado ya no aparece', () => pm.expect(nombres).to.have.members(['Carne', 'Queso']));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Pedidos del cliente",
+      "description": "POST /pedidos con el precio calculado en el servidor.",
+      "item": [
+        {
+          "name": "Crear pedido sin sesión",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"tipo\": \"Recoger\",\n    \"lineas\": [\n        {\n            \"idProducto\": {{arepa_id}},\n            \"cantidad\": 1\n        }\n    ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Mensaje: Inicia sesión o escanea el QR de tu mesa para pedir', () => pm.expect(pm.response.json().mensaje).to.eql('Inicia sesión o escanea el QR de tu mesa para pedir'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear pedido con cantidad en cero",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_cliente}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"tipo\": \"Recoger\",\n    \"lineas\": [\n        {\n            \"idProducto\": {{arepa_id}},\n            \"cantidad\": 0\n        }\n    ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: Cada cantidad debe estar entre 1 y 20', () => pm.expect(pm.response.json().mensaje).to.eql('Cada cantidad debe estar entre 1 y 20'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear pedido a domicilio sin dirección",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_cliente}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"tipo\": \"Domicilio\",\n    \"lineas\": [\n        {\n            \"idProducto\": {{arepa_id}},\n            \"cantidad\": 1\n        }\n    ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: Escribe la dirección completa para el domicilio', () => pm.expect(pm.response.json().mensaje).to.eql('Escribe la dirección completa para el domicilio'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear pedido con un producto que no existe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_cliente}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"tipo\": \"Recoger\",\n    \"lineas\": [\n        {\n            \"idProducto\": 999999,\n            \"cantidad\": 1\n        }\n    ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: Uno de los productos ya no está disponible', () => pm.expect(pm.response.json().mensaje).to.eql('Uno de los productos ya no está disponible'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear pedido con más unidades que el stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_cliente}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"tipo\": \"Recoger\",\n    \"lineas\": [\n        {\n            \"idProducto\": {{arepa_id}},\n            \"cantidad\": 9\n        }\n    ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('El mensaje explica el error', () => pm.expect(pm.response.json().mensaje).to.include('No hay suficiente'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear pedido a domicilio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_cliente}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"tipo\": \"Domicilio\",\n    \"direccion\": \"Calle 10 # 43-25, Ibagué\",\n    \"lineas\": [\n        {\n            \"idProducto\": {{arepa_id}},\n            \"cantidad\": 2,\n            \"opciones\": {\n                \"tipo\": \"Simple\",\n                \"adicionales\": [\n                    \"carne\",\n                    \"queso\"\n                ]\n            }\n        }\n    ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Mensaje: Pedido enviado. Ventas lo revisará en un momento.', () => pm.expect(pm.response.json().mensaje).to.eql('Pedido enviado. Ventas lo revisará en un momento.'));",
+                  "pm.test('Total 14600: 2 x (5000 - 200 + 1000 + 500) + 2000 de envío', () => pm.expect(pm.response.json().total).to.eql(14600));",
+                  "pm.collectionVariables.set('pedido_domicilio', pm.response.json().numero);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear pedido para recoger con el añadido inhabilitado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_cliente}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"tipo\": \"Recoger\",\n    \"lineas\": [\n        {\n            \"idProducto\": {{arepa_id}},\n            \"cantidad\": 1,\n            \"opciones\": {\n                \"adicionales\": [\n                    \"{{anadido_nombre}}\"\n                ]\n            }\n        }\n    ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('No cobra el añadido inhabilitado: total 5000', () => pm.expect(pm.response.json().total).to.eql(5000));",
+                  "pm.collectionVariables.set('pedido_recoger', pm.response.json().numero);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Pago y comprobante",
+      "description": "Pantallas V06, V07 y C27.",
+      "item": [
+        {
+          "name": "Aceptar sin confirmar el pago",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ventas}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos/{{pedido_domicilio}}/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_domicilio}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"accion\": \"aceptar\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('El mensaje explica el error', () => pm.expect(pm.response.json().mensaje).to.include('confirma el pago'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cocina intenta confirmar el pago",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_cocina}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos/{{pedido_domicilio}}/pago",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_domicilio}}",
+                "pago"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"metodoPago\": \"Nequi\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Mensaje: No tienes permiso para esta acción', () => pm.expect(pm.response.json().mensaje).to.eql('No tienes permiso para esta acción'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmar pago con método desconocido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ventas}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos/{{pedido_domicilio}}/pago",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_domicilio}}",
+                "pago"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"metodoPago\": \"Bitcoin\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: El método de pago debe ser Efectivo, Tarjeta, Transferencia o Nequi', () => pm.expect(pm.response.json().mensaje).to.eql('El método de pago debe ser Efectivo, Tarjeta, Transferencia o Nequi'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmar pago en efectivo sin valor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ventas}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos/{{pedido_domicilio}}/pago",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_domicilio}}",
+                "pago"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"metodoPago\": \"Efectivo\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: Escribe el valor recibido en efectivo, en pesos enteros', () => pm.expect(pm.response.json().mensaje).to.eql('Escribe el valor recibido en efectivo, en pesos enteros'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmar pago con efectivo insuficiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ventas}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos/{{pedido_domicilio}}/pago",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_domicilio}}",
+                "pago"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"metodoPago\": \"Efectivo\",\n    \"valorRecibido\": 10000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: El valor recibido es menor que el total de 14600.00', () => pm.expect(pm.response.json().mensaje).to.eql('El valor recibido es menor que el total de 14600.00'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmar pago en efectivo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ventas}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos/{{pedido_domicilio}}/pago",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_domicilio}}",
+                "pago"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"metodoPago\": \"Efectivo\",\n    \"valorRecibido\": 20000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "const c = pm.response.json().comprobante;",
+                  "pm.test('Mensaje: pago confirmado y enviado a cocina', () => pm.expect(pm.response.json().mensaje).to.include('enviado a cocina'));",
+                  "pm.test('Número de comprobante FAC', () => pm.expect(c.numero).to.match(/^FAC-\\d{4}-\\d{6}$/));",
+                  "pm.test('Cambio exacto de 5400', () => pm.expect(c.cambio).to.eql('5400.00'));",
+                  "pm.test('El pedido pasa a preparación', () => pm.expect(c.pedido.estado).to.eql('En preparacion'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "El stock bajó al confirmar el pago",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/productos/{{arepa_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "{{arepa_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Quedan 3 de 5 arepas', () => pm.expect(pm.response.json().producto.stock).to.eql(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmar pago dos veces",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ventas}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos/{{pedido_domicilio}}/pago",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_domicilio}}",
+                "pago"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"metodoPago\": \"Efectivo\",\n    \"valorRecibido\": 20000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Mensaje: El pedido ya no está pendiente de pago', () => pm.expect(pm.response.json().mensaje).to.eql('El pedido ya no está pendiente de pago'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comprobante en el celular del cliente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_cliente}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos/{{pedido_domicilio}}/comprobante",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_domicilio}}",
+                "comprobante"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const c = pm.response.json().comprobante;",
+                  "pm.test('Total 14600 pagado en efectivo', () => { pm.expect(c.total).to.eql('14600.00'); pm.expect(c.metodoPago).to.eql('Efectivo'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comprobante sin sesión",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pedidos/{{pedido_domicilio}}/comprobante",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_domicilio}}",
+                "comprobante"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Mensaje: No puedes ver el comprobante de este pedido', () => pm.expect(pm.response.json().mensaje).to.eql('No puedes ver el comprobante de este pedido'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comprobante de un pedido sin pagar",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_cliente}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos/{{pedido_recoger}}/comprobante",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_recoger}}",
+                "comprobante"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Mensaje: Este pedido todavía no tiene comprobante', () => pm.expect(pm.response.json().mensaje).to.eql('Este pedido todavía no tiene comprobante'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "9. Atención en cocina y ventas",
+      "description": "Cambios de estado según el rol.",
+      "item": [
+        {
+          "name": "Listar pedidos pendientes como Ventas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ventas}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos?estado=Pendiente",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "Pendiente"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().pedidos.map(p => p.id_pedido);",
+                  "pm.test('Aparece el pedido para recoger', () => pm.expect(ids).to.include(pm.collectionVariables.get('pedido_recoger')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar pedidos con un estado inválido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ventas}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos?estado=Volando",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "Volando"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: Estado no válido', () => pm.expect(pm.response.json().mensaje).to.eql('Estado no válido'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar pedidos como Cliente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_cliente}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Mensaje: No tienes permiso para esta acción', () => pm.expect(pm.response.json().mensaje).to.eql('No tienes permiso para esta acción'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ventas intenta marcar listo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ventas}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos/{{pedido_domicilio}}/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_domicilio}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"accion\": \"listo\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Mensaje: No tienes permiso para esta acción', () => pm.expect(pm.response.json().mensaje).to.eql('No tienes permiso para esta acción'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cocina marca el pedido listo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_cocina}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos/{{pedido_domicilio}}/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_domicilio}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"accion\": \"listo\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('El mensaje explica el error', () => pm.expect(pm.response.json().mensaje).to.include('listo para entregar'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cocina marca listo otra vez",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_cocina}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos/{{pedido_domicilio}}/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_domicilio}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"accion\": \"listo\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Mensaje: El pedido ya cambió de estado', () => pm.expect(pm.response.json().mensaje).to.eql('El pedido ya cambió de estado'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ventas entrega el pedido",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ventas}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos/{{pedido_domicilio}}/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_domicilio}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"accion\": \"entregar\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('El mensaje explica el error', () => pm.expect(pm.response.json().mensaje).to.include('entregado'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ventas rechaza el pedido para recoger",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ventas}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos/{{pedido_recoger}}/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_recoger}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"accion\": \"rechazar\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('El mensaje explica el error', () => pm.expect(pm.response.json().mensaje).to.include('rechazado'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10. Usuarios",
+      "description": "Pantallas A02 y A19 a A21.",
+      "item": [
+        {
+          "name": "Listar el personal",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const u = pm.response.json().usuarios;",
+                  "pm.test('Solo personal y sin contraseñas', () => {",
+                  "    pm.expect(u.every(x => x.rol !== 'Cliente')).to.be.true;",
+                  "    pm.expect(pm.response.text()).to.not.include('password');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar con un rol que no existe",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios?rol=Mesero",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ],
+              "query": [
+                {
+                  "key": "rol",
+                  "value": "Mesero"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: El rol debe ser Administrador, Ventas, Cocina o Cliente', () => pm.expect(pm.response.json().mensaje).to.eql('El rol debe ser Administrador, Ventas, Cocina o Cliente'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar usuarios como Cocina",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_cocina}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Mensaje: No tienes permiso para esta acción', () => pm.expect(pm.response.json().mensaje).to.eql('No tienes permiso para esta acción'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cambiar contraseña muy corta",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{cliente_id}}/password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{cliente_id}}",
+                "password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"password\": \"123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: La contraseña debe tener entre 8 y 72 caracteres', () => pm.expect(pm.response.json().mensaje).to.eql('La contraseña debe tener entre 8 y 72 caracteres'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restablecer la contraseña del cliente",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{cliente_id}}/password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{cliente_id}}",
+                "password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"password\": \"{{cliente_password_nueva}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('cliente_password_nueva', 'Nueva-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('El mensaje explica el error', () => pm.expect(pm.response.json().mensaje).to.include('actualizada'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bloquear al cliente",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{cliente_id}}/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{cliente_id}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"activo\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje: Usuario bloqueado', () => pm.expect(pm.response.json().mensaje).to.eql('Usuario bloqueado'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "El cliente bloqueado no entra",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{cliente_email}}\",\n    \"password\": \"{{cliente_password_nueva}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Mensaje: El usuario está bloqueado', () => pm.expect(pm.response.json().mensaje).to.eql('El usuario está bloqueado'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Desbloquear al cliente",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{cliente_id}}/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{cliente_id}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"activo\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje: Usuario desbloqueado', () => pm.expect(pm.response.json().mensaje).to.eql('Usuario desbloqueado'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "El cliente entra con la contraseña nueva",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{cliente_email}}\",\n    \"password\": \"{{cliente_password_nueva}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje: Autenticación satisfactoria', () => pm.expect(pm.response.json().mensaje).to.eql('Autenticación satisfactoria'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "El Administrador intenta bloquearse",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{administrador_id}}/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{administrador_id}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"activo\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Mensaje: No puedes bloquear tu propia cuenta', () => pm.expect(pm.response.json().mensaje).to.eql('No puedes bloquear tu propia cuenta'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "11. Reportes",
+      "description": "Reporte de ventas del Administrador.",
+      "item": [
+        {
+          "name": "Reporte de ventas de hoy",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reportes/ventas?desde={{hoy}}&hasta={{hoy}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reportes",
+                "ventas"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "{{hoy}}"
+                },
+                {
+                  "key": "hasta",
+                  "value": "{{hoy}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const hoy = new Date();",
+                  "const f = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');",
+                  "pm.collectionVariables.set('hoy', f);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Cuenta el pedido entregado', () => pm.expect(r.pedidos).to.be.at.least(1));",
+                  "pm.test('Los ingresos incluyen los 14600', () => pm.expect(r.ingresos).to.be.at.least(14600));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reporte con fecha mal escrita",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reportes/ventas?desde=2026-13-45&hasta={{hoy}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reportes",
+                "ventas"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2026-13-45"
+                },
+                {
+                  "key": "hasta",
+                  "value": "{{hoy}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: Indica las fechas desde y hasta con el formato AAAA-MM-DD', () => pm.expect(pm.response.json().mensaje).to.eql('Indica las fechas desde y hasta con el formato AAAA-MM-DD'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reporte con fechas al revés",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reportes/ventas?desde=2026-12-31&hasta=2026-01-01",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reportes",
+                "ventas"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-01-01"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensaje: La fecha inicial no puede ser posterior a la final', () => pm.expect(pm.response.json().mensaje).to.eql('La fecha inicial no puede ser posterior a la final'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reporte con rol Ventas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ventas}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reportes/ventas?desde={{hoy}}&hasta={{hoy}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reportes",
+                "ventas"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "{{hoy}}"
+                },
+                {
+                  "key": "hasta",
+                  "value": "{{hoy}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Mensaje: No tienes permiso para esta acción', () => pm.expect(pm.response.json().mensaje).to.eql('No tienes permiso para esta acción'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar un producto con ventas",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos/{{arepa_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "{{arepa_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Mensaje: El producto ya tiene ventas y no se puede borrar, inhabilítalo', () => pm.expect(pm.response.json().mensaje).to.eql('El producto ya tiene ventas y no se puede borrar, inhabilítalo'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "12. Limpieza",
+      "description": "Deja inactivos los datos de prueba.",
+      "item": [
+        {
+          "name": "Inhabilitar la arepa de prueba",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/productos/{{arepa_id}}/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "productos",
+                "{{arepa_id}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"activo\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar el añadido de prueba",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/anadidos/{{huevo_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "anadidos",
+                "{{huevo_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje: Añadido eliminado', () => pm.expect(pm.response.json().mensaje).to.eql('Añadido eliminado'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Responde en JSON', () => pm.response.to.be.json);",
+          "pm.test('Responde en menos de 2 segundos', () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+        ]
+      }
+    }
+  ]
+}
